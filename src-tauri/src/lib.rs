@@ -1871,6 +1871,8 @@ mod tauri_app {
                 }
             })
             .invoke_handler(tauri::generate_handler![
+                acp_commands::acp_scan_leaked_temp,
+                acp_commands::acp_reclaim_leaked_temp,
                 houflow_commands::houflow_load_auth_secret,
                 houflow_commands::houflow_save_auth_secret,
                 houflow_commands::houflow_clear_auth_secret,
