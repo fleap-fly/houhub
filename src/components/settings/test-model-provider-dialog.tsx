@@ -24,8 +24,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { parseClaudeProviderModel, type ModelProviderInfo } from "@/lib/types"
 import { testModelProvider } from "@/lib/api"
+import type { ModelProviderInfo } from "@/lib/types"
 
 interface TestResult {
   success: boolean
@@ -51,11 +51,9 @@ export function TestModelProviderDialog({
 
   const modelList = useMemo(() => {
     if (!provider) return []
-    return provider.models.length > 0
-      ? provider.models
-      : [parseClaudeProviderModel(provider.model).main ?? provider.model ?? ""]
-          .map((model) => model.trim())
-          .filter(Boolean)
+    // 0.50.x: a provider lists `models` as `{id}` entries; the single `model`
+    // string is gone (the model is the bound agent's own setting now).
+    return provider.models.map((entry) => entry.id).filter(Boolean)
   }, [provider])
 
   useEffect(() => {
@@ -76,8 +74,11 @@ export function TestModelProviderDialog({
       // The backend owns the request: the desktop webview cannot POST to a
       // third-party endpoint cross-origin, and in server mode the key must not
       // be sent from the page. Same route the "fetch models" button uses.
+      // The endpoint to test is the provider's first one; a provider serves
+      // one base URL per format (0.50.x).
+      const endpoint = provider.endpoints[0]?.baseUrl ?? ""
       const outcome = await testModelProvider({
-        baseUrl: provider.api_url,
+        baseUrl: endpoint,
         apiKey: provider.api_key,
         model: effectiveModel,
       })

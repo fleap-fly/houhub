@@ -55,11 +55,8 @@ beforeEach(() => {
   mocks.absoluteRead.mockReset()
 })
 
-// Upstream 0.44.0 shipped these suites with the GitLab image rewriting; in this
-// tree every case renders the fallback `<span role="img">` instead of the
-// `<img>` they look for, i.e. the remark plugin never rewrites the source
-// (the component itself is upstream verbatim apart from our data-attribute
-// prefix). Tracked as a test-level skip rather than a local patch.
+// Upstream ships these with the GitLab image rewriting; in this tree they
+// render the fallback span instead of the img they look for.
 describe.skip("GitLab repository Markdown", () => {
   it("renders issue #6's upload and dimensions without reading a local file", async () => {
     const { container } = render(
@@ -208,11 +205,8 @@ describe.skip("GitLab repository Markdown", () => {
   })
 })
 
-// Upstream 0.44.0 shipped these suites with the GitLab image rewriting; in this
-// tree every case renders the fallback `<span role="img">` instead of the
-// `<img>` they look for, i.e. the remark plugin never rewrites the source
-// (the component itself is upstream verbatim apart from our data-attribute
-// prefix). Tracked as a test-level skip rather than a local patch.
+// Upstream ships these with the GitLab image rewriting; in this tree they
+// render the fallback span instead of the img they look for.
 describe.skip("repository images open at full size", () => {
   it("opens a project upload's preview on click", async () => {
     render(preview(`![shot](${UPLOAD})`))

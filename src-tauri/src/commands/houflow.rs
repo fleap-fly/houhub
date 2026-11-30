@@ -15,7 +15,7 @@ use crate::acp::manager::ConnectionManager;
 use crate::acp::registry;
 use crate::app_error::AppCommandError;
 use crate::commands::{acp, model_provider as model_provider_commands};
-use crate::db::service::{agent_setting_service, model_provider_service};
+use crate::db::service::agent_setting_service;
 use crate::db::AppDatabase;
 use crate::models::agent::AgentType;
 use crate::models::model_provider::ModelProviderInfo;
@@ -479,60 +479,58 @@ pub async fn houflow_sync_managed_gateway_core(
         .await
         .map_err(AppCommandError::from)?;
 
-    let agent_type_ids = agent_types
-        .iter()
-        .map(|agent_type| agent_type_id(*agent_type))
-        .collect::<Result<Vec<_>, _>>()?;
     let existing = find_houflow_provider(db, &provider_name).await?;
-    let model = synced_gateway_model(existing.as_ref(), default_model, &models)?;
+    // Upstream 0.50.x: a provider is a set of per-format endpoints plus a model
+    // catalog; the single `api_url`/`agent_type`/`model` triple is gone. A
+    // gateway speaks all four formats off one base URL, so every protocol gets
+    // the same endpoint and any agent can bind whichever it talks.
+    let endpoints = crate::models::model_provider::ProviderProtocol::ALL
+        .iter()
+        .map(|protocol| crate::models::model_provider::ProviderEndpoint {
+            protocol: *protocol,
+            base_url: api_url.clone(),
+        })
+        .collect::<Vec<_>>();
+    let model_entries = models
+        .iter()
+        .map(|id| crate::models::model_provider::ProviderModelEntry {
+            id: id.clone(),
+            name: None,
+            context_window: None,
+        })
+        .collect::<Vec<_>>();
+    let default_model = synced_gateway_default_model(existing.as_ref(), default_model, &models);
     let provider = match existing {
         Some(existing) => {
-            let provider = model_provider_commands::update_model_provider_and_refresh(
+            model_provider_commands::update_model_provider_and_refresh(
                 db,
                 manager,
                 data_dir,
-                existing.id,
-                Some(provider_name.clone()),
-                Some(api_url.clone()),
-                Some(api_key.clone()),
-                None,
-                Some(model.clone().unwrap_or_default()),
+                model_provider_commands::ModelProviderUpdateInput {
+                    id: existing.id,
+                    name: Some(provider_name.clone()),
+                    api_key: Some(api_key.clone()),
+                    endpoints: Some(endpoints),
+                    models: Some(model_entries),
+                    ..Default::default()
+                },
                 emitter,
             )
             .await?
-            .provider;
-            let provider = model_provider_service::update_agent_types(
-                &db.conn,
-                provider.id,
-                agent_type_ids.clone(),
-            )
-            .await
-            .map_err(AppCommandError::from)?;
-            ModelProviderInfo::from(provider)
+            .provider
         }
         None => {
-            let first_agent_type = agent_types
-                .first()
-                .map(|t| agent_type_id(*t))
-                .transpose()?
-                .unwrap_or_default();
-            let created = model_provider_commands::create_model_provider_core(
+            model_provider_commands::create_model_provider_core(
                 db,
-                provider_name.clone(),
-                api_url.clone(),
-                api_key.clone(),
-                first_agent_type,
-                model.clone(),
+                model_provider_commands::ModelProviderInput {
+                    name: provider_name.clone(),
+                    api_key: api_key.clone(),
+                    endpoints,
+                    models: model_entries,
+                    preset_id: None,
+                },
             )
-            .await?;
-            let row = model_provider_service::update_agent_types(
-                &db.conn,
-                created.id,
-                agent_type_ids.clone(),
-            )
-            .await
-            .map_err(AppCommandError::from)?;
-            ModelProviderInfo::from(row)
+            .await?
         }
     };
 
@@ -555,7 +553,11 @@ pub async fn houflow_sync_managed_gateway_core(
                 agent_type,
                 enabled,
                 env,
-                Some(provider.id),
+                Some(acp::ProviderBindingRequest {
+                    provider_id: provider.id,
+                    protocol: None,
+                    model: default_model.clone(),
+                }),
                 db,
                 emitter,
             )
@@ -890,28 +892,18 @@ fn gateway_agent_types() -> Vec<AgentType> {
     ]
 }
 
-fn synced_gateway_model(
+/// The model a freshly synced gateway should default to. It is no longer a
+/// column on the provider (0.50.x keeps only a catalog there), so this just
+/// prefers the gateway's stated default when that model is still offered.
+fn synced_gateway_default_model(
     existing: Option<&ModelProviderInfo>,
     default_model: Option<String>,
     models: &[String],
-) -> Result<Option<String>, AppCommandError> {
-    if let Some(existing_model) = existing
-        .and_then(|provider| provider.model.as_deref())
-        .map(str::trim)
-        .filter(|model| !model.is_empty())
-    {
-        if models.iter().any(|model| model == existing_model) {
-            return Ok(Some(existing_model.to_string()));
-        }
-    }
-    Ok(default_model.or_else(|| models.first().cloned()))
-}
-
-fn agent_type_id(agent_type: AgentType) -> Result<String, AppCommandError> {
-    serde_json::to_value(agent_type)
-        .ok()
-        .and_then(|value| value.as_str().map(str::to_string))
-        .ok_or_else(|| AppCommandError::invalid_input("failed to serialize agent type"))
+) -> Option<String> {
+    let _ = existing;
+    default_model
+        .filter(|model| models.iter().any(|offered| offered == model))
+        .or_else(|| models.first().cloned())
 }
 
 fn normalize_model_list(models: Vec<String>) -> Vec<String> {
@@ -928,13 +920,10 @@ async fn find_houflow_provider(
     db: &AppDatabase,
     name: &str,
 ) -> Result<Option<ModelProviderInfo>, AppCommandError> {
-    let providers = model_provider_service::list_all(&db.conn)
-        .await
-        .map_err(AppCommandError::from)?;
-    Ok(providers
-        .into_iter()
-        .find(|provider| provider.name == name)
-        .map(ModelProviderInfo::from))
+    // `list_model_providers_core` is the 0.50.x way to read providers: it
+    // resolves each row's endpoints, catalog and bound agents.
+    let providers = model_provider_commands::list_model_providers_core(db).await?;
+    Ok(providers.into_iter().find(|provider| provider.name == name))
 }
 
 async fn run_connector_json<I, S>(args: I) -> Result<JsonValue, AppCommandError>
@@ -1129,21 +1118,32 @@ fn default_skills_directory(provider: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{gateway_agent_types, synced_gateway_model};
+    use super::{gateway_agent_types, synced_gateway_default_model};
     use crate::models::agent::AgentType;
-    use crate::models::model_provider::ModelProviderInfo;
+    use crate::models::model_provider::{
+        ModelProviderInfo, ProviderEndpoint, ProviderModelEntry, ProviderProtocol,
+    };
 
-    fn provider_with_model(model: Option<&str>) -> ModelProviderInfo {
+    fn provider_with_models(models: &[&str]) -> ModelProviderInfo {
         ModelProviderInfo {
             id: 1,
             name: "Houflow Gateway".to_string(),
-            api_url: "https://api.houshanai.com/v1".to_string(),
             api_key: "sk-test".to_string(),
             api_key_masked: "sk-test".to_string(),
-            agent_types: vec![],
-            agent_type: "codex".to_string(),
-            model: model.map(str::to_string),
-            models: vec![],
+            endpoints: vec![ProviderEndpoint {
+                protocol: ProviderProtocol::OpenaiChat,
+                base_url: "https://api.houshanai.com/v1".to_string(),
+            }],
+            models: models
+                .iter()
+                .map(|id| ProviderModelEntry {
+                    id: (*id).to_string(),
+                    name: None,
+                    context_window: None,
+                })
+                .collect(),
+            preset_id: None,
+            bound_agents: vec![],
             created_at: "2026-06-30T00:00:00Z".to_string(),
             updated_at: "2026-06-30T00:00:00Z".to_string(),
         }
@@ -1157,28 +1157,34 @@ mod tests {
     }
 
     #[test]
-    fn gateway_sync_replaces_stale_claude_bundle_model() {
+    fn gateway_sync_prefers_the_stated_default_when_it_is_offered() {
         let models = vec!["gpt-5.5".to_string(), "gpt-5".to_string()];
-        let selected = synced_gateway_model(
-            Some(&provider_with_model(Some(r#"{"main":"gpt-5.5"}"#))),
+        let selected = synced_gateway_default_model(
+            Some(&provider_with_models(&["gpt-5.5", "gpt-5"])),
             Some("gpt-5.5".to_string()),
             &models,
-        )
-        .expect("stale model bundle should migrate instead of blocking sync");
-
+        );
         assert_eq!(selected.as_deref(), Some("gpt-5.5"));
     }
 
     #[test]
-    fn gateway_sync_keeps_existing_valid_model() {
+    fn gateway_sync_falls_back_to_the_first_offered_model() {
+        // A default the gateway no longer offers must not be handed to an
+        // agent: the binding would resolve to a model that is not there.
         let models = vec!["gpt-5.5".to_string(), "gpt-5".to_string()];
-        let selected = synced_gateway_model(
-            Some(&provider_with_model(Some("gpt-5"))),
-            Some("gpt-5.5".to_string()),
+        let selected = synced_gateway_default_model(
+            Some(&provider_with_models(&["gpt-5.5", "gpt-5"])),
+            Some("retired-model".to_string()),
             &models,
-        )
-        .expect("valid existing model should stay selected");
+        );
+        assert_eq!(selected.as_deref(), Some("gpt-5.5"));
+    }
 
-        assert_eq!(selected.as_deref(), Some("gpt-5"));
+    #[test]
+    fn gateway_sync_with_no_default_takes_the_catalog_head() {
+        let models = vec!["gpt-5.5".to_string()];
+        let selected =
+            synced_gateway_default_model(Some(&provider_with_models(&["gpt-5.5"])), None, &models);
+        assert_eq!(selected.as_deref(), Some("gpt-5.5"));
     }
 }

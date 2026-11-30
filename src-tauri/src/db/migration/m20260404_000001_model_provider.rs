@@ -27,12 +27,6 @@ impl MigrationTrait for Migration {
                             .not_null(),
                     )
                     .col(
-                        ColumnDef::new(ModelProvider::ModelsJson)
-                            .text()
-                            .not_null()
-                            .default("[]"),
-                    )
-                    .col(
                         ColumnDef::new(ModelProvider::CreatedAt)
                             .timestamp_with_time_zone()
                             .not_null(),
@@ -62,7 +56,6 @@ enum ModelProvider {
     ApiUrl,
     ApiKey,
     AgentTypesJson,
-    ModelsJson,
     CreatedAt,
     UpdatedAt,
 }
