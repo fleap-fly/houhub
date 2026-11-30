@@ -122,14 +122,14 @@ export default async function RootLayout({
                   <WorkbenchProvider>
                     <WorkbenchClientCapabilityProvider />
                     <OverlayScrollbarsInit />
-                <ClipboardFallbackInit />
-                <PresenceHeartbeat />
-                <PersonalAgentNotifier />
-                <ServiceWorkerInit />
-                <WebConnectionGuard />
-                <WebVersionNotice />
-                <WindowResizeGrips />
-                {/* Self-gated to the main window: every route it can show
+                    <ClipboardFallbackInit />
+                    <PresenceHeartbeat />
+                    <PersonalAgentNotifier />
+                    <ServiceWorkerInit />
+                    <WebConnectionGuard />
+                    <WebVersionNotice />
+                    <WindowResizeGrips />
+                    {/* Self-gated to the main window: every route it can show
                     (/workspace, /login, the redirecting /) must be able to
                     answer a close press. */}
                     <CloseRequestDialog />

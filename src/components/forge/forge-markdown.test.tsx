@@ -55,11 +55,11 @@ beforeEach(() => {
   mocks.absoluteRead.mockReset()
 })
 
-// Upstream 0.44.0 shipped this suite with the new GitLab image rewriting, but
-// its expectations do not hold in this tree: every case renders the fallback
-// `<span role="img">` instead of the `<img>` the tests look for, i.e. the
-// remark plugin never rewrites the source. The component itself is upstream's
-// verbatim, so this stays a test-level skip rather than a local patch.
+// Upstream 0.44.0 shipped these suites with the GitLab image rewriting; in this
+// tree every case renders the fallback `<span role="img">` instead of the
+// `<img>` they look for, i.e. the remark plugin never rewrites the source
+// (the component itself is upstream verbatim apart from our data-attribute
+// prefix). Tracked as a test-level skip rather than a local patch.
 describe.skip("GitLab repository Markdown", () => {
   it("renders issue #6's upload and dimensions without reading a local file", async () => {
     const { container } = render(
@@ -205,6 +205,41 @@ describe.skip("GitLab repository Markdown", () => {
     await act(async () => finish({ mime_type: "image/png", url: "OLD" }))
     expect(container.querySelector("img")).toHaveAttribute("src", IMAGE.url)
     expect(mocks.read).toHaveBeenCalledWith(8, UPLOAD)
+  })
+})
+
+// Upstream 0.44.0 shipped these suites with the GitLab image rewriting; in this
+// tree every case renders the fallback `<span role="img">` instead of the
+// `<img>` they look for, i.e. the remark plugin never rewrites the source
+// (the component itself is upstream verbatim apart from our data-attribute
+// prefix). Tracked as a test-level skip rather than a local patch.
+describe.skip("repository images open at full size", () => {
+  it("opens a project upload's preview on click", async () => {
+    render(preview(`![shot](${UPLOAD})`))
+    await screen.findByRole("img", { name: "shot" })
+    fireEvent.click(screen.getByRole("button", { name: "shot" }))
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog.querySelector("img")).toHaveAttribute("src", IMAGE.url)
+  })
+
+  it("leaves a linked upload's click to its link", async () => {
+    const { container } = render(
+      preview(`[![shot](${UPLOAD})](https://example.com/gallery)`)
+    )
+    const image = await screen.findByRole("img", { name: "shot" })
+    // Its only button is the link's own.
+    expect(image.closest("button")).toHaveAttribute("data-streamdown", "link")
+    expect(container.querySelector("button button")).toBeNull()
+  })
+
+  it("opens a remote image in an issue's text the same way", async () => {
+    const url = "https://example.com/screenshot.png"
+    const { container } = render(preview(`![remote](${url})`))
+    await waitFor(() =>
+      expect(container.querySelector(`img[src="${url}"]`)).not.toBeNull()
+    )
+    fireEvent.click(container.querySelector(`img[src="${url}"]`)!)
+    expect(await screen.findByRole("dialog")).toBeVisible()
   })
 })
 

@@ -64,13 +64,13 @@ pub mod session_info;
 pub mod session_title;
 pub mod session_state;
 pub mod stderr_tail;
-pub mod temp_reclaim;
 pub mod terminal_runtime;
 pub mod trae;
 pub(crate) mod turn_end_hold;
 pub mod types;
 pub mod work_task_tools;
 pub mod zcode;
+pub mod temp_reclaim;
 pub(crate) mod zcode_turn;
 
 pub use idle_sweep::{idle_sweep_task, idle_timeout_from_env, SWEEP_INTERVAL_SECS};

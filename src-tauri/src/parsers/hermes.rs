@@ -1,18 +1,14 @@
 use std::future::Future;
-
 use std::path::PathBuf;
-
 use std::time::Duration;
 
 use chrono::{DateTime, TimeZone, Utc};
-
 use sea_orm::{
     ConnectOptions, ConnectionTrait, Database, DatabaseConnection, DbBackend, QueryResult,
     Statement,
 };
 
 use crate::models::*;
-
 use crate::parsers::{folder_name_from_path, AgentEnv, AgentParser, ParseError};
 
 /// Parser for Hermes Agent (Nous Research) transcripts.
@@ -79,7 +75,7 @@ impl HermesParser {
 
     /// Open the Hermes state DB read-only. `mode=ro` reads committed WAL frames
     /// even while the Hermes ACP server is actively writing (verified against a
-    /// live process), and guarantees HouHub never mutates Hermes data.
+    /// live process), and guarantees houhub never mutates Hermes data.
     async fn open_sqlite_connection(&self) -> Result<DatabaseConnection, ParseError> {
         let db_path = self.sqlite_db_path();
         let db_url = format!(
@@ -288,7 +284,8 @@ impl HermesParser {
                     msg_model = session_model.map(str::to_string);
 
                     // 1) reasoning → Thinking (prefer reasoning_content).
-                    let reasoning_content: Option<String> = row.try_get("", "reasoning_content")?;
+                    let reasoning_content: Option<String> =
+                        row.try_get("", "reasoning_content")?;
                     let reasoning: Option<String> = row.try_get("", "reasoning")?;
                     if let Some(text) = reasoning_content
                         .as_deref()
@@ -307,7 +304,8 @@ impl HermesParser {
                     // 3) tool calls → ToolUse (results arrive as separate rows).
                     let tool_calls: Option<String> = row.try_get("", "tool_calls")?;
                     if let Some(raw) = tool_calls.as_deref() {
-                        for (tool_use_id, tool_name, input_preview) in parse_hermes_tool_calls(raw)
+                        for (tool_use_id, tool_name, input_preview) in
+                            parse_hermes_tool_calls(raw)
                         {
                             blocks.push(ContentBlock::ToolUse {
                                 tool_use_id,
@@ -353,7 +351,7 @@ impl HermesParser {
                 // Hermes logs rows post-generation; the row timestamp is the best
                 // end-marker available.
                 completed_at: Some(timestamp),
-                agent_message_id: None,
+            agent_message_id: None,
             });
         }
 
@@ -366,32 +364,41 @@ impl HermesParser {
     /// would under-report; the session columns are the authoritative totals. The
     /// cumulative `input_tokens` is NOT a valid "current context window used", so
     /// that field is left `None` (only the model-inferred max is surfaced).
+    ///
+    /// The total is the conversation's whole spend (see
+    /// [`Self::lineage_usage`]), falling back to the session's own columns on a
+    /// `state.db` too old to carry what that reads.
     async fn build_session_stats(
         &self,
         conn: &DatabaseConnection,
         conversation_id: &str,
         model: Option<&str>,
     ) -> Result<Option<SessionStats>, ParseError> {
-        let row = conn
-            .query_one(Statement::from_sql_and_values(
-                DbBackend::Sqlite,
-                r#"
+        let (input, output, cache_read, cache_write) =
+            match self.lineage_usage(conn, conversation_id).await {
+                Ok(totals) => totals,
+                Err(e) => {
+                    tracing::debug!(
+                        conversation_id,
+                        error = %e,
+                        "[hermes] lineage usage unavailable; reading the session's own columns"
+                    );
+                    let row = conn
+                        .query_one(Statement::from_sql_and_values(
+                            DbBackend::Sqlite,
+                            r#"
                 SELECT input_tokens, output_tokens, cache_read_tokens, cache_write_tokens
                 FROM sessions WHERE id = ? LIMIT 1
                 "#,
-                [conversation_id.into()],
-            ))
-            .await?;
-
-        let (input, output, cache_read, cache_write) = match row {
-            Some(r) => (
-                get_u64(&r, "input_tokens"),
-                get_u64(&r, "output_tokens"),
-                get_u64(&r, "cache_read_tokens"),
-                get_u64(&r, "cache_write_tokens"),
-            ),
-            None => (0, 0, 0, 0),
-        };
+                            [conversation_id.into()],
+                        ))
+                        .await?;
+                    match row {
+                        Some(r) => usage_columns(&r),
+                        None => (0, 0, 0, 0),
+                    }
+                }
+            };
 
         let total = input
             .saturating_add(output)
@@ -415,6 +422,122 @@ impl HermesParser {
         let max = super::infer_context_window_max_tokens(model);
         Ok(super::merge_context_window_stats(Some(base), None, max))
     }
+}
+
+/// The sessions a conversation's spend spans: the session itself, every
+/// session it DELEGATED to, and every session a compression continued it in —
+/// recursively, by Hermes's own ownership rule (`tools/delegate_tool_sessions.py`,
+/// `_delegated_from` / `_continues`):
+///
+/// * a delegate child names its parent in `model_config._delegate_from`;
+/// * a compression continuation's parent ended `end_reason = 'compression'`,
+///   and the child is neither tool-sourced nor a branch / delegate / reset of
+///   that parent (`_branched_from` / `_delegate_from` / `_reset_from`).
+///
+/// Both kinds have a parent, so neither is ever imported as a conversation of
+/// its own; branches and resets are separate conversations and stay out.
+/// `UNION` (not `UNION ALL`) ends a malformed cycle.
+const LINEAGE_CTE: &str = r#"
+    WITH RECURSIVE lineage(id) AS (
+        SELECT id FROM sessions WHERE id = ?
+        UNION
+        SELECT c.id
+        FROM sessions c
+        JOIN lineage t ON c.parent_session_id = t.id
+        JOIN sessions p ON p.id = t.id
+        WHERE (CASE WHEN json_valid(c.model_config)
+                    THEN json_extract(c.model_config, '$._delegate_from') END) = t.id
+           OR (p.end_reason = 'compression'
+               AND COALESCE(c.source, '') <> 'tool'
+               AND t.id NOT IN (
+                   COALESCE(CASE WHEN json_valid(c.model_config)
+                                 THEN json_extract(c.model_config, '$._branched_from') END, ''),
+                   COALESCE(CASE WHEN json_valid(c.model_config)
+                                 THEN json_extract(c.model_config, '$._delegate_from') END, ''),
+                   COALESCE(CASE WHEN json_valid(c.model_config)
+                                 THEN json_extract(c.model_config, '$._reset_from') END, '')))
+    )
+"#;
+
+impl HermesParser {
+    /// A conversation's whole spend: `(input, output, cache read, cache write)`.
+    ///
+    /// The `sessions` token columns hold only the session's OWN agent calls.
+    /// Two kinds of spend sit elsewhere, and were counted nowhere:
+    ///
+    /// * the sessions it spans beyond itself ([`LINEAGE_CTE`]) — a delegated
+    ///   task runs in a child session with columns of its own, and after a
+    ///   compression the conversation goes on in a child session;
+    /// * its auxiliary calls (title generation, compression, vision,
+    ///   background review), which Hermes records only in
+    ///   `session_model_usage` under a non-empty `task` and deliberately keeps
+    ///   off the session row. That table's `task = ''` rows restate the
+    ///   columns, and so do its `voice_chat` rows — a per-turn route
+    ///   (`agent/voice_turn_route.py`) whose calls count in the session
+    ///   totals as well (`update_token_counts`'s `task`) — so only the others
+    ///   are added.
+    ///
+    /// An error means the database predates what this reads (no `end_reason`
+    /// column, say); the caller falls back to the session's own columns. A
+    /// missing `session_model_usage` alone just means no auxiliary rows.
+    async fn lineage_usage(
+        &self,
+        conn: &DatabaseConnection,
+        conversation_id: &str,
+    ) -> Result<(u64, u64, u64, u64), ParseError> {
+        let own = conn
+            .query_one(Statement::from_sql_and_values(
+                DbBackend::Sqlite,
+                format!(
+                    "{LINEAGE_CTE}
+                    SELECT COALESCE(SUM(input_tokens), 0) AS input_tokens,
+                           COALESCE(SUM(output_tokens), 0) AS output_tokens,
+                           COALESCE(SUM(cache_read_tokens), 0) AS cache_read_tokens,
+                           COALESCE(SUM(cache_write_tokens), 0) AS cache_write_tokens
+                    FROM sessions WHERE id IN (SELECT id FROM lineage)"
+                ),
+                [conversation_id.into()],
+            ))
+            .await?;
+        let auxiliary = conn
+            .query_one(Statement::from_sql_and_values(
+                DbBackend::Sqlite,
+                format!(
+                    "{LINEAGE_CTE}
+                    SELECT COALESCE(SUM(input_tokens), 0) AS input_tokens,
+                           COALESCE(SUM(output_tokens), 0) AS output_tokens,
+                           COALESCE(SUM(cache_read_tokens), 0) AS cache_read_tokens,
+                           COALESCE(SUM(cache_write_tokens), 0) AS cache_write_tokens
+                    FROM session_model_usage
+                    WHERE task NOT IN ('', 'voice_chat')
+                      AND session_id IN (SELECT id FROM lineage)"
+                ),
+                [conversation_id.into()],
+            ))
+            .await
+            .unwrap_or(None);
+        let (a, b) = (
+            own.as_ref().map(usage_columns).unwrap_or_default(),
+            auxiliary.as_ref().map(usage_columns).unwrap_or_default(),
+        );
+        Ok((
+            a.0.saturating_add(b.0),
+            a.1.saturating_add(b.1),
+            a.2.saturating_add(b.2),
+            a.3.saturating_add(b.3),
+        ))
+    }
+}
+
+/// `(input, output, cache read, cache write)` off a row carrying Hermes's four
+/// token column names.
+fn usage_columns(row: &QueryResult) -> (u64, u64, u64, u64) {
+    (
+        get_u64(row, "input_tokens"),
+        get_u64(row, "output_tokens"),
+        get_u64(row, "cache_read_tokens"),
+        get_u64(row, "cache_write_tokens"),
+    )
 }
 
 impl AgentParser for HermesParser {
@@ -466,7 +589,7 @@ fn resolve_hermes_home(env: Option<String>, home: Option<PathBuf>) -> PathBuf {
         // truth") is `Path(os.environ["HERMES_HOME"].strip())` with no
         // `expanduser`, so `HERMES_HOME=~/somewhere` really does make Hermes
         // create and use a directory LITERALLY named `~`, next to wherever it
-        // was launched. Expanding here pointed HouHub at `$HOME/somewhere`
+        // was launched. Expanding here pointed houhub at `$HOME/somewhere`
         // instead — a directory Hermes never touches — so the session list came
         // back empty and the `.env` base-URL reconcile
         // (`commands::acp::reconcile_hermes_runtime_env`) patched a file the
@@ -487,12 +610,12 @@ fn resolve_hermes_home(env: Option<String>, home: Option<PathBuf>) -> PathBuf {
 /// stamps it (`end_reason = 'acp_disconnect'`) on every session it holds when
 /// its stdio closes (`end_all_sessions`, called from `acp_adapter/entry.py`),
 /// and `session/load` / `session/resume` clear it again, so a conversation that
-/// is only opened and closed gets a fresh `ended_at` and no new message. HouHub
+/// is only opened and closed gets a fresh `ended_at` and no new message. houhub
 /// reads a summary's `ended_at` as where the transcript ends: import stamps
 /// `updated_at` with it, and the import scan moves a conversation forward
 /// whenever it grows, which floated every merely-opened conversation to the
 /// top of the sidebar. Upstream ranks sessions by the newest message timestamp
-/// too (`_sql_freshest_of`, which also folds in a heartbeat column HouHub does
+/// too (`_sql_freshest_of`, which also folds in a heartbeat column houhub does
 /// not need), and skips the same out-of-window values: a timestamp outside
 /// `EPOCH_MIN..=EPOCH_MAX` (0 to 4.2e9 seconds; the garbage doubles a damaged
 /// page leaves behind, or TEXT) must not pin the session's recency.
@@ -671,11 +794,7 @@ fn content_part_to_block(part: &serde_json::Value) -> Option<ContentBlock> {
 
     match part.get("type").and_then(|v| v.as_str()).unwrap_or("") {
         "text" => {
-            let text = part
-                .get("text")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .trim();
+            let text = part.get("text").and_then(|v| v.as_str()).unwrap_or("").trim();
             (!text.is_empty()).then(|| ContentBlock::Text {
                 text: text.to_string(),
             })
@@ -766,7 +885,10 @@ fn parse_hermes_tool_calls(raw: &str) -> Vec<(Option<String>, String, Option<Str
 
     arr.iter()
         .map(|tc| {
-            let id = tc.get("id").and_then(|v| v.as_str()).map(|s| s.to_string());
+            let id = tc
+                .get("id")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string());
             let function = tc.get("function");
             let name = function
                 .and_then(|f| f.get("name"))
@@ -962,9 +1084,7 @@ mod tests {
         );
         let blocks = decode_hermes_content(Some(&raw));
         assert_eq!(blocks.len(), 1);
-        assert!(
-            matches!(&blocks[0], ContentBlock::Text { text } if text == "[image] https://example.com/a.png")
-        );
+        assert!(matches!(&blocks[0], ContentBlock::Text { text } if text == "[image] https://example.com/a.png"));
     }
 
     #[test]

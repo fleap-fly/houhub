@@ -92,10 +92,21 @@ export function getEventStream(): EventStream | null {
 /**
  * Open a URL in the default browser (desktop) or a new tab (web).
  *
- * A remote workspace still runs inside a Tauri webview, so it must use the
- * opener plugin as well; `window.open` has no registered new-window handler
- * in the desktop shell. Filesystem paths keep their remote guard below,
- * because those paths belong to a specific host.
+ * The remote-workspace guard its neighbours carry is deliberately ABSENT here.
+ * `openPath` / `revealItemInDir` take filesystem paths, which belong to
+ * whichever host the workspace lives on; a URL belongs to no host. And a
+ * remote-desktop window is still a Tauri webview, where `window.open` opens
+ * NOTHING (the app registers no new-window handler, so wry answers the request
+ * with nil on macOS and `SetHandled(true)` on Windows) — gating this on
+ * `isLocalDesktop()` left every external link silently dead in those windows.
+ * The `remote-*` windows carry `opener:default` in `capabilities/default.json`,
+ * so the plugin call is permitted there.
+ *
+ * `noreferrer` (which implies `noopener`) is not decoration: without it the
+ * opened page gets a `window.opener` handle back into the app and can navigate
+ * this tab, and the Referer leaks. It also makes `window.open` return null even
+ * on success (HTML window-open steps 12 and 17), so the return value carries no
+ * signal — don't test it for a "popup blocked" check.
  */
 export async function openUrl(url: string): Promise<void> {
   if (isDesktop()) {
@@ -104,6 +115,21 @@ export async function openUrl(url: string): Promise<void> {
   } else {
     window.open(url, "_blank", "noreferrer")
   }
+}
+
+/**
+ * Open a local file with the application the OS has registered for its type
+ * (desktop only, local workspace only).
+ *
+ * Goes through the backend's `open_local_file` command rather than the opener
+ * plugin's `openPath`: that one is scope-checked against `$HOME`, so a
+ * workspace on another drive would be refused, and widening the scope to `**`
+ * would give every other renderer path the same reach — plus a free choice of
+ * program. The command takes one existing absolute path and opens it.
+ */
+export async function openLocalFile(path: string): Promise<void> {
+  if (!isLocalDesktop()) return
+  await getTransport().call("open_local_file", { path })
 }
 
 /**
