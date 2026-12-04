@@ -8,9 +8,9 @@
 //! child in its own process group and kills the group on drop — but it has no
 //! room for the rest of what houhub depends on:
 //!
-//! * the whole process TREE is killed on drop (`kill_tree`), on every platform
-//!   and including descendants that left the child's process group, so an
-//!   `npx`/`node` launcher cannot leave the real agent behind;
+//! * the whole process TREE is killed on drop (`crate::process_tree`), on
+//!   every platform and including descendants that left the child's process
+//!   group, so an `npx`/`node` launcher cannot leave the real agent behind;
 //! * [`AcpAgent::with_current_dir`] sets the child's cwd (Hermes derives its
 //!   working directory from the process cwd, not from `session/new`);
 //! * an EMPTY env value means "remove the inherited variable" rather than "set
@@ -22,17 +22,12 @@
 //!   `cmd.exe` does not silently swap the cwd for `C:\Windows`.
 
 use std::future::Future;
-
 use std::path::PathBuf;
-
 use std::sync::Arc;
 
 use agent_client_protocol::schema::v1::{EnvVariable, McpServer, McpServerStdio};
-
 use agent_client_protocol::{Client, Conductor, ConnectTo, Lines, Role};
-
 use tokio::process::Child;
-
 use tokio_util::compat::{TokioAsyncReadCompatExt, TokioAsyncWriteCompatExt};
 
 /// Which of the agent's stdio streams a line crossed.
@@ -51,7 +46,6 @@ type DebugCallback = Arc<dyn Fn(&str, LineDirection) + Send + Sync + 'static>;
 
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-
 const MAX_STDERR_CAPTURE_BYTES: usize = 1024 * 1024;
 
 /// Windows' extended-length spelling of a UNC path, e.g. what
@@ -440,19 +434,20 @@ impl AcpAgent {
                     .stdout(std::process::Stdio::piped())
                     .stderr(std::process::Stdio::piped());
 
-                let mut child = cmd
-                    .spawn()
-                    .map_err(agent_client_protocol::Error::into_internal_error)?;
+                let mut child = cmd.spawn().map_err(agent_client_protocol::Error::into_internal_error)?;
 
-                let child_stdin = child.stdin.take().ok_or_else(|| {
-                    agent_client_protocol::util::internal_error("Failed to open stdin")
-                })?;
-                let child_stdout = child.stdout.take().ok_or_else(|| {
-                    agent_client_protocol::util::internal_error("Failed to open stdout")
-                })?;
-                let child_stderr = child.stderr.take().ok_or_else(|| {
-                    agent_client_protocol::util::internal_error("Failed to open stderr")
-                })?;
+                let child_stdin = child
+                    .stdin
+                    .take()
+                    .ok_or_else(|| agent_client_protocol::util::internal_error("Failed to open stdin"))?;
+                let child_stdout = child
+                    .stdout
+                    .take()
+                    .ok_or_else(|| agent_client_protocol::util::internal_error("Failed to open stdout"))?;
+                let child_stderr = child
+                    .stderr
+                    .take()
+                    .ok_or_else(|| agent_client_protocol::util::internal_error("Failed to open stderr"))?;
 
                 Ok((child_stdin, child_stdout, child_stderr, child))
             }
@@ -512,7 +507,7 @@ impl Drop for ChildGuard {
             return;
         };
 
-        let _ = kill_tree::blocking::kill_tree(pid);
+        let _ = crate::process_tree::blocking::kill_tree(pid);
 
         // `kill_tree` only signals (SIGTERM on Unix) and does not wait, so the
         // process may well outlive this call. Keep OWNING the child until it is
@@ -686,10 +681,7 @@ fn monitor_child(
 
         // Wait for the child to exit
         let status = guard.wait().await.map_err(|e| {
-            agent_client_protocol::util::internal_error(format!(
-                "Failed to wait for process: {}",
-                e
-            ))
+            agent_client_protocol::util::internal_error(format!("Failed to wait for process: {}", e))
         })?;
 
         if status.success() {
@@ -721,10 +713,10 @@ impl<Counterpart: AcpAgentCounterpartRole> ConnectTo<Counterpart> for AcpAgent {
         self,
         client: impl ConnectTo<Counterpart::Counterpart>,
     ) -> Result<(), agent_client_protocol::Error> {
-        use futures::io::BufReader;
         use futures::AsyncBufReadExt;
         use futures::AsyncWriteExt;
         use futures::StreamExt;
+        use futures::io::BufReader;
 
         let (child_stdin, child_stdout, child_stderr, child) = self.spawn_process()?;
 
@@ -756,8 +748,11 @@ impl<Counterpart: AcpAgentCounterpartRole> ConnectTo<Counterpart> for AcpAgent {
                     }
                     // Always collect for error reporting
                     if !collected.is_empty() {
-                        truncated |=
-                            append_limited_utf8(&mut collected, "\n", MAX_STDERR_CAPTURE_BYTES);
+                        truncated |= append_limited_utf8(
+                            &mut collected,
+                            "\n",
+                            MAX_STDERR_CAPTURE_BYTES,
+                        );
                     }
                     truncated |=
                         append_limited_utf8(&mut collected, &line, MAX_STDERR_CAPTURE_BYTES);
@@ -820,8 +815,10 @@ impl<Counterpart: AcpAgentCounterpartRole> ConnectTo<Counterpart> for AcpAgent {
 
         // Race the protocol against child process exit
         // If the child exits early (e.g., with an error), we return that error
-        let protocol_future =
-            ConnectTo::<Counterpart>::connect_to(Lines::new(outgoing_sink, incoming_lines), client);
+        let protocol_future = ConnectTo::<Counterpart>::connect_to(
+            Lines::new(outgoing_sink, incoming_lines),
+            client,
+        );
 
         tokio::select! {
             result = protocol_future => result,
@@ -844,9 +841,7 @@ impl AcpAgent {
         let args: Vec<String> = args.into_iter().map(|s| s.to_string()).collect();
 
         if args.is_empty() {
-            return Err(agent_client_protocol::util::internal_error(
-                "Arguments cannot be empty",
-            ));
+            return Err(agent_client_protocol::util::internal_error("Arguments cannot be empty"));
         }
 
         let mut env = vec![];
@@ -879,7 +874,11 @@ impl AcpAgent {
             .to_string();
 
         Ok(AcpAgent {
-            server: McpServer::Stdio(McpServerStdio::new(name, command).args(cmd_args).env(env)),
+            server: McpServer::Stdio(
+                McpServerStdio::new(name, command)
+                    .args(cmd_args)
+                    .env(env),
+            ),
             debug_callback: None,
             current_dir: None,
             spawn_callback: None,
@@ -955,9 +954,8 @@ mod tests {
     /// keeps a Windows process handle open, which is exactly what stops the OS
     /// from reusing the pid there.
     #[cfg(unix)]
-    fn counting_callback(
-        calls: &Arc<std::sync::atomic::AtomicUsize>,
-    ) -> Arc<dyn Fn() + Send + Sync> {
+    fn counting_callback(calls: &Arc<std::sync::atomic::AtomicUsize>) -> Arc<dyn Fn() + Send + Sync>
+    {
         let calls = Arc::clone(calls);
         Arc::new(move || {
             calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
@@ -1333,7 +1331,8 @@ mod tests {
             .with_current_dir(&dir);
         let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
         let out = rt.block_on(async {
-            let (_stdin, mut stdout, _stderr, mut child) = agent.spawn_process().expect("spawn");
+            let (_stdin, mut stdout, _stderr, mut child) =
+                agent.spawn_process().expect("spawn");
             let mut out = String::new();
             stdout.read_to_string(&mut out).await.expect("read stdout");
             let _ = child.wait().await;

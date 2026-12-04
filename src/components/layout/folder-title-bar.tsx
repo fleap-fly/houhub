@@ -18,13 +18,14 @@ import { usePlatform } from "@/hooks/use-platform"
 import { Button } from "@/components/ui/button"
 import { useSearchDialog } from "@/contexts/search-dialog-context"
 import { useSidebarContext } from "@/contexts/sidebar-context"
-import { useAuxPanelStore } from "@/stores/aux-panel-store"
+import { useAuxPanelContext } from "@/contexts/aux-panel-context"
 import { useTerminalContext } from "@/contexts/terminal-context"
 import { useTabActions } from "@/contexts/tab-context"
 import { useWorkbenchRoute } from "@/contexts/workbench-route-context"
 import { WorkbenchRouteChromeActions } from "@/components/workbench/workbench-content"
 import { MAC_TRAFFIC_LIGHT_INSET } from "@/lib/window-chrome"
 import { cn } from "@/lib/utils"
+import { MobileOpenTabsButton } from "./mobile-open-tabs-button"
 import { WindowControls } from "./window-controls"
 
 /**
@@ -37,7 +38,8 @@ import { WindowControls } from "./window-controls"
  * / terminal are `Drawer` overlays that need a compact bar to summon them.
  *
  * It mirrors the desktop chrome directly (rather than via `AppTitleBar`): the
- * left holds the sidebar toggle + a new-conversation shortcut; the right holds
+ * left holds the sidebar toggle, search, a new-conversation shortcut and the
+ * open-tabs switcher; the right holds
  * the same terminal / aux / settings cluster as `RightEdgeChrome` (active
  * `bg-accent`, same disabled predicates). The empty middle is a full-height
  * `data-tauri-drag-region` filler so the window drags by it — plus a macOS
@@ -48,8 +50,7 @@ export function FolderTitleBar() {
   const tTitleBar = useTranslations("Folder.folderTitleBar")
   const tCard = useTranslations("Folder.conversationCard")
   const { isOpen: sidebarOpen, toggle } = useSidebarContext()
-  const auxPanelOpen = useAuxPanelStore((state) => state.isOpen)
-  const toggleAuxPanel = useAuxPanelStore((state) => state.toggle)
+  const { isOpen: auxPanelOpen, toggle: toggleAuxPanel } = useAuxPanelContext()
   const { isOpen: terminalOpen, toggle: toggleTerminal } = useTerminalContext()
   const { setOpen: setSearchOpen } = useSearchDialog()
   const { activeFolder } = useActiveFolder()
@@ -127,6 +128,9 @@ export function FolderTitleBar() {
         >
           <SquarePen className="h-4 w-4" />
         </Button>
+        {/* Mobile has no tab strips: this opens the open conversation tabs —
+            or, while the file view is up, the open file tabs — to switch. */}
+        <MobileOpenTabsButton />
       </div>
       {/* Empty middle is a full-height window-drag region. */}
       <div data-tauri-drag-region className="h-full min-w-0 flex-1" />

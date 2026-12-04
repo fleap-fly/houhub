@@ -18,27 +18,19 @@
 //! event instead of fanning out into a revision per board.
 
 use chrono::{DateTime, Utc};
-
 use sea_orm::sea_query::Expr;
-
 use sea_orm::{
     ActiveModelTrait, ActiveValue::NotSet, ColumnTrait, ConnectionTrait, DatabaseConnection,
     EntityTrait, FromQueryResult, IntoActiveModel, QueryFilter, QueryOrder, QuerySelect, Set,
     TransactionTrait,
 };
-
 use std::collections::HashMap;
-
 use std::sync::OnceLock;
-
 use tokio::sync::Mutex;
 
 use crate::db::entities::canvas_node::{self, CanvasNodeKind};
-
 use crate::db::entities::{app_metadata, canvas_board, conversation, folder, folder_group};
-
 use crate::db::error::DbError;
-
 use crate::db::service::app_metadata_service;
 
 /// Workspace-global logical clock for the canvas, stored in the `app_metadata`
@@ -60,9 +52,7 @@ pub const MAX_GRID_AXIS: i32 = 12;
 /// short of SQL, so reject degenerate sizes and non-finite coordinates at the
 /// chokepoint rather than trusting every caller.
 const MIN_NODE_SIZE: f64 = 48.0;
-
 const MAX_NODE_SIZE: f64 = 20_000.0;
-
 const MAX_COORD: f64 = 1_000_000.0;
 
 /// Serializes every canvas mutation (including the deletion-funnel prune) so
@@ -447,7 +437,9 @@ pub async fn create_node(
             CanvasNodeKind::Note => input.content.filter(|s| !s.is_empty()),
             _ => {
                 if input.content.as_deref().is_some_and(|s| !s.is_empty()) {
-                    return Err(DbError::Validation("content only applies to notes".into()));
+                    return Err(DbError::Validation(
+                        "content only applies to notes".into(),
+                    ));
                 }
                 None
             }
@@ -657,9 +649,9 @@ pub async fn group_into_region(
             active.update(&txn).await?
         }
         None => {
-            let geometry = input
-                .geometry
-                .ok_or_else(|| DbError::Validation("a new region needs its geometry".into()))?;
+            let geometry = input.geometry.ok_or_else(|| {
+                DbError::Validation("a new region needs its geometry".into())
+            })?;
             canvas_node::ActiveModel {
                 id: NotSet,
                 board_id: Set(input.board_id),
@@ -855,7 +847,6 @@ pub struct DetachOutcome {
 /// renders conversation cards at a fixed size, so the stored geometry only has
 /// to be sane, not authoritative.
 const CARD_WIDTH: f64 = 224.0;
-
 const CARD_HEIGHT: f64 = 132.0;
 
 /// Drag a member card out of a region onto open canvas, as ONE transaction —
@@ -951,7 +942,10 @@ pub async fn detach_member(
 
 /// Delete a node. `None` when the node was already gone — nothing changed, so
 /// the caller must not bump-broadcast a phantom event.
-pub async fn delete_node(conn: &DatabaseConnection, node_id: i32) -> Result<Option<i64>, DbError> {
+pub async fn delete_node(
+    conn: &DatabaseConnection,
+    node_id: i32,
+) -> Result<Option<i64>, DbError> {
     let _guard = revision_lock().lock().await;
     let txn = conn.begin().await?;
     claim_writer(&txn).await?;
@@ -1033,23 +1027,38 @@ pub async fn prune_for_conversations(
     }
     let _guard = revision_lock().lock().await;
     let txn = conn.begin().await?;
-    claim_writer(&txn).await?;
+    let outcome = prune_for_conversations_in(&txn, conversation_ids).await?;
+    txn.commit().await?;
+    Ok(outcome)
+}
+
+/// [`prune_for_conversations`] inside a transaction the caller holds and
+/// commits, without the lock: for a caller that runs before anything else
+/// writes the canvas (a migration).
+pub async fn prune_for_conversations_in<C: ConnectionTrait>(
+    txn: &C,
+    conversation_ids: &[i32],
+) -> Result<Option<PruneOutcome>, DbError> {
+    if conversation_ids.is_empty() {
+        return Ok(None);
+    }
+    claim_writer(txn).await?;
 
     let doomed = canvas_node::Entity::find()
         .filter(canvas_node::Column::ConversationId.is_in(conversation_ids.iter().copied()))
-        .all(&txn)
+        .all(txn)
         .await?;
     let deleted_ids: Vec<i32> = doomed.iter().map(|n| n.id).collect();
     if !deleted_ids.is_empty() {
         canvas_node::Entity::delete_many()
             .filter(canvas_node::Column::Id.is_in(deleted_ids.iter().copied()))
-            .exec(&txn)
+            .exec(txn)
             .await?;
     }
 
     let customs = canvas_node::Entity::find()
         .filter(canvas_node::Column::Kind.eq(CanvasNodeKind::Custom))
-        .all(&txn)
+        .all(txn)
         .await?;
     let mut updated = Vec::new();
     let now = Utc::now();
@@ -1066,16 +1075,14 @@ pub async fn prune_for_conversations(
         let mut active = region.into_active_model();
         active.member_ids = Set(Some(encode_member_ids(&next)));
         active.updated_at = Set(now);
-        updated.push(active.update(&txn).await?);
+        updated.push(active.update(txn).await?);
     }
 
     if deleted_ids.is_empty() && updated.is_empty() {
-        txn.commit().await?;
         return Ok(None);
     }
 
-    let revision = bump_revision(&txn).await?;
-    txn.commit().await?;
+    let revision = bump_revision(txn).await?;
     Ok(Some(PruneOutcome {
         deleted_ids,
         updated,
@@ -1092,7 +1099,6 @@ pub async fn prune_for_conversations(
 /// text to every client, so a malformed caller must not be able to park an
 /// unbounded blob in it (the same stance [`MAX_PATH_LEN`] takes).
 pub const MAX_BOARD_NAME_LEN: usize = 200;
-
 pub const MAX_BOARD_DESCRIPTION_LEN: usize = 2_000;
 
 /// Most node rectangles a board's list card draws. A thumbnail is a silhouette,
@@ -1194,17 +1200,14 @@ pub async fn list_boards(conn: &DatabaseConnection) -> Result<Vec<BoardSummary>,
 
     let mut by_board: HashMap<i32, Vec<BoardPreviewRect>> = HashMap::new();
     for f in footprints {
-        by_board
-            .entry(f.board_id)
-            .or_default()
-            .push(BoardPreviewRect {
-                kind: f.kind,
-                x: f.x,
-                y: f.y,
-                width: f.width,
-                height: f.height,
-                color: f.color,
-            });
+        by_board.entry(f.board_id).or_default().push(BoardPreviewRect {
+            kind: f.kind,
+            x: f.x,
+            y: f.y,
+            width: f.width,
+            height: f.height,
+            color: f.color,
+        });
     }
 
     Ok(boards

@@ -3,7 +3,7 @@
 import { useMemo } from "react"
 import { Loader2 } from "lucide-react"
 import type { LinkSafetyConfig } from "streamdown"
-import { StreamdownLinkSafetyProvider } from "@/components/ai-elements/link-safety"
+import { LinkSafetyScopeProvider } from "@/components/ai-elements/link-safety"
 import { Message, MessageContent } from "@/components/ai-elements/message"
 import { ContentPartsRenderer } from "@/components/message/content-parts-renderer"
 import { TurnStats } from "@/components/message/turn-stats"
@@ -40,12 +40,12 @@ export function CloudMessageThread({
               )}
             >
               <MessageContent>
-                <StreamdownLinkSafetyProvider value={linkSafety}>
+                <LinkSafetyScopeProvider value={linkSafety}>
                   <ContentPartsRenderer
                     parts={message.content}
                     role={message.role}
                   />
-                </StreamdownLinkSafetyProvider>
+                </LinkSafetyScopeProvider>
                 {messageRole !== "assistant" ? (
                   <div className="text-[0.6875rem] text-muted-foreground">
                     {formatTimestamp(message.completed_at ?? message.timestamp)}

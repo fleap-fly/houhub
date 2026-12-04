@@ -1,11 +1,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
-
 use std::path::PathBuf;
-
 use std::process::Stdio;
-
 use std::sync::Arc;
-
 use std::time::Duration;
 
 use agent_client_protocol::schema::v1::{
@@ -13,44 +9,33 @@ use agent_client_protocol::schema::v1::{
     ReleaseTerminalRequest, ReleaseTerminalResponse, TerminalExitStatus, TerminalOutputRequest,
     TerminalOutputResponse, WaitForTerminalExitRequest, WaitForTerminalExitResponse,
 };
-
 use tokio::io::{AsyncRead, AsyncReadExt};
-
 use tokio::sync::{watch, Mutex, Notify, RwLock};
-
 use tokio::task::JoinHandle;
 
 use crate::browser::service_url::ServiceScanner;
-
 use crate::browser::services::ServiceWatch;
-
 use crate::terminal::shell_flavor::{classify_shell_family, ShellFamily};
 
 type TerminalMap = HashMap<String, Arc<TerminalInstance>>;
-
 const DEFAULT_OUTPUT_BYTE_LIMIT: u64 = 1_000_000;
-
 /// After the child process exits, wait up to this long for the stdout/stderr
 /// reader tasks to drain naturally before aborting them. Needed because a
 /// grandchild process (e.g. Node spawned from a `.cmd` shim on Windows) can
 /// inherit the pipe handle and keep it open long after the direct child
 /// exits, turning `wait_for_exit` into a silent hang.
 const READER_DRAIN_GRACE: Duration = Duration::from_millis(200);
-
 /// How long a killed command gets to honor `SIGTERM` before the owner task
 /// escalates to `SIGKILL`. `kill_tree` only sends `SIGTERM` by default, which a
 /// process that traps it can ignore forever.
 const KILL_ESCALATE_GRACE: Duration = Duration::from_secs(2);
-
 /// How long `kill_command` waits to be able to *report* that the process is
 /// gone. Bounding the report keeps session teardown and the cancel path
 /// responsive; it does NOT abandon the process — the owner task holds the
 /// `Child` and keeps reaping past this deadline.
 const KILL_REPORT_BUDGET: Duration = Duration::from_secs(5);
-
 /// Backoff cap between retries when `Child::wait` itself fails.
 const WAIT_RETRY_MAX_BACKOFF: Duration = Duration::from_secs(1);
-
 /// How long the owner task retries a failing `Child::wait` before publishing a
 /// terminal state anyway. Without this, a persistently failing wait would pin
 /// `TerminalCompletion::Running` forever and any agent that polls
@@ -58,7 +43,6 @@ const WAIT_RETRY_MAX_BACKOFF: Duration = Duration::from_secs(1);
 /// the very bug this module was rewritten to remove. The owner task keeps
 /// owning and reaping the child afterwards; only the *reporting* is unblocked.
 const WAIT_ERROR_BUDGET: Duration = Duration::from_secs(30);
-
 /// Retry cadence after `WAIT_ERROR_BUDGET` is spent and completion has already
 /// been published. Purely janitorial at that point, so it can be slow.
 const WAIT_ERROR_IDLE_RETRY: Duration = Duration::from_secs(5);
@@ -72,9 +56,7 @@ pub enum TerminalRuntimeError {
 impl TerminalRuntimeError {
     pub fn into_rpc_error(self) -> agent_client_protocol::Error {
         match self {
-            Self::InvalidParams(message) => {
-                agent_client_protocol::Error::invalid_params().data(message)
-            }
+            Self::InvalidParams(message) => agent_client_protocol::Error::invalid_params().data(message),
             Self::Internal(message) => agent_client_protocol::util::internal_error(message),
         }
     }
@@ -223,7 +205,10 @@ impl TerminalInstance {
     }
 
     async fn kill_command(&self) -> Result<(), TerminalRuntimeError> {
-        if matches!(*self.completion.borrow(), TerminalCompletion::Exited(_)) {
+        if matches!(
+            *self.completion.borrow(),
+            TerminalCompletion::Exited(_)
+        ) {
             return Ok(());
         }
 
@@ -268,7 +253,7 @@ async fn signal_tree(pid: Option<u32>, signal: &str) -> Vec<u32> {
         signal: signal.to_string(),
         include_target: true,
     };
-    match kill_tree::tokio::kill_tree_with_config(pid, &config).await {
+    match crate::process_tree::tokio::kill_tree_with_config(pid, &config).await {
         Ok(outputs) => outputs
             .into_iter()
             .filter_map(|output| match output {
@@ -324,7 +309,7 @@ fn is_already_reaped(_err: &std::io::Error) -> bool {
 /// is what keeps `terminal/output`, `terminal/kill` and session teardown off
 /// the unbounded `Child::wait`. The task ends only once the process is **known**
 /// to be gone, so it never drops a possibly-live child (tokio does not kill on
-/// drop, and HouHub never sets `kill_on_drop`).
+/// drop, and houhub never sets `kill_on_drop`).
 async fn own_terminal_process(terminal: Arc<TerminalInstance>, mut child: tokio::process::Child) {
     let pid = child.id();
     // Cumulative across every pass, never overwritten: a later `SIGKILL` pass
@@ -470,7 +455,7 @@ impl TerminalShellRuntimeConfig {
 pub struct TerminalRuntime {
     terminals: Mutex<TerminalMap>,
     /// Base environment merged into every spawned terminal command before
-    /// the agent's per-request `env` is applied. This is where the HouHub
+    /// the agent's per-request `env` is applied. This is where the houhub
     /// git credential helper (`GIT_CONFIG_*`) lives so an agent that runs
     /// `git push` via the ACP `terminal/create` tool inherits the same
     /// auth path the agent process itself does. Per-request env from the
@@ -480,7 +465,7 @@ pub struct TerminalRuntime {
     /// Fallback working directory applied to spawned terminals when the
     /// agent's `terminal/create` request omits `cwd`. The connection layer
     /// sets this to the session's resolved working directory so terminals
-    /// default to the folder the conversation runs in instead of HouHub's own
+    /// default to the folder the conversation runs in instead of houhub's own
     /// process cwd (often "/" on desktop, the dev crate dir in development).
     /// `None` leaves the process cwd inherited (legacy behavior).
     default_cwd: Option<PathBuf>,
@@ -537,7 +522,10 @@ impl TerminalRuntime {
     /// Use a shared General Settings shell value for ACP terminal fallbacks.
     /// The config is read at command creation time so existing connections pick
     /// up setting changes without being restarted.
-    pub fn with_default_shell_config(mut self, default_shell: TerminalShellRuntimeConfig) -> Self {
+    pub fn with_default_shell_config(
+        mut self,
+        default_shell: TerminalShellRuntimeConfig,
+    ) -> Self {
         self.default_shell = default_shell;
         self
     }
@@ -561,7 +549,7 @@ impl TerminalRuntime {
         // directory surfaces as a loud spawn failure rather than silently
         // running somewhere else. Only when the agent omits `cwd` do we fall
         // back to the connection's session working directory — agents like
-        // CodeBuddy omit it, which would otherwise inherit HouHub's own process
+        // CodeBuddy omit it, which would otherwise inherit houhub's own process
         // cwd instead of the folder the conversation runs in. The fallback is
         // guarded on `is_dir` so a not-yet-created session dir never turns into
         // a spawn failure (mirrors the cwd guard in `build_agent`).
@@ -574,7 +562,7 @@ impl TerminalRuntime {
         }
 
         // Apply the runtime's base env first (e.g. `GIT_CONFIG_*` for the
-        // HouHub credential helper), then layer the agent's request env on top
+        // houhub credential helper), then layer the agent's request env on top
         // so agents can still override or scrub specific keys.
         for (key, value) in &self.base_env {
             command.env(key, value);
@@ -628,7 +616,7 @@ impl TerminalRuntime {
         // cannot — PowerShell's `Get-ChildItem`, cmd's `dir`. A path that long
         // can never be a real executable, so rerouting it is always at least as
         // correct. Deciding off a real failed spawn — rather than a pre-spawn
-        // `which` guess that runs in HouHub's own cwd/env — means we never
+        // `which` guess that runs in houhub's own cwd/env — means we never
         // reroute a command that would otherwise have run.
         //
         // A spawn the kernel refuses with `ETXTBSY` is retried in place instead
@@ -1183,14 +1171,11 @@ mod shell_config_tests {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-
-    use agent_client_protocol::schema::v1::{
-        EnvVariable, SessionId, TerminalId, WaitForTerminalExitRequest,
-    };
+    use agent_client_protocol::schema::v1::{EnvVariable, SessionId, TerminalId, WaitForTerminalExitRequest};
 
     /// Regression: when an ACP agent calls `terminal/create` (e.g. to run
     /// `git push`), the runtime's base env — populated by the connection
-    /// layer with the HouHub credential helper's `GIT_CONFIG_*` keys —
+    /// layer with the houhub credential helper's `GIT_CONFIG_*` keys —
     /// must reach the spawned process. Per-request `env` from the agent
     /// still wins on key collision so the agent can scrub or override
     /// specific keys for individual commands.
@@ -1401,7 +1386,9 @@ mod tests {
         let config = TerminalShellRuntimeConfig::new();
         let runtime = TerminalRuntime::with_base_env(BTreeMap::new())
             .with_default_shell_config(config.clone());
-        config.set(Some(shell.to_string_lossy().to_string())).await;
+        config
+            .set(Some(shell.to_string_lossy().to_string()))
+            .await;
 
         let session_id = SessionId::new("selected-shell".to_string());
         let request = CreateTerminalRequest::new(
@@ -1421,7 +1408,7 @@ mod tests {
     }
 
     /// A `terminal/create` that omits `cwd` defaults to the runtime's
-    /// configured working directory rather than HouHub's own process cwd.
+    /// configured working directory rather than houhub's own process cwd.
     #[tokio::test]
     async fn falls_back_to_default_cwd_when_request_omits_cwd() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -1503,7 +1490,8 @@ mod tests {
 
         // Genuine shell operators must evaluate, not be passed as literal args.
         let session_id = SessionId::new("shell-ops".to_string());
-        let request = CreateTerminalRequest::new(session_id.clone(), "true && echo OK".to_string());
+        let request =
+            CreateTerminalRequest::new(session_id.clone(), "true && echo OK".to_string());
         let output = run_and_capture(&runtime, &session_id, request).await;
         assert!(
             output.contains("OK"),
@@ -1524,7 +1512,8 @@ mod tests {
 
         let session_id = SessionId::new("overlong-cmd".to_string());
         let marker = "x".repeat(5000);
-        let request = CreateTerminalRequest::new(session_id.clone(), format!("echo {marker}"));
+        let request =
+            CreateTerminalRequest::new(session_id.clone(), format!("echo {marker}"));
         let output = run_and_capture(&runtime, &session_id, request).await;
         assert!(
             output.contains(&marker),
@@ -1560,7 +1549,8 @@ mod tests {
         let runtime = TerminalRuntime::with_base_env(BTreeMap::new());
 
         let session_id = SessionId::new("direct-exec".to_string());
-        let mut request = CreateTerminalRequest::new(session_id.clone(), "/bin/echo".to_string());
+        let mut request =
+            CreateTerminalRequest::new(session_id.clone(), "/bin/echo".to_string());
         request.args = vec!["hello world".into()];
         let output = run_and_capture(&runtime, &session_id, request).await;
         assert!(
@@ -1640,7 +1630,7 @@ mod tests {
     /// A relative, space-containing executable resolves against the terminal's
     /// effective cwd and runs directly — the shell fallback fires only on a
     /// genuine NotFound. This guards the regression where a pre-spawn `which`
-    /// check, run in HouHub's own cwd, would shell-wrap and split the path.
+    /// check, run in houhub's own cwd, would shell-wrap and split the path.
     #[tokio::test]
     async fn relative_executable_with_spaces_runs_in_effective_cwd() {
         use std::os::unix::fs::PermissionsExt;
@@ -1768,8 +1758,7 @@ mod tests {
             async move {
                 runtime
                     .wait_for_terminal_exit(WaitForTerminalExitRequest::new(
-                        session_id,
-                        terminal_id,
+                        session_id, terminal_id,
                     ))
                     .await
             }
@@ -1821,8 +1810,7 @@ mod tests {
                 tokio::spawn(async move {
                     runtime
                         .wait_for_terminal_exit(WaitForTerminalExitRequest::new(
-                            session_id,
-                            terminal_id,
+                            session_id, terminal_id,
                         ))
                         .await
                 })
@@ -2272,7 +2260,7 @@ mod tests {
 
     /// A brand-new executable that something still holds open for writing is
     /// retried, not rejected. exec returns `ETXTBSY` while any write descriptor
-    /// to the file is open anywhere, and HouHub forks constantly (git, agents,
+    /// to the file is open anywhere, and houhub forks constantly (git, agents,
     /// other terminals), so a descriptor inherited across a `fork()` can make an
     /// agent's just-written script briefly unrunnable — including in this test
     /// binary, which is where the flake was first observed.

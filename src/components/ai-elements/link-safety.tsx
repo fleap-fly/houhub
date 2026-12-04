@@ -19,12 +19,10 @@ import {
 } from "@/hooks/use-open-url-target"
 import type { LinkSafetyConfig, LinkSafetyModalProps } from "streamdown"
 import { toast } from "sonner"
+import { useTranscriptRoot } from "@/components/ai-elements/markdown-local-image"
 import { useActiveFolder } from "@/contexts/active-folder-context"
 import { useOpenFileTarget } from "@/hooks/use-open-file-target"
-import {
-  isHomeRelativePath,
-  isProjectSpaceFilePath,
-} from "@/lib/file-open-target"
+import { isHomeRelativePath, joinRootRel } from "@/lib/file-open-target"
 import { isAbsoluteFilePath } from "@/lib/file-path-display"
 import { cn } from "@/lib/utils"
 
@@ -41,15 +39,6 @@ import {
 // transcript-side importers keep their historical entry point.
 export { parseLocalFileTarget }
 export type { LocalFileTarget }
-
-/**
- * A caller-supplied replacement for the default link-safety config, for
- * surfaces whose link routing is scoped to something the default cannot see —
- * a cloud session's outputs, a mounted project space. Set through
- * `StreamdownLinkSafetyProvider`; the descendant transcript's
- * `useStreamdownLinkSafety` reads it instead of the default.
- */
-const StreamdownLinkSafetyContext = createContext<LinkSafetyConfig | null>(null)
 
 /**
  * Whether {@link useOpenLinkOrFile} has anywhere to send `rawUrl`: a local
@@ -148,15 +137,31 @@ export function openLinkWithSafety(
   )
 }
 
-// True when the opener needs no folder context at all: absolute paths, `~/`
-// paths (openFilePreview expands the home dir and routes them by absolute
-// path) and mounted project-space `ps://<id>/…` paths, which name their own
-// root — inside a registered folder or not.
+// True when the opener needs no folder context at all: absolute paths and
+// `~/` paths are self-locating (openFilePreview expands the home dir and
+// routes them by absolute path — inside a registered folder or not).
 function isSelfLocatingPath(path: string): boolean {
-  return (
-    isAbsoluteFilePath(path) ||
-    isHomeRelativePath(path) ||
-    isProjectSpaceFilePath(path)
+  return isAbsoluteFilePath(path) || isHomeRelativePath(path)
+}
+
+/**
+ * Where a relative path a transcript names is anchored: the transcript's own
+ * working directory (`useTranscriptRoot`, the root its local images resolve
+ * against too) when it has one — a task's worktree, an assistant's working
+ * directory — else the active folder, as before. `null` when there is
+ * neither and the path cannot be opened.
+ */
+function useRelativeFileAnchor(): (path: string) => string | null {
+  const root = useTranscriptRoot()
+  const { activeFolder } = useActiveFolder()
+  const hasFolder = Boolean(activeFolder?.path)
+  return useCallback(
+    (path: string) => {
+      if (isSelfLocatingPath(path)) return path
+      if (root) return joinRootRel(root, path)
+      return hasFolder ? path : null
+    },
+    [hasFolder, root]
   )
 }
 
@@ -170,6 +175,12 @@ function isSelfLocatingPath(path: string): boolean {
  * The handler identities are pinned through refs so a parent re-render
  * mid-flight (translator function, workspace context, etc.) cannot tear
  * down the effect and leave streamdown stuck with `isOpen === true`.
+ */
+/**
+ * Exported for callers that must scope link opening themselves — the HouHub
+ * cloud pages open a link relative to the cloud session, not to this window's
+ * workspace, so they pass their own `onAction` (see `useStreamdownLinkSafety`
+ * for the default one).
  */
 export function DirectLinkOpen({
   url,
@@ -216,8 +227,7 @@ export function DirectLinkOpen({
  */
 export function useOpenLinkOrFile() {
   const t = useTranslations("Folder.chat.linkSafety")
-  const { activeFolder: folder } = useActiveFolder()
-  const folderPath = folder?.path
+  const anchor = useRelativeFileAnchor()
   const openFileTarget = useOpenFileTarget()
   const openUrlTarget = useOpenUrlTarget()
 
@@ -226,9 +236,10 @@ export function useOpenLinkOrFile() {
       const localTarget = parseLocalFileTarget(url)
       if (localTarget) {
         // Absolute and ~ paths open with no folder context (works in chat
-        // mode too); only folder-relative paths still need an active
-        // folder to resolve against.
-        if (!isSelfLocatingPath(localTarget.path) && !folderPath) {
+        // mode too); only relative paths still need somewhere to resolve
+        // against.
+        const path = anchor(localTarget.path.replace(/^\.\/+/, ""))
+        if (path == null) {
           toast.error(t("errorCannotOpen"), {
             description: t("errorNoWorkspace"),
           })
@@ -236,9 +247,7 @@ export function useOpenLinkOrFile() {
         }
 
         try {
-          await openFileTarget(localTarget.path.replace(/^\.\/+/, ""), {
-            line: localTarget.line,
-          })
+          await openFileTarget(path, { line: localTarget.line })
         } catch (error) {
           toast.error(t("errorFailedOpen"), {
             description: toErrorMessage(error),
@@ -275,16 +284,20 @@ export function useOpenLinkOrFile() {
         })
       }
     },
-    [folderPath, openFileTarget, openUrlTarget, t]
+    [anchor, openFileTarget, openUrlTarget, t]
   )
 }
 
 /**
- * Supply a link-safety config to every transcript below, instead of the default
- * one. Used by the cloud/space surfaces, whose links resolve against their own
- * roots before falling back to the ordinary opener.
+ * A subtree that must resolve links against its own scope (HouHub's cloud pages
+ * open a link relative to the cloud session, not to this window's workspace)
+ * provides its config here. `useStreamdownLinkSafety` prefers it, so every
+ * markdown link inside the subtree routes through the scoped opener without
+ * threading a prop through the renderer.
  */
-export function StreamdownLinkSafetyProvider({
+const LinkSafetyScopeContext = createContext<LinkSafetyConfig | null>(null)
+
+export function LinkSafetyScopeProvider({
   value,
   children,
 }: {
@@ -292,14 +305,13 @@ export function StreamdownLinkSafetyProvider({
   children: ReactNode
 }) {
   return (
-    <StreamdownLinkSafetyContext.Provider value={value}>
+    <LinkSafetyScopeContext.Provider value={value}>
       {children}
-    </StreamdownLinkSafetyContext.Provider>
+    </LinkSafetyScopeContext.Provider>
   )
 }
 
 export function useStreamdownLinkSafety(): LinkSafetyConfig {
-  const override = useContext(StreamdownLinkSafetyContext)
   const handleOpenTarget = useOpenLinkOrFile()
 
   const handleLinkCheck = useCallback(
@@ -314,7 +326,9 @@ export function useStreamdownLinkSafety(): LinkSafetyConfig {
     [handleOpenTarget]
   )
 
-  const defaultConfig = useMemo(
+  const scoped = useContext(LinkSafetyScopeContext)
+
+  const own = useMemo(
     () => ({
       enabled: true,
       onLinkCheck: handleLinkCheck,
@@ -323,7 +337,7 @@ export function useStreamdownLinkSafety(): LinkSafetyConfig {
     [handleLinkCheck, renderModal]
   )
 
-  return override ?? defaultConfig
+  return scoped ?? own
 }
 
 /**
@@ -357,8 +371,7 @@ export function FilePathLink({
   children: ReactNode
 }) {
   const t = useTranslations("Folder.chat.linkSafety")
-  const { activeFolder: folder } = useActiveFolder()
-  const folderPath = folder?.path ?? null
+  const anchor = useRelativeFileAnchor()
   const openFileTarget = useOpenFileTarget()
   // `opening` drives the visual busy state. `openingRef` is the synchronous
   // gate that survives rapid double-fires within a single event tick —
@@ -370,11 +383,12 @@ export function FilePathLink({
 
   const handleOpen = useCallback(() => {
     if (openingRef.current) return
-    const target = resolveToolFilePath(filePath)
-    if (!target) return
-    // Only folder-relative paths need an active folder; absolute and ~
+    const resolved = resolveToolFilePath(filePath)
+    if (!resolved) return
+    // Only relative paths need somewhere to resolve against; absolute and ~
     // paths are self-locating.
-    if (!isSelfLocatingPath(target) && !folderPath) {
+    const target = anchor(resolved)
+    if (target == null) {
       toast.error(t("errorCannotOpen"), {
         description: t("errorNoWorkspace"),
       })
@@ -393,7 +407,7 @@ export function FilePathLink({
         openingRef.current = false
         setOpening(false)
       })
-  }, [filePath, folderPath, line, openFileTarget, t])
+  }, [anchor, filePath, line, openFileTarget, t])
 
   return (
     <span className={cn("block min-w-0", className)}>

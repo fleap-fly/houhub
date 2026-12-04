@@ -1,17 +1,11 @@
 use std::collections::HashSet;
-
 use std::io::Read;
-
 use std::path::{Path, PathBuf};
-
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::acp::cursor_acp_retry_compat;
-
 use crate::acp::error::AcpError;
-
 use crate::acp::registry;
-
 use crate::models::agent::AgentType;
 
 /// Process-local counter appended to rename-aside trash directory names. Guards
@@ -25,7 +19,7 @@ static TRASH_COUNTER: AtomicU64 = AtomicU64::new(0);
 /// Resolution order mirrors `paths.rs`:
 /// 1. `$HOUHUB_HOME/acp-binaries`
 /// 2. `$HOUHUB_DATA_DIR/acp-binaries` (server mode)
-/// 3. `<data-local>/app.houhub/acp-binaries`
+/// 3. `<data-local>/com.houflow.houhub/acp-binaries`
 ///
 /// **Not** `dirs::cache_dir()`, which is where this used to live. On Windows
 /// the two are the same directory (`%LOCALAPPDATA%`), so nothing moves there.
@@ -44,7 +38,7 @@ pub(crate) fn cache_dir() -> Result<PathBuf, AcpError> {
     }
     let base = dirs::data_local_dir()
         .ok_or_else(|| AcpError::DownloadFailed("cannot determine data directory".into()))?;
-    Ok(base.join("app.houhub").join("acp-binaries"))
+    Ok(base.join("com.houflow.houhub").join("acp-binaries"))
 }
 
 /// The pre-relocation root, when it is a DIFFERENT directory that still exists.
@@ -54,14 +48,14 @@ pub(crate) fn cache_dir() -> Result<PathBuf, AcpError> {
 /// read-through below is therefore a transient state that ends when
 /// [`migrate_legacy_root`] succeeds, never a steady-state dual root.
 pub(crate) fn legacy_cache_dir() -> Option<PathBuf> {
-    let legacy = dirs::cache_dir()?.join("app.houhub").join("acp-binaries");
+    let legacy = dirs::cache_dir()?.join("com.houflow.houhub").join("acp-binaries");
     let current = cache_dir().ok()?;
     (legacy != current && legacy.is_dir()).then_some(legacy)
 }
 
 /// Directory where houhub caches a managed `uv` toolchain (`uv` + `uvx`),
 /// downloaded on demand when the user has no system `uv` (used to launch
-/// Python ACP agents such as Hermes). Layout:
+/// custom Python ACP agents). Layout:
 /// `<cache_dir>/uv-tool/<platform>/{uv,uvx}`.
 pub(crate) fn uv_tool_dir() -> Result<PathBuf, AcpError> {
     Ok(cache_dir()?
@@ -83,7 +77,7 @@ pub fn find_cached_uv_tool(tool: &str) -> Option<PathBuf> {
 }
 
 /// Pinned `uv` toolchain version houhub downloads on demand when the user has no
-/// system `uv` (used to launch Python ACP agents such as Hermes).
+/// system `uv` (used to launch custom Python ACP agents).
 const UV_TOOL_VERSION: &str = "0.8.10";
 
 /// Build the astral-sh/uv release archive URL for the current platform.
@@ -676,13 +670,7 @@ fn installed_version_labels(agent_id: &str, cmd_name: &str) -> Result<Vec<String
     // already de-duplicates a version present in both.
     let roots = [Some(cache_dir()?), legacy_cache_dir()];
     for base in roots.into_iter().flatten() {
-        collect_version_labels(
-            &base.join(agent_id),
-            agent_id,
-            cmd_name,
-            &mut versions,
-            &mut seen,
-        )?;
+        collect_version_labels(&base.join(agent_id), agent_id, cmd_name, &mut versions, &mut seen)?;
     }
     Ok(versions)
 }
@@ -803,9 +791,11 @@ fn parse_version_parts(input: &str) -> Vec<u32> {
 /// Download (or reuse) an agent's binary.
 ///
 /// `expected_sha256`, when present, is the hex digest the archive must hash to.
-/// Built-in agents pass `None`: their URLs are repository constants reviewed
-/// alongside the code. Custom agents pass the ACP registry's published digest,
-/// because their URL comes from user input or a remote document — see
+/// Most built-in agents pass `None`: their URLs are repository constants
+/// reviewed alongside the code. It is passed whenever the registry DECLARES a
+/// digest — always for a custom agent (the ACP registry publishes one), and for
+/// a built-in that carries the publisher's own digests (Antigravity), because
+/// those bytes are a large third-party download nothing else in houhub pins. See
 /// [`crate::acp::registry::PlatformBinary::sha256`].
 pub async fn ensure_binary_for_agent_with_progress(
     agent_type: AgentType,
@@ -916,9 +906,8 @@ pub(crate) fn tool_binary_path(tool_id: &str, version: &str, cmd_name: &str) -> 
 /// Hex SHA-256 of a file, streamed so a large archive never lands in memory.
 fn file_sha256(path: &std::path::Path) -> Result<String, AcpError> {
     use sha2::{Digest, Sha256};
-    let mut file = std::fs::File::open(path).map_err(|e| {
-        AcpError::DownloadFailed(format!("failed to open archive for hashing: {e}"))
-    })?;
+    let mut file = std::fs::File::open(path)
+        .map_err(|e| AcpError::DownloadFailed(format!("failed to open archive for hashing: {e}")))?;
     let mut hasher = Sha256::new();
     let mut buf = vec![0u8; 64 * 1024];
     loop {
@@ -1072,11 +1061,12 @@ fn apply_cursor_acp_retry_compat_after_install(agent_id: &str, version: &str) {
 ///
 /// * `node` — Cursor's bundled runtime; its `cursor-agent` shim execs the
 ///   sibling interpreter.
-/// * `localharness` — Antigravity's fallback harness name. Its PRIMARY name
-///   (`localharness_external`) is a hard requirement declared by the registry
-///   entry instead (`BinaryDirEntry::required_siblings`), because a missing
-///   harness is not a cosmetic problem: `agy_acp_server` starts anyway and only
-///   logs "Localharness not found.".
+/// * `localharness` — the retired standalone Antigravity server's fallback
+///   harness name (still reachable through a custom agent registered for it).
+///   Its PRIMARY name (`localharness_external`) is a hard requirement declared
+///   by that entry instead (`BinaryDirEntry::required_siblings`), because a
+///   missing harness is not a cosmetic problem: `agy_acp_server` starts anyway
+///   and only logs "Localharness not found.".
 const ENTRY_SIBLING_EXECUTABLES: &[&str] = &[
     "node",
     "localharness",
@@ -1423,10 +1413,7 @@ mod tests {
 
         let meta = std::fs::symlink_metadata(to.join("link")).expect("link must exist");
         assert!(meta.file_type().is_symlink(), "and must still be a symlink");
-        assert_eq!(
-            std::fs::read_link(to.join("link")).expect("read_link"),
-            Path::new("real")
-        );
+        assert_eq!(std::fs::read_link(to.join("link")).expect("read_link"), Path::new("real"));
         assert_eq!(std::fs::read(to.join("real")).expect("read"), b"payload");
     }
 
@@ -1515,9 +1502,7 @@ mod tests {
         for agent_like in ["cua-driver", "opencode", "@", "@.hidden", "@a/b", "@..", ""] {
             assert!(!is_tool_cache_id(agent_like), "{agent_like:?}");
         }
-        assert!(!crate::models::agent::is_valid_custom_agent_id(
-            "@cua-driver"
-        ));
+        assert!(!crate::models::agent::is_valid_custom_agent_id("@cua-driver"));
         assert!(clear_tool_cache("cua-driver").is_err());
     }
 
@@ -1647,11 +1632,15 @@ mod tests {
         assert!(std::fs::read_dir(&extract).unwrap().next().is_none());
     }
 
-    // Antigravity's archive is the other dir-tree shape: FLAT (no wrapping
-    // directory) with the entry and its `localharness_external` sibling side
-    // by side. Both must land in the cache and both must come out executable
-    // — a harness without the executable bit is not a spawn failure, it is a
+    // Antigravity's archive WAS the other dir-tree shape: FLAT (no wrapping
+    // directory) with the entry and its `localharness_external` sibling side by
+    // side. Both had to land in the cache and both had to come out executable —
+    // a harness without the executable bit is not a spawn failure, it is a
     // server that starts and then logs "Localharness not found.".
+    //
+    // The built-in no longer runs that server (Google's CLI ships one
+    // self-contained executable per release target — see the registry entry),
+    // but a CUSTOM agent still can, so the fixture and the code path stay.
     #[cfg(unix)]
     #[test]
     fn install_extracted_tree_marks_localharness_sibling_executable() {
@@ -1689,11 +1678,11 @@ mod tests {
         }
     }
 
-    // The reported regression: `antigravity-acp` could be added as a CUSTOM
-    // agent before it became a built-in, and because its archive is FLAT
-    // (`cmd: "./agy_acp_server.par"`, no `/`) that install went through the
+    // The shape this guards: an id that can be registered as a CUSTOM agent
+    // before it becomes a built-in, whose archive is FLAT (`cmd:
+    // "./agy_acp_server.par"`, no `/`), so that install went through the
     // single-file copy-out path — writing ONLY the entry file, under the same
-    // cache key the built-in now uses. Adopting that cache would skip the
+    // cache key the built-in then uses. Adopting that cache would skip the
     // download and launch a server whose harness is missing, which does not
     // fail: it starts and logs "Localharness not found.".
     #[test]
@@ -1857,6 +1846,9 @@ mod tests {
             "agent",
             "qoder",
             "cua-driver",
+            // Antigravity's release archive member, spelled bare in the
+            // registry entry — the cache file is `antigravity.exe` on Windows.
+            "antigravity",
         ] {
             assert_eq!(executable_file_name_for(bare, true), format!("{bare}.exe"));
         }
