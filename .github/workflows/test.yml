@@ -144,6 +144,14 @@ jobs:
         # compile coverage here; Linux/macOS desktop and Windows server cells
         # run the executable test suites.
         working-directory: src-tauri
+        env:
+          # The test binary's LLVM link peaks above a Windows runner's 7 GiB
+          # ("rustc-LLVM ERROR: out of memory"). Codegen at debuginfo=1 and one
+          # job at a time keeps the peak inside it; the artefacts are not
+          # shipped from here, so the thinner debuginfo costs nothing.
+          CARGO_PROFILE_TEST_DEBUG: "1"
+          CARGO_PROFILE_DEV_DEBUG: "1"
+          CARGO_BUILD_JOBS: "1"
         run: cargo test ${{ matrix.cargo_args }} ${{ (matrix.os == 'windows-latest' && matrix.mode == 'desktop') && '--no-run' || '' }}
 
       - name: cargo clippy
