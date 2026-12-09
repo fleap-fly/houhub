@@ -481,3 +481,49 @@ pub fn delete_workbench_session() -> Result<(), String> {
         Err(e) => Err(format!("keyring delete error: {e}")),
     }
 }
+
+// The server build (`tauri-runtime` off) keeps the same two secrets in the
+// token file, exactly as upstream's own tokens and secrets do.
+#[cfg(not(feature = "tauri-runtime"))]
+pub fn set_houflow_auth_secret(secret_json: &str) -> Result<(), String> {
+    let mut tokens = read_tokens();
+    tokens.insert(secret_key(houflow_auth_secret_key()), secret_json.to_string());
+    write_tokens(&tokens)
+}
+
+#[cfg(not(feature = "tauri-runtime"))]
+pub fn get_houflow_auth_secret() -> Option<String> {
+    read_tokens_at_checked(&tokens_file_path())
+        .ok()?
+        .get(&secret_key(houflow_auth_secret_key()))
+        .cloned()
+}
+
+#[cfg(not(feature = "tauri-runtime"))]
+pub fn delete_houflow_auth_secret() -> Result<(), String> {
+    let mut tokens = read_tokens();
+    tokens.remove(&secret_key(houflow_auth_secret_key()));
+    write_tokens(&tokens)
+}
+
+#[cfg(not(feature = "tauri-runtime"))]
+pub fn set_workbench_session(secret_json: &str) -> Result<(), String> {
+    let mut tokens = read_tokens();
+    tokens.insert(secret_key(workbench_session_key()), secret_json.to_string());
+    write_tokens(&tokens)
+}
+
+#[cfg(not(feature = "tauri-runtime"))]
+pub fn get_workbench_session() -> Option<String> {
+    read_tokens_at_checked(&tokens_file_path())
+        .ok()?
+        .get(&secret_key(workbench_session_key()))
+        .cloned()
+}
+
+#[cfg(not(feature = "tauri-runtime"))]
+pub fn delete_workbench_session() -> Result<(), String> {
+    let mut tokens = read_tokens();
+    tokens.remove(&secret_key(workbench_session_key()));
+    write_tokens(&tokens)
+}
