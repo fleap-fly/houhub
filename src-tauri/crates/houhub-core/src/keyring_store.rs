@@ -420,6 +420,9 @@ mod tests {
 // above: the Houflow gateway's auth secret and the workbench (cloud) session.
 // Same service name and account keys as before the 0.52.0 workspace split, so
 // an existing sign-in survives the upgrade.
+// Only the OS-keyring build names a service; the server build keeps these two
+// secrets in the token file and would see this as dead code.
+#[cfg(feature = "tauri-runtime")]
 const HOUFLOW_SERVICE_NAME: &str = "com.houflow.houhub";
 
 fn houflow_auth_secret_key() -> &'static str {
