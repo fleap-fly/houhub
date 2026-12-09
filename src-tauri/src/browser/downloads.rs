@@ -16,15 +16,11 @@
 //!   and matched back by URL when the transfer ends.
 
 use std::collections::HashSet;
-
 use std::path::{Path, PathBuf};
-
 use std::sync::atomic::{AtomicU64, Ordering};
-
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Manager};
 
 use super::events;
@@ -334,7 +330,9 @@ pub fn linux_handlers(app: &AppHandle, tab_id: &str) -> super::shim::linux::Down
     let tab_id = tab_id.to_string();
     let finished_app = app.clone();
     super::shim::linux::DownloadHandlers {
-        started: std::sync::Arc::new(move |url, path| requested(&started_app, &tab_id, url, path)),
+        started: std::sync::Arc::new(move |url, path| {
+            requested(&started_app, &tab_id, url, path)
+        }),
         finished: std::sync::Arc::new(move |url, destination, success| {
             finished(&finished_app, url, Some(destination.to_path_buf()), success)
         }),
@@ -385,7 +383,9 @@ pub fn reveal(downloads: &BrowserDownloads, id: &str) -> Result<(), String> {
         return Err("the path contains a quote".to_string());
     }
     let mut command = reveal_command(&path);
+    // Not houhub's own stdin: on Windows a stale one fails the spawn (#1422).
     command
+        .stdin(std::process::Stdio::null())
         .spawn()
         .map(|_| ())
         .map_err(|e| format!("cannot show {}: {e}", path.display()))
@@ -504,23 +504,15 @@ mod tests {
         downloads.push(record("dl-3", "https://example.com/a"));
 
         let done = downloads
-            .finish(
-                "https://example.com/a",
-                true,
-                Some(PathBuf::from("/tmp/z.bin")),
-            )
+            .finish("https://example.com/a", true, Some(PathBuf::from("/tmp/z.bin")))
             .unwrap();
         assert_eq!(done.id, "dl-1");
         assert_eq!(done.state, DownloadState::Completed);
         assert_eq!(done.file_name, "z.bin");
-        let again = downloads
-            .finish("https://example.com/a", false, None)
-            .unwrap();
+        let again = downloads.finish("https://example.com/a", false, None).unwrap();
         assert_eq!(again.id, "dl-3");
         assert_eq!(again.state, DownloadState::Failed);
-        assert!(downloads
-            .finish("https://example.com/a", true, None)
-            .is_none());
+        assert!(downloads.finish("https://example.com/a", true, None).is_none());
         // A failed download keeps the path it was going to be written to.
         assert_eq!(again.path, "/tmp/dl-3.bin");
 

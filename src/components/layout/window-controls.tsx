@@ -11,6 +11,8 @@ async function getTauriWindow() {
   return getCurrentWindow()
 }
 
+/** Combined width of the three control buttons (3 × 46px). Exported so the
+ *  Linux resize grips can carve this region out of the top edge. */
 export const WINDOW_CONTROLS_WIDTH = 138
 
 export function WindowControls() {
@@ -55,7 +57,8 @@ export function WindowControls() {
       appWindow
         .onResized(() => scheduleSync())
         .then((unlisten) => {
-          unlistenResize = unlisten
+          if (disposed) unlisten()
+          else unlistenResize = unlisten
         })
         .catch(() => {
           unlistenResize = null

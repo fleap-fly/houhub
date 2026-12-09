@@ -1,0 +1,153 @@
+# AGENTS.md
+
+This file provides guidance to coding agents when working with code in this repository.
+
+## 项目概述
+
+HouHub（Code Generation）是一个多智能体编码工作台，它将多个智能体（Claude Code、Codex CLI、OpenCode、Gemini CLI、OpenClaw、Cline 等）统一到一个工作区中，支持会话聚合和多智能体协作，支持桌面安装，服务器/Docker 部署。
+
+## 技术栈
+
+- **桌面运行时**: Tauri 2（Rust 后端 + webview 前端）
+- **服务器运行时**: 独立 Rust 二进制（Axum HTTP + WebSocket）
+- **前端**: Next.js 16（静态导出模式）+ React 19 + TypeScript（strict）
+- **样式**: Tailwind CSS v4 + shadcn/ui（radix-maia 风格）
+- **国际化**: next-intl
+- **数据库**: SeaORM + SQLite
+- **包管理器**: pnpm
+
+## 代码检查与测试（任务完成后进行必要的检查）
+
+### 前端
+
+```bash
+pnpm lint .                    # lint
+pnpm test                      # vitest 全跑（CI 用同一条命令）
+pnpm test:watch                # 开发时增量重跑
+pnpm test:coverage             # 覆盖率报告（输出到 coverage/index.html）
+pnpm build                     # 静态导出构建
+```
+
+### 后端 Rust（在 `src-tauri/` 目录下执行）
+
+`src-tauri/` 是 Cargo workspace，`default-members = ["."]`：不带 `-p`/`--workspace` 的命令只作用于根包 `houhub`。根包与中间层五个包（`houhub-core`、`houhub-acp`、`houhub-work`、`houhub-harness`、`houhub-personal-agent`）在 CI 里一起测，下面用 `$APP` 代表这组 `-p`：
+
+```bash
+APP="-p houhub -p houhub-core -p houhub-acp -p houhub-work -p houhub-harness -p houhub-personal-agent"
+
+# 桌面模式（默认 feature）
+cargo check
+cargo test $APP --features houhub/test-utils
+cargo clippy $APP --all-targets --features houhub/test-utils -- -D warnings
+
+# 服务器模式
+cargo check --no-default-features --features server-bin --bin houhub-server
+cargo test $APP --no-default-features --features houhub/server-bin --lib --bins
+cargo clippy $APP --no-default-features --features houhub/server-bin --lib --bins -- -D warnings
+
+# 单个中间层包（改了哪个包就只测它和它上面的包，下面的包不重编）
+cargo test -p houhub-acp --features houhub-acp/test-utils
+
+# 其余拆出的库与程序包（crates/houhub-{base,protocol,db-schema,history,macros}、apps/*，CI 的 crates 格）
+cargo test --workspace --exclude houhub --exclude houhub-core --exclude houhub-acp --exclude houhub-work --exclude houhub-harness --exclude houhub-personal-agent --features houhub-history/test-utils
+cargo clippy --workspace --exclude houhub --exclude houhub-core --exclude houhub-acp --exclude houhub-work --exclude houhub-harness --exclude houhub-personal-agent --all-targets --features houhub-history/test-utils -- -D warnings
+cargo check -p houhub-mcp                       # 单个包：houhub-mcp / houhub-cli / houhub-computer-helper / houhub-history …
+cargo clippy -p houhub-mcp --all-targets -- -D warnings
+bash scripts/check-crate-boundaries.sh         # 依赖方向（见下文）与服务器构建不含 tauri
+python3 scripts/check_tracing_targets.py       # crates/、apps/ 里的 tracing 宏必须写明原 target（houhub_lib::…）
+
+# 解析器快照评审（输出变化时）
+cargo insta review
+INSTA_UPDATE=auto cargo test -p houhub-history --features test-utils    # 解析器快照（crates/houhub-history/tests）
+INSTA_UPDATE=auto cargo test --features test-utils                     # 根包里的快照
+```
+
+## 架构
+
+### 双模式运行与 workspace
+
+`src-tauri/` 是 Cargo workspace，依赖自下而上：
+
+- **底层库**（`crates/`）：`houhub-base`（paths、process、logging）、`houhub-protocol`（跨进程消息类型）、`houhub-db-schema`（entities、migration）、`houhub-history`（parsers、消息与会话模型）、`houhub-macros`。不依赖其它层和 tauri/wry/axum；sea-orm 仅限 `houhub-db-schema`、`houhub-history`。
+- **中间层**（`crates/`）：`houhub-core` → `houhub-acp` → `houhub-work` / `houhub-harness`（互不依赖）→ `houhub-personal-agent`。
+- **根包 `houhub`**（lib 名 `houhub_lib`）：桌面二进制 `houhub`（默认 feature）；服务器二进制 `houhub-server`（`--no-default-features --features server-bin`，不含 tauri）。
+- **`apps/`**：`houhub-mcp`（注入 agent 的 MCP 服务，提供子智能体委托）、`houhub-cli`、`houhub-computer-helper`。不依赖根包，由 `pnpm tauri:prepare-sidecars` 构建为 sidecar。
+
+约定：
+
+- 模块路径与所在包无关：`crates/houhub-acp/src/acp/manager.rs` 是 `crate::acp::manager`，根包以 `houhub_lib::acp::manager` 重导出。同一模块跨多个包时，上层同名模块重导出下层部分。
+- 下层用到上层功能时走钩子：下层定义，上层启动时注入（`acp::pa_bridge`、`work_task::pa_hooks`、`db::init_database_with`），未注入即视为没有上层。
+- 中间层包的 feature 为 `tauri-runtime`、`test-utils`，由根包转发；跨包共用的测试辅助放在 `#[cfg(any(test, feature = "test-utils"))]` 下。
+- `crates/`、`apps/` 中的 tracing 宏和 `#[instrument]` 必须写 `target: "houhub_lib::<模块路径>"`。
+- 被根包直接 await 的中间层 async 函数加 `#[houhub_macros::boxed_async]`（紧贴 `fn`，泛型函数不适用）。
+- 版本号在 `src-tauri/Cargo.toml` 的 `[workspace.package].version`、`tauri.conf.json`、`package.json` 三处保持一致；改后在 `src-tauri/` 下跑 `cargo update --workspace --offline` 同步 `Cargo.lock`。
+
+### 共享核心
+
+- **`app_state.rs`** — `AppState` 共享状态结构，两种模式通过 `EventEmitter` 枚举区分事件发射方式
+- **`web/event_bridge.rs`** — `EventEmitter::Tauri(AppHandle)` 或 `EventEmitter::WebOnly(Arc<WebEventBroadcaster>)`
+- **`web/router.rs`** — Axum 路由，接受 `Arc<AppState>`
+- **`web/handlers/`** — HTTP API 端点，全部使用 `Extension<Arc<AppState>>`
+
+### Rust 后端（`src-tauri/src/`，以及 `crates/`、`apps/`；下面按模块路径列，实际文件可能在中间层某个包里）
+
+后端负责读取和解析本地文件系统上的代理会话文件：
+
+- **`app_state.rs`** — 共享状态（db、连接管理器、终端管理器、事件广播器）
+- **`models/`** — 共享数据结构（消息与会话模型在 `crates/houhub-history`）
+- **`parsers/`** — 每个智能体一个解析器（在 `crates/houhub-history/src/parsers/`，根包重导出）
+- **`commands/`** — 业务逻辑，`_core` 函数供两种模式共用，`#[tauri::command]` 函数仅桌面模式
+- **`web/`** — Axum HTTP API + WebSocket + 静态文件服务 + 认证中间件
+- **`acp/`** — Agent Client Protocol 连接管理
+- **`db/`** — SeaORM + SQLite（entities 与 migration 在 `crates/houhub-db-schema`）
+
+### 前端（`src/`）
+
+#### 核心库（`lib/`）
+
+- **`transport/`** — Transport 抽象层（自动检测 Tauri/Web 环境切换 `invoke()`/`fetch()`）
+- **`adapters/`** — AI 响应到组件渲染的适配器
+- **`types.ts`** — Rust 模型的 TypeScript 镜像
+- **`api.ts`** — 主 API 客户端
+- **`tauri.ts`** — Tauri API 封装
+
+#### 国际化（`i18n/`）
+
+- 支持 10 种语言：英语、简体中文、繁体中文、日语、韩语、西班牙语、德语、法语、葡萄牙语、阿拉伯语
+- 使用 next-intl 框架，消息文件存放在 `i18n/messages/`
+
+### 数据流
+
+桌面模式：前端 `invoke()` → Tauri 命令 → 业务逻辑 → 返回数据
+服务器模式：前端 `fetch()` → Axum HTTP API → 同一业务逻辑 → 返回 JSON
+实时通信：后端事件 → EventEmitter（Tauri 事件 / WebSocket 广播）→ 前端
+
+### 条件编译约定
+
+- `#[cfg(feature = "tauri-runtime")]` — 仅桌面模式编译（Tauri 窗口、通知、`tauri::State` 参数等）
+- `#[cfg_attr(feature = "tauri-runtime", tauri::command)]` — 函数始终可用，仅在桌面模式标记为 Tauri 命令；新命令注册到 `src-tauri/src/invoke_handler.rs` 里列着同模块其它命令的那一组（每组一个 `generate_handler!`，按命令名分派；拆组是为了 release 构建不必优化一个几百个分支的大函数）
+- `_core` 后缀函数 — 接受普通引用参数（`&AppDatabase`、`&EventEmitter`），供 Web handlers 和 Tauri 命令共用
+
+## 关键约束
+
+- **仅支持静态导出**：`next.config.ts` 设置 `output: "export"`，不支持动态路由（`[param]`），必须使用查询参数替代
+- **路径别名**：`@/*` 映射到 `./src/*`，导入写法为 `@/lib/utils`、`@/components/ui/button`
+- **服务器部署**：通过环境变量配置（`HOUHUB_PORT`、`HOUHUB_HOST`、`HOUHUB_TOKEN`、`HOUHUB_DATA_DIR`、`HOUHUB_STATIC_DIR`）
+- **Docker 支持**：多阶段构建（Node.js + Rust），支持 `docker-compose` 一键部署
+
+## 代码风格
+
+- Prettier：无分号、尾逗号（es5）、2 空格缩进、80 字符宽度
+- ESLint：next/core-web-vitals + typescript + prettier
+- TypeScript：strict 模式，启用 `noUnusedLocals` 和 `noUnusedParameters`
+- Rust：2021 edition，使用 `thiserror` 定义错误类型
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

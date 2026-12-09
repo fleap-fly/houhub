@@ -15,13 +15,15 @@ RUN pnpm build
 FROM rust:slim-bookworm AS backend
 RUN apt-get update && apt-get install -y pkg-config libssl-dev && rm -rf /var/lib/apt/lists/*
 WORKDIR /app/src-tauri
+# The whole Cargo workspace: the server's package and the crates it is split
+# into (`crates/`, `apps/`, `build_support/`).
 COPY src-tauri/ ./
 # houhub-mcp is the stdio MCP companion the runtime injects per session
-# (see acp/delegation/companion.rs). It must ship next to houhub-server so
-# `locate_houhub_mcp_binary()` finds it via the exe-sibling lookup.
-RUN cargo build --release --bin houhub-server --no-default-features --features server-bin \
- && cargo build --release --bin houhub-mcp --no-default-features --features mcp-bin \
- && cargo build --release --bin houhub-cli --no-default-features --features cli-bin
+# (see apps/houhub-mcp/src/companion.rs). It must ship next to houhub-server so
+# `locate_houhub_mcp_binary()` finds it via the exe-sibling lookup. It and
+# houhub-cli are workspace packages of their own, built in one invocation.
+RUN cargo build --release --no-default-features --features server-bin --bin houhub-server \
+ && cargo build --release -p houhub-mcp -p houhub-cli
 
 # Stage 3: Runtime
 FROM node:24-bookworm-slim

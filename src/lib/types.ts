@@ -1102,7 +1102,7 @@ export type ConversationStatus =
   | "completed"
   | "cancelled"
 
-/** Mirrors Rust `ConversationKind` (src-tauri/src/db/entities/conversation.rs).
+/** Mirrors Rust `ConversationKind` (src-tauri/crates/houhub-db-schema/src/db/entities/conversation.rs).
  *  `loop` rows belong to the Loop Engineering workbench and never appear in
  *  the sidebar list; `delegate` rows nest under their parent's tool-call view;
  *  `personal` rows are the personal agent's own session segments, shown on its
@@ -1120,7 +1120,7 @@ export type ConversationKind =
   | "ask"
   | "check"
 
-/** Mirrors Rust `FolderKind` (src-tauri/src/db/entities/folder.rs).
+/** Mirrors Rust `FolderKind` (src-tauri/crates/houhub-db-schema/src/db/entities/folder.rs).
  *  `personal` is the personal agent's working directory: hidden everywhere,
  *  like `chat`. `loop_worktree` is reserved for M2+ — add it here when the
  *  variant lands. */
@@ -2117,6 +2117,20 @@ export interface TimelineRow {
   seen_at: string | null
   created_at: string
   updated_at: string
+  /** A reply laid out by step: what its turn wrote while it ran says where
+   *  (`turn_at`). Absent or `false` on a reply from before, and on every
+   *  other row. */
+  ordered?: boolean
+  /** Where it was written in a turn that was running: that turn's reply
+   *  row and the step it was on. */
+  turn_at?: TurnAt | null
+}
+
+/** Where a row was written in a running turn: a text with ordinal `n` was
+ *  written before it, a step after `n` comes after it. */
+export interface TurnAt {
+  reply: number
+  n: number
 }
 
 /** What the owner did with one button of a card in an assistant's reply
@@ -3616,6 +3630,10 @@ export interface PersonalAgentActivity {
   /** Open cards on the timeline the owner ignored as they stand: waiting
    *  on nobody. Left out by an older houhub. */
   ignored_cards?: number[]
+  /** What the assistant's own prompts among `ignored_cards` were asked
+   *  under (a permission's request id, a question's, a plan approval's).
+   *  Left out by an older houhub. */
+  ignored_prompts?: string[]
   /** The work (dispatch ids) the owner ignored that still stands as it did
    *  then: its card says it was. Left out by an older houhub. */
   ignored_work?: number[]
@@ -5424,6 +5442,11 @@ export interface WorkTaskPreflight {
   run_id?: string | null
 }
 
+/** How guidance sent to a running task went out (`workTaskGuide`) — at once
+ *  either way: `steered` — into the agent's current turn; `new_turn` — as a
+ *  new turn on the session, the running one stopped for it. */
+export type WorkTaskGuideDelivery = "steered" | "new_turn"
+
 /** One append-only timeline entry ("how the task advanced"). */
 export interface WorkTaskEvent {
   id: number
@@ -5634,6 +5657,143 @@ export interface TokenUsageFacets {
   models: string[]
   data_start: string | null
   data_end: string | null
+}
+
+// ─── Usage limits (src-tauri/crates/houhub-acp/src/usage_limits/model.rs) ───
+
+export type UsageSource =
+  | "claude"
+  | "codex"
+  | "antigravity"
+  | "deep_seek"
+  | "zhipu"
+  | "mini_max"
+  | "open_router"
+  | "kimi"
+  | "grok"
+  | "cursor"
+  | "gemini"
+  | "opencode"
+  | "pi"
+
+export type UsageWindowKind = "session" | "weekly" | "monthly" | "other"
+
+export interface UsageWindow {
+  /** `five_hour` / `weekly` / `weekly_model:{name}` / `weekly_surface:{name}`
+   *  / `monthly` / `monthly_spend` / vendor-specific. */
+  id: string
+  kind: UsageWindowKind
+  /** English fallback; the page translates by `id` / `kind`. */
+  label: string
+  /** Model, group or surface the window is about, shown as is. */
+  scope_label: string | null
+  /** 0–100. */
+  used_percent: number
+  resets_at: string | null
+  duration_mins: number | null
+  /** Non-empty when only these models draw on the window. */
+  model_scope: string[]
+}
+
+export type BalanceUnit =
+  | { kind: "currency"; code: string }
+  | { kind: "credits" }
+
+export interface UsageBalance {
+  id: string
+  label: string
+  unit: BalanceUnit
+  used: number | null
+  remaining: number | null
+  limit: number | null
+  topped_up: number | null
+  granted: number | null
+}
+
+export interface UsageFigures {
+  windows: UsageWindow[]
+  balances: UsageBalance[]
+  reset_credits: number | null
+}
+
+export type UsageProblem =
+  | { kind: "not_signed_in" }
+  | { kind: "expired"; expires_at: string | null; refreshed_by: AgentType }
+  | { kind: "rejected"; status: number }
+  | { kind: "rate_limited"; until: string }
+  | { kind: "no_subscription"; message: string | null }
+  | { kind: "outdated"; min_version: string }
+  | { kind: "failed"; message: string }
+
+export type UsageState =
+  | ({ kind: "available" } & UsageFigures)
+  | { kind: "unavailable"; problem: UsageProblem; last: UsageFigures | null }
+  | { kind: "not_fetched" }
+
+export interface UsageReport {
+  id: string
+  source: UsageSource
+  provider_name: string | null
+  account_label: string | null
+  plan_label: string | null
+  agents: AgentType[]
+  state: UsageState
+  checked_at: string | null
+  succeeded_at: string | null
+  /** Last figures a running session reported on its own. */
+  live_at: string | null
+  refresh: "auto" | "manual"
+  retry_at: string | null
+  /** The minimum interval after the last read: a refresh pressed before this
+   *  does nothing. */
+  next_read_at: string | null
+  fetching: boolean
+  /** The latest times a session of this account was turned away by a
+   *  limit: the window each hit and when it resets. Newest last. */
+  rejections: {
+    /** The conversation whose turn was turned away. */
+    conversation_id: number | null
+    window_id: string
+    resets_at: string | null
+    at: string
+  }[]
+}
+
+export type UsageNotApplicable =
+  | { kind: "api_key"; var: string }
+  | { kind: "provider_without_balance"; provider_name: string }
+  | { kind: "provider_without_key"; provider_name: string }
+  | { kind: "provider_endpoint_refused"; provider_name: string }
+  | { kind: "no_source" }
+  | { kind: "unknown_auth" }
+  | { kind: "custom_home"; var: string }
+
+export type AgentUsageStatus =
+  | { kind: "report"; report_id: string }
+  | { kind: "not_applicable"; reason: UsageNotApplicable }
+  | { kind: "off" }
+
+export interface AgentUsageRow {
+  agent_type: AgentType
+  status: AgentUsageStatus
+}
+
+export interface UsageLimitsSettings {
+  enabled: boolean
+  interval_mins: number
+  disabled_agents: AgentType[]
+  /** The tightest windows in the status bar. */
+  status_bar: boolean
+}
+
+export interface UsageLimitsSnapshot {
+  /** The backend process's run; revisions compare only within one. */
+  generation: string
+  /** Rises with every snapshot the backend produces. */
+  revision: number
+  settings: UsageLimitsSettings
+  reports: UsageReport[]
+  agents: AgentUsageRow[]
 }
 
 export interface TokenUsageSyncStatus {
@@ -6000,6 +6160,10 @@ export type AcpEvent =
       attempt?: number
       max_retries?: number
       retry_delay_ms?: number
+      // `message` also streamed as reply text, which the reducers cut out of
+      // the live message (Antigravity, before houhub asks it to continue past
+      // a transient failure — same rule as `SessionFailureRecord.echoed_in_reply`).
+      echoed_in_reply?: boolean
     }
   | {
       // JetBrains AIR typed session failure upsert
@@ -6223,6 +6387,7 @@ export type AcpEvent =
       ids: string[]
       delivered_at: string
     }
+  | { type: "feedback_failed"; id: string; message: string }
   /**
    * An agent called `ask_user_question`: a blocking multiple-choice prompt the
    * user must answer. Broadcast so every client renders the interactive card
@@ -6439,7 +6604,7 @@ export interface ActiveDelegationState {
 }
 
 /** Lifecycle of a live-feedback note (mirror of Rust `FeedbackStatus`). */
-export type FeedbackStatus = "pending" | "delivered"
+export type FeedbackStatus = "pending" | "sent" | "delivered" | "failed"
 
 /**
  * A user-submitted live-feedback ("steering") note (mirror of Rust
@@ -6451,6 +6616,7 @@ export interface FeedbackItem {
   text: string
   created_at: string
   status: FeedbackStatus
+  delivery_error?: string | null
   delivered_at?: string | null
   /** What the user actually sent, when the note carried more than plain text
    *  (image attachments). Absent for a text-only note — every pull-channel one,
@@ -7850,6 +8016,34 @@ export interface GeneratedCommitMessage {
   agent_type: AgentType
   /** The settings the run used want the message committed right away. */
   auto_commit: boolean
+}
+
+/** How a task's pull request title and description are written
+ *  (`work_task::pr_text` on the backend): globally, or for one project
+ *  folder, whose own settings replace the global ones whole. */
+export interface PrTextSettings {
+  /** The agent that writes them, with every option it offers picked. `null`
+   *  follows the agent the task ran with. */
+  agent: AssistantAgentConfig | null
+  /** Standing instructions, e.g. "write in Chinese". */
+  instructions: string
+  /** Read the latest comments of the issues the task came from. */
+  include_issue_comments: boolean
+  /** Write one as a delivery dialog opens with an empty description. */
+  auto_generate: boolean
+}
+
+/** Something the generation's context could not include in full. */
+export type PrTextNote =
+  | "commentsUnavailable"
+  | "diffTrimmed"
+  | "contextTrimmed"
+
+export interface GeneratedPrText {
+  title: string
+  body: string
+  agent_type: AgentType
+  notes: PrTextNote[]
 }
 
 export interface GitRemote {

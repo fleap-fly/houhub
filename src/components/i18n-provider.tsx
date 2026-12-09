@@ -37,7 +37,6 @@ interface AppI18nContextValue {
 
 const AppI18nContext = createContext<AppI18nContextValue | null>(null)
 const LANGUAGE_SETTINGS_UPDATED_EVENT = "app://language-settings-updated"
-export const LANGUAGE_SETTINGS_BOOT_TIMEOUT_MS = 2500
 
 function subscribeSystemLocale(onStoreChange: () => void) {
   if (typeof window === "undefined") return () => {}
@@ -91,13 +90,11 @@ export function useAppI18n() {
 interface AppI18nProviderProps {
   children: React.ReactNode
   initialLocale?: IntlLocale
-  initialMessages?: AbstractIntlMessages
 }
 
 export function AppI18nProvider({
   children,
   initialLocale = "en",
-  initialMessages,
 }: AppI18nProviderProps) {
   const initialAppLocale = fromIntlLocale(initialLocale)
   const [languageSettings, setLanguageSettingsState] =
@@ -106,11 +103,18 @@ export function AppI18nProvider({
       language: initialAppLocale,
     })
   const [languageSettingsLoaded, setLanguageSettingsLoaded] = useState(false)
-  const [messages, setMessages] = useState<AbstractIntlMessages>(
-    initialMessages ?? getFallbackMessages()
-  )
-  const [messagesLocale, setMessagesLocale] = useState<AppLocale>(
-    initialMessages ? initialAppLocale : "en"
+  // Starts from the English messages bundled with this module, never from
+  // messages handed over by the server: a prop here would be serialized into
+  // every route's HTML and RSC payloads (see the root layout).
+  const [messages, setMessages] =
+    useState<AbstractIntlMessages>(getFallbackMessages)
+  const [messagesLocale, setMessagesLocale] = useState<AppLocale>("en")
+  // The zone dates are shown in: the browser's own. A server-rendered
+  // provider would hand down the zone of the machine that ran `next build`
+  // (UTC on CI), and without one next-intl reports ENVIRONMENT_FALLBACK on
+  // every date it formats.
+  const [timeZone] = useState(
+    () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
   )
 
   const systemLocaleSnapshot = useSyncExternalStore(
@@ -183,15 +187,6 @@ export function AppI18nProvider({
 
   useEffect(() => {
     let cancelled = false
-    let settled = false
-
-    const bootTimeout = window.setTimeout(() => {
-      if (cancelled || settled) return
-      console.warn(
-        "[i18n] load language settings timed out; continuing with bundled locale"
-      )
-      setLanguageSettingsLoaded(true)
-    }, LANGUAGE_SETTINGS_BOOT_TIMEOUT_MS)
 
     getSystemLanguageSettings()
       .then((settings) => {
@@ -202,8 +197,6 @@ export function AppI18nProvider({
         console.error("[i18n] load language settings failed:", err)
       })
       .finally(() => {
-        settled = true
-        window.clearTimeout(bootTimeout)
         if (!cancelled) {
           setLanguageSettingsLoaded(true)
         }
@@ -211,7 +204,6 @@ export function AppI18nProvider({
 
     return () => {
       cancelled = true
-      window.clearTimeout(bootTimeout)
     }
   }, [setLanguageSettings])
 
@@ -284,7 +276,11 @@ export function AppI18nProvider({
 
   return (
     <AppI18nContext.Provider value={contextValue}>
-      <NextIntlClientProvider locale={activeIntlLocale} messages={messages}>
+      <NextIntlClientProvider
+        locale={activeIntlLocale}
+        messages={messages}
+        timeZone={timeZone}
+      >
         {/* Radix components take their direction from context, not from the
             page: without this, every Tabs root stamps `dir="ltr"` on itself,
             so in Arabic whatever sits inside a tab (switches, rows, menus)

@@ -1909,8 +1909,13 @@ const ConversationTabView = memo(function ConversationTabView({
   // backend orphan.
   const handleAgentSelect = useCallback(
     (nextAgentType: AgentType) => {
-      if (nextAgentType === selectedAgentRef.current) return
       if (dbConvIdRef.current) return
+      if (nextAgentType === selectedAgentRef.current) {
+        // Clicking the agent already shown is still a pick: it has to outlast
+        // the draft being reused by "new conversation", like any other.
+        confirmDraftAgent(tabId, nextAgentType)
+        return
+      }
 
       setDraftAgentType(nextAgentType)
       setModeId(getSavedModeId(nextAgentType))
@@ -2615,9 +2620,9 @@ const ConversationTabView = memo(function ConversationTabView({
   // the user's note is never lost.
   const feedbackEnabled = useFeedbackEnabled()
   const resendFeedbackAsPrompt = useCallback(
-    (text: string) => {
+    (text: string, blocks?: PromptInputBlock[]) => {
       mqEnqueue(
-        { blocks: [{ type: "text", text }], displayText: text },
+        { blocks: blocks ?? [{ type: "text", text }], displayText: text },
         selectedModeId
       )
     },

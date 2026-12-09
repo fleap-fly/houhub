@@ -2142,6 +2142,59 @@
       "loadFailed": "Einstellungen konnten nicht geladen werden"
     }
   },
+  "PrTextGeneration": {
+    "generate": "Titel und Beschreibung des Pull Requests erzeugen",
+    "generateMr": "Titel und Beschreibung des Merge Requests erzeugen",
+    "stop": "Erzeugung stoppen ({seconds} s)",
+    "unavailable": "Gerade nicht verfügbar",
+    "settings": "Einstellungen für Titel und Beschreibung",
+    "replaceConfirm": "Deinen Text durch einen erzeugten Titel und eine erzeugte Beschreibung ersetzen?",
+    "replace": "Ersetzen",
+    "generatedBy": "Geschrieben von {agent}",
+    "notes": {
+      "commentsUnavailable": "die Kommentare der Issues konnten nicht gelesen werden",
+      "diffTrimmed": "der Diff wurde gekürzt",
+      "contextTrimmed": "einige Kommentare oder Runden wurden weggelassen"
+    },
+    "toasts": {
+      "failed": "Titel und Beschreibung konnten nicht erzeugt werden",
+      "openSettings": "Einstellungen"
+    },
+    "errors": {
+      "noChanges": "Es gibt keine Änderungen zu beschreiben.",
+      "noAgent": "Kein Agent, der sie schreibt. Wähle einen in den Einstellungen.",
+      "emptyAnswer": "Die Antwort des Agenten enthielt keinen Titel.",
+      "cancelled": "Die Erzeugung wurde gestoppt.",
+      "notInReview": "Die Aufgabe ist nicht mehr in Prüfung.",
+      "ranAgain": "Die Aufgabe lief erneut, seit dieser Dialog geöffnet wurde. Schließe ihn und öffne ihn wieder.",
+      "worktreeGone": "Der Worktree der Aufgabe existiert nicht mehr, daher gibt es keine Änderungen zu lesen."
+    },
+    "dialog": {
+      "title": "Text für Pull Requests erzeugen",
+      "description": "Die Schaltfläche zum Erzeugen im Lieferdialog einer Aufgabe lässt einen Agenten Titel und Beschreibung des Pull Requests schreiben – aus der Aufgabe, den Ursprungs-Issues, dem Verlauf ihrer Runden und ihren Änderungen. Er läuft in einer eigenen Sitzung, die nie in deiner Sitzungsliste erscheint; du prüfst das Ergebnis, bevor etwas veröffentlicht wird.",
+      "scope": "Bereich",
+      "scopeGlobal": "Alle Ordner (globale Standardwerte)",
+      "scopeGlobalHint": "Ordner ohne eigene Einstellungen verwenden diese globalen Standardwerte.",
+      "source": "Konfiguration",
+      "sourceGlobal": "Globale Standardwerte",
+      "sourceCustom": "Benutzerdefiniert",
+      "sourceGlobalFollow": "Folgt den globalen Einstellungen – Änderungen dort gelten hier automatisch.",
+      "sourceCustomHint": "Speichert eigene Einstellungen für diesen Ordner; er folgt den globalen nicht mehr.",
+      "pinAgent": "Bestimmten Agenten verwenden",
+      "pinAgentHint": "Dieser Agent schreibt alle Titel und Beschreibungen mit den Optionen unten.",
+      "followSessionHint": "Aus: Der Agent, mit dem die Aufgabe lief, schreibt sie mit denselben Optionen, sonst der Standardagent des Ordners.",
+      "includeIssueComments": "Kommentare der Issues lesen",
+      "includeIssueCommentsHint": "Bei einer aus Issues erstellten Aufgabe werden auch deren neueste Kommentare mit dem Konto der Aufgabe von der Forge gelesen.",
+      "autoGenerate": "Beim Öffnen des Dialogs erzeugen",
+      "autoGenerateHint": "Schreibt Titel und Beschreibung, sobald ein Lieferdialog, der einen Pull Request öffnet, mit leerer Beschreibung erscheint.",
+      "instructions": "Anweisungen",
+      "instructionsHint": "Werden jeder Anfrage hinzugefügt und gehen den eingebauten Regeln vor (etwa der Vorlage des Repositorys zu folgen).",
+      "instructionsPlaceholder": "z. B. Auf Deutsch schreiben. Ticketnummer in den Titel. Migrationsschritte auflisten.",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "loadFailed": "Die Einstellungen konnten nicht geladen werden"
+    }
+  },
   "MergePage": {
     "title": "Konflikte lösen",
     "invalidFolderId": "Ungültige Ordner-ID",
@@ -2481,7 +2534,7 @@
       "noActiveSessionHint": "Öffne eine Sitzung oder starte eine neue, um hier ihre Details, ihren Plan und ihre Nachrichten zu sehen.",
       "draftTitle": "Neue Sitzung",
       "draftWaiting": "Wartet auf die erste Nachricht",
-      "draftHint": "Sobald du die erste Nachricht sendest, erscheinen hier die Sitzungs-ID, der Plan des Agenten und eine Navigation deiner Nachrichten.",
+      "draftHint": "Sobald du die erste Nachricht sendest, erscheinen hier die Sitzungs-ID, der Plan des Agenten und eine Navigation deiner Nachrichten – und du kannst Fragen zur Sitzung stellen.",
       "title": "Sitzungsdetails",
       "subtitle": "Sitzungsmetadaten und Token-Nutzung",
       "fieldTitle": "Titel",
@@ -2527,8 +2580,10 @@
       "converted": "In eine normale Unterhaltung umgewandelt",
       "convertFailed": "Unterhaltung konnte nicht umgewandelt werden",
       "drawerTitle": "Fragen-Unterhaltung",
-      "drawerDescription": "Eine Nebenunterhaltung, gestartet aus einer Auswahl in dieser Unterhaltung",
-      "pendingFirstMessage": "Deine Frage wartet darauf, dass der Agent bereit ist. Wiederhole die Aktion, um sie zu verwerfen."
+      "drawerDescription": "Eine Nebenunterhaltung mit einer Frage zu dieser Unterhaltung",
+      "pendingFirstMessage": "Deine Frage wartet darauf, dass der Agent bereit ist. Wiederhole die Aktion, um sie zu verwerfen.",
+      "askThis": "Frage zu dieser Sitzung…",
+      "askThisPlaceholder": "Frage zu dieser Sitzung…"
     },
     "checkConversations": {
       "title": "Prüfungsunterhaltungen",
@@ -4340,7 +4395,6 @@
         "expand": "Aufklappen",
         "currentMessage": "Aktuelle Nachricht",
         "scrollToCurrent": "Zur aktuellen Nachricht (#{ordinal}) scrollen",
-        "running": "Läuft",
         "total": "{count, plural, one {# Nachricht} other {# Nachrichten}}"
       },
       "replyArtifacts": {
@@ -4396,6 +4450,8 @@
         "createWorkTaskNoTitle": "Arbeitsaufgabe wird erstellt",
         "resumeDelegation": "Aufgabe {task} wird fortgesetzt",
         "resumeDelegationNoId": "Delegierte Aufgabe wird fortgesetzt",
+        "steerDelegation": "Delegierte Aufgabe steuern: {message}",
+        "steerDelegationNoMessage": "Delegierte Aufgabe wird gesteuert",
         "promptLabel": "Anweisung",
         "attachmentsLabel": "Anhänge",
         "ackRecorded": "In der Arbeitsaufgabe erfasst",
@@ -4467,6 +4523,7 @@
         "compacted": "Kontext komprimiert",
         "compactedTokens": "Kontext komprimiert · {before} → {after} Tokens",
         "failed": "Kontextkomprimierung fehlgeschlagen",
+        "cancelled": "Kontextkomprimierung abgebrochen",
         "summary": "Zusammenfassung",
         "triggerManual": "Manuell ausgelöst",
         "triggerAutomatic": "Automatisch ausgelöst",
@@ -5603,6 +5660,8 @@
         "skipped": "{count} vorhandene Datei(en) wurden beibehalten",
         "refused": "{count} Sitzungsdatenbank(en) wurden nicht zurückgeschrieben",
         "refusedHint": "Sie stammen aus einer älteren Sicherung, die Datenbank und Write-Ahead-Log getrennt ablegte; dass beide zusammengehören, lässt sich nicht belegen. Deine vorhandenen Datenbanken blieben unangetastet – stelle in einen Nebenordner wieder her, um die Rohdateien zu erhalten.",
+        "unsupportedNames": "{count} Datei(en) wurden nicht wiederhergestellt, weil ihre Namen auf diesem System nicht verwendbar sind",
+        "unsupportedNamesHint": "Sie wurden auf einem anderen Betriebssystem gesichert, dessen Dateinamen Zeichen erlauben, die dieses nicht erlaubt (etwa \\ oder :). Alles andere wird wie gewohnt wiederhergestellt.",
         "restartNow": "Jetzt neu starten",
         "later": "Später"
       }
@@ -5744,7 +5803,8 @@
         "corrupted": "Das Sicherungsarchiv ist beschädigt.",
         "unknownFormat": "Diese Datei ist keine erkannte houhub-Sicherung.",
         "newerVersion": "Diese Sicherung wurde mit houhub {backupVersion} erstellt, neuer als diese Version ({appVersion}).",
-        "alreadyPending": "Es ist bereits eine Wiederherstellung vorbereitet. Starte neu, um sie anzuwenden, bevor du eine weitere vorbereitest."
+        "alreadyPending": "Es ist bereits eine Wiederherstellung vorbereitet. Starte neu, um sie anzuwenden, bevor du eine weitere vorbereitest.",
+        "unsupportedNames": "Mehr als {limit} Dateien in dieser Sicherung haben Namen, die auf diesem System nicht verwendbar sind. Sie kann hier nicht wiederhergestellt werden."
       }
     },
     "error": {
@@ -5831,7 +5891,7 @@
       "hint": "Lässt einen Agenten eine in sich geschlossene Teilaufgabe an einen anderen Agenten übergeben, der sie in seiner eigenen Sitzung erledigt und zurückmeldet. Der Rest — wie tief Delegationen verschachtelt sein dürfen, welcher Agent sie ausführt — steht im Abschnitt darüber."
     },
     "feedback": {
-      "label": "Live-Feedback",
+      "label": "Live-Feedback (Steuerung)",
       "short": "Ergänzt Hinweise, ohne den Zug zu unterbrechen.",
       "hint": "Sende einem Agenten Notizen und Korrekturen, während er arbeitet. Unterstützt der Agent sofortiges Einfügen, landet deine Notiz umgehend im laufenden Turn; andernfalls erhält der Agent ein Tool zum Abrufen deines Feedbacks – solche Agenten prüfen es meist nur, wenn du es im Prompt erwähnst, z. B. mit \"prüfe regelmäßig mein Live-Feedback\"."
     },
@@ -6523,6 +6583,35 @@
     "actionRespondHint": "Öffnet die Konversation, um auf die Berechtigungsanfrage, Frage oder den Plan des Agenten zu reagieren",
     "actionStopBackgroundWait": "Nicht mehr warten",
     "actionStopBackgroundWaitHint": "Die Aufgabe jetzt abschließen, statt auf ihre Hintergrundarbeit zu warten; was noch läuft, wird beendet",
+    "actionGuide": "Lenken",
+    "actionGuideHint": "Dem laufenden Agenten weitere Informationen oder eine Korrektur schicken, ohne die Aufgabe zu stoppen",
+    "guideDialogDescription": "Geht sofort in die eigene Sitzung der Aufgabe: in den aktuellen Zug des Agenten, wenn er es dort annehmen kann, sonst wird der Zug gestoppt und es geht als neuer Zug hinaus. Die Aufgabe läuft weiter.",
+    "guidePlaceholder": "Informationen ergänzen oder die Richtung korrigieren…",
+    "guideSentSteered": "In den aktuellen Zug des Agenten zugestellt",
+    "guideSentNewTurn": "Als neuer Zug an den Agenten gesendet – die Aufgabe läuft weiter",
+    "guideStateOtherRun": "Die Aufgabe hat inzwischen einen neuen Lauf begonnen – diese Lenkung war für den vorigen gedacht. An den aktuellen Lauf senden?",
+    "guideStateStarting": "Die Aufgabe startet gerade einen neuen Lauf – sende es gleich. Dein Text bleibt erhalten.",
+    "guideStateWaiting": "Die Aufgabe wurde erneut eingereiht und hat noch nicht begonnen. Diese Lenkung geht als zusätzliche Notiz in den nächsten Lauf.",
+    "guideStateReview": "Der Agent hat seinen Zug beendet, die Aufgabe ist zur Prüfung. Du kannst diese Lenkung zum Nachfassen senden.",
+    "guideStateMergeQueued": "Die Aufgabe ist zur Prüfung und wartet in der Merge-Warteschlange. Verlasse die Warteschlange, um nachzufassen.",
+    "guideStateMerging": "Die Aufgabe wird gerade gemergt, daher kann jetzt nichts gesendet werden. Dein Text bleibt erhalten.",
+    "guideStateFailed": "Die Aufgabe ist fehlgeschlagen. Du kannst diese Lenkung als Notiz für einen neuen Versuch senden.",
+    "guideStateCanceled": "Die Aufgabe wurde abgebrochen. Du kannst diese Lenkung als Notiz zum erneuten Einreihen senden.",
+    "guideStateDone": "Die Aufgabe ist erledigt, Lenkung erreicht sie nicht mehr. Dein Text bleibt erhalten – kopiere ihn für anderswo.",
+    "guideStateArchived": "Die Aufgabe ist archiviert, Lenkung erreicht sie nicht mehr. Dein Text bleibt erhalten – kopiere ihn für anderswo.",
+    "guideStateGone": "Die Aufgabe ist nicht mehr auf dem Board, Lenkung erreicht sie nicht mehr. Dein Text bleibt erhalten – kopiere ihn für anderswo.",
+    "guideSendCurrentRun": "An aktuellen Lauf senden",
+    "guideSendNote": "Zum nächsten Lauf hinzufügen",
+    "guideSendFollowUp": "Zum Nachfassen senden",
+    "guideSendRetry": "Als neuen Versuch senden",
+    "guideSendRequeue": "Erneut einreihen und senden",
+    "guideSentFollowUp": "Zum Nachfassen gesendet",
+    "guideSentRetry": "Als neuer Versuch gesendet",
+    "guideSentRequeue": "Erneut eingereiht – die Lenkung geht mit dem nächsten Lauf",
+    "guideSentNote": "Zu den Notizen des nächsten Laufs hinzugefügt",
+    "guideCopy": "Text kopieren",
+    "guideCopied": "Kopiert",
+    "guideClose": "Schließen",
     "awaitingInputHint": "Der Agent pausiert und wartet darauf, dass du über eine Berechtigungsanfrage entscheidest, eine Frage beantwortest oder einen Plan prüfst. Antworte in der Konversation, dann läuft die Aufgabe von selbst weiter.",
     "actionRetry": "Erneut versuchen",
     "actionRequeue": "Erneut einreihen",
@@ -6611,6 +6700,7 @@
     "phaseReturn": "Nachfassen",
     "phaseMerge": "Merge",
     "phaseCompact": "Kontextverdichtung",
+    "phaseGuide": "Hinweis",
     "titleLabel": "Titel",
     "titlePlaceholder": "Was ist zu tun?",
     "promptLabel": "Aufgabenbeschreibung",
@@ -6766,6 +6856,8 @@
     "eventContextCompact": "Kontext-Komprimierung",
     "eventBackgroundWait": "Warten auf Hintergrundarbeit",
     "eventBackgroundWaitEnd": "Warten auf Hintergrundarbeit beendet",
+    "eventGuide": "Hinweis",
+    "eventGuideAssistant": "Hinweis deines Assistenten",
     "eventUserAction": "Benutzeraktion",
     "eventDiffStat": "Änderungs-Snapshot",
     "eventForgeWriteback": "Im Eintrag kommentiert",
@@ -6791,10 +6883,27 @@
     "deliverPrClosesFixed": "Bei der ersten Übergabe dieser Aufgabe festgelegt – um sie zu ändern, bearbeite die Beschreibung des Pull Requests auf der Forge.",
     "deliverPrClosesFixedMr": "Bei der ersten Übergabe dieser Aufgabe festgelegt – um sie zu ändern, bearbeite die Beschreibung des Merge Requests auf der Forge.",
     "deliverPrRemoteLoading": "Remote des Projekts wird gelesen…",
-    "deliverPrRemoteFailed": "Das Remote des Projekts konnte nicht gelesen werden. Versuche es gleich noch einmal.",
-    "deliverPrRemoteUnsupported": "Der origin dieses Projekts liegt nicht auf GitHub, GitLab oder Gitea, daher kann kein Pull Request geöffnet werden.",
+    "deliverPrRemoteMissingDescription": "Dieses Projekt hat noch kein origin-Remote, daher kann kein Pull Request geöffnet werden.",
+    "deliverPrRemoteUnsupportedDescription": "Der origin dieses Projekts liegt auf {host}, das houhub nicht als GitHub, GitLab oder Gitea erkennt, daher kann kein Pull Request geöffnet werden.",
+    "deliverPrRemoteFailedDescription": "Das Remote des Projekts konnte nicht gelesen werden, daher kann noch kein Pull Request geöffnet werden.",
+    "deliverPrRemoteStepAddOrigin": "Füge im Projektordner einen origin hinzu:",
+    "deliverPrRemoteSetUrlHint": "Gibt es schon einen origin, der woandershin zeigt? Dann",
+    "deliverPrRemoteStepAddAccount": "Ist {host} ein selbst gehostetes GitHub, GitLab oder Gitea, füge in den Einstellungen unter Versionskontrolle ein Konto dafür hinzu.",
+    "deliverPrRemoteStepCheckGit": "Stelle sicher, dass der Projektordner noch da ist und git funktioniert.",
+    "deliverPrRemoteStepRecheck": "Komm hierher zurück – es wird von selbst erneut geprüft – oder klicke auf „Erneut prüfen“.",
+    "deliverPrRemoteOpenSettings": "Einstellungen zur Versionskontrolle öffnen",
+    "deliverPrRemoteUrlPlaceholder": "repository-url",
+    "deliverPrRemoteChecking": "Wird geprüft…",
+    "deliverPrRemoteCopy": "„{command}“ kopieren",
+    "deliverPrClose": "Schließen",
+    "deliverPrRemoteRecheck": "Erneut prüfen",
     "deliverPrTitleLabel": "Titel des Pull Requests",
     "deliverPrTitleLabelMr": "Titel des Merge Requests",
+    "deliverPrBodyLabel": "Beschreibung des Pull Requests",
+    "deliverPrBodyLabelMr": "Beschreibung des Merge Requests",
+    "deliverPrBodyPlaceholder": "Was sich geändert hat, warum und wie es geprüft wurde. Leer lassen, um nur die Verweise zu verwenden, die houhub hinzufügt.",
+    "deliverPrBodyPreview": "Vollständige Beschreibung anzeigen",
+    "deliverPrBodyPreviewMr": "Vollständige Beschreibung anzeigen",
     "deliverPrDraft": "Als Entwurf öffnen",
     "deliverPrMarkDone": "Aufgabe nach der Übergabe als erledigt markieren",
     "deliverPrKeepOpenHint": "Die Aufgabe bleibt zur Prüfung. Nach einer weiteren Runde pusht eine erneute Übergabe in denselben Pull Request.",
@@ -6842,6 +6951,8 @@
     "settingsAgentFrozenHint": "Aufgaben behalten den Agenten und die Optionen, mit denen sie erstellt wurden — eine Änderung hier gilt für danach erstellte Aufgaben.",
     "actionEditTaskConfig": "Aufgabenkonfiguration bearbeiten",
     "selectorOnlyHint": "In der Prüfung lassen sich nur die Agentenoptionen ändern; Beschreibung und Titel bleiben unverändert.",
+    "deliverPrRemoteFailed": "Das Remote des Projekts konnte nicht gelesen werden. Versuche es gleich noch einmal.",
+    "deliverPrRemoteUnsupported": "Der origin dieses Projekts liegt nicht auf GitHub, GitLab oder Gitea, daher kann kein Pull Request geöffnet werden.",
     "startAll": "Alle verarbeiten",
     "more": "Mehr",
     "toastStartedAll": "{count} Aufgaben eingereiht",
@@ -10412,7 +10523,7 @@
       "taskNotStarted": "Diese Aufgabe hat noch nicht begonnen. Sobald sie startet, erscheint ihre Konversation hier.",
       "taskGone": "Diese Aufgabe wurde nicht gefunden – vielleicht wurde sie gelöscht.",
       "retry": "Erneut versuchen",
-      "handTo": "An {name} übergeben",
+      "handTo": "An den Assistenten übergeben",
       "viewSession": "Sitzung ansehen",
       "merge": "Mergen",
       "mergeTo": "In {base} mergen",
@@ -10422,8 +10533,8 @@
       "mergeMr": "MR mergen",
       "openPr": "PR öffnen",
       "openMr": "MR öffnen",
-      "nudge": "Nochmal fragen",
-      "rehand": "{name} nochmal ranlassen",
+      "nudge": "Nachhaken",
+      "rehand": "Den Assistenten nochmal ranlassen",
       "toast": {
         "retried": "Neu gestartet",
         "handed": "An {name} übergeben",
@@ -11435,7 +11546,9 @@
       "resent": "Erneut gesendet",
       "merged": "In die laufende Antwort aufgenommen",
       "received": "Erhalten",
-      "mentioned": "Du hast „{keyword}“ erwähnt — Erinnerung: {text}"
+      "mentioned": "Du hast „{keyword}“ erwähnt — Erinnerung: {text}",
+      "showMore": "Mehr anzeigen",
+      "showLess": "Weniger anzeigen"
     },
     "quote": {
       "you": "Du",
@@ -11512,6 +11625,9 @@
     },
     "dispatchCard": {
       "continue": "Weiter: {title}",
+      "guidedSteered": "Hinweis gegeben (in den laufenden Zug): {title}",
+      "guidedNewTurn": "Hinweis gegeben (als nächster Zug): {title}",
+      "guidedRunNote": "Als Notiz für den Lauf vermerkt: {title}",
       "notSent": "Nicht gesendet",
       "more": "{count} weitere",
       "doneWhen": "Fertig, wenn",
@@ -11520,7 +11636,8 @@
       "ownerWords": "Worte des Besitzers",
       "notes": "Notizen",
       "handoffPending": "Anforderung aktualisiert · unterwegs",
-      "staleResult": "Mit einer früheren Version der Anforderung abgeschlossen"
+      "staleResult": "Mit einer früheren Version der Anforderung abgeschlossen",
+      "followupText": "Nachtrag"
     },
     "event": {
       "acceptanceEvidence": "Belege der Abnahme",
@@ -11545,6 +11662,12 @@
         "failed": "Automatische Wiederholung fehlgeschlagen: {error}",
         "asked": "Du wurdest gefragt, ob es wiederholt werden soll",
         "exhausted": "{max, plural, one {Schon # Mal wiederholt – du entscheidest} other {Schon # Mal wiederholt – du entscheidest}}"
+      },
+      "line": {
+        "report": "Arbeitsbericht: {title}",
+        "check": "Abnahmeprüfung: {title}",
+        "checkRound": "Abnahmeprüfung · Runde {round}: {title}",
+        "accepted": "Abnahme: {verdict}"
       }
     },
     "overview": {
@@ -11694,7 +11817,7 @@
       "from": "Nachricht von <peer></peer>",
       "sentToName": "Nachricht an {name} gesendet",
       "fromName": "Nachricht von {name}",
-      "exchanged": "{count, plural, one {# Nachricht} other {# Nachrichten}} mit {names} ausgetauscht",
+      "exchanged": "{count, plural, one {# Nachricht} other {# Nachrichten}} mit <names></names> ausgetauscht",
       "state": {
         "stopped": "zurückgezogen",
         "looped": "angehalten: im Kreis",
@@ -12251,8 +12374,45 @@
       "queued": "zum Mergen eingereiht",
       "routineRunning": "Läuft",
       "routineLast": "Letzter Lauf: {outcome}",
-      "fold": "Details ausblenden",
-      "unfold": "Details anzeigen",
+      "routineKind": "Routine",
+      "routineOn": "Aktiv",
+      "routineRecent": "{count, plural, one {Letzte Ausführung} other {Letzte # Ausführungen}}",
+      "routineWhat": "Was sie tut",
+      "more": "Weitere Aktionen",
+      "act": {
+        "stopWork": "Arbeit stoppen",
+        "undoDone": "Erledigt rückgängig",
+        "undoChange": "Änderung rückgängig",
+        "runNow": "Jetzt ausführen",
+        "pauseRoutine": "Routine pausieren",
+        "resumeRoutine": "Routine fortsetzen",
+        "deleteRoutine": "Routine löschen"
+      },
+      "openWhat": {
+        "task": "Board-Aufgabe",
+        "session": "Zugehörige Sitzung",
+        "work": "Arbeitssitzung",
+        "message": "Ursprüngliche Nachricht",
+        "assistant": "Gespräch mit dem Assistenten",
+        "routine": "Routine bearbeiten"
+      },
+      "kindTask": "To-do",
+      "views": {
+        "check": "Abnahmeprüfung",
+        "reminder": "Erinnerungskarte",
+        "pr": "Pull-Request-Seite",
+        "mr": "Merge-Request-Seite"
+      },
+      "detailsWhat": {
+        "work": "Details der Arbeit",
+        "matter": "Details der Sache",
+        "runs": "Ausführungsverlauf",
+        "other": "Details"
+      },
+      "detailsRan": "Ausgeführt von",
+      "detailsError": "Fehler",
+      "detailsMatter": "Die Sache",
+      "detailsOnDone": "Wenn erledigt",
       "viewReminder": "Erinnerung ansehen",
       "viewCheck": "Abnahme-Sitzung ansehen",
       "openTask": "Aufgabe öffnen",
@@ -12288,8 +12448,8 @@
         "review_slow": "Wartet seit {days} T auf Review"
       },
       "stop": {
-        "task": "Stoppen",
-        "turn": "Runde von {name} stoppen"
+        "task": "Arbeit stoppen",
+        "turn": "Diese Runde stoppen"
       },
       "ask": {
         "approvePlan": "Plan genehmigen",
@@ -12306,7 +12466,10 @@
       "back": {
         "line": "Aus der Aktivität · {count, plural, one {# weiterer wartet auf dich} other {# weitere warten auf dich}}",
         "go": "Zurück zur Aktivität"
-      }
+      },
+      "ignored": "Ignoriert",
+      "showActions": "Schaltflächen einblenden",
+      "hideActions": "Schaltflächen ausblenden"
     },
     "today": {
       "title": "Heute",
@@ -12655,10 +12818,7 @@
       "look": "Ansehen",
       "again": "Nochmal ausführen",
       "letBe": "So lassen",
-      "open": "Auf {site} ansehen",
-      "ignored": "Ignoriert",
-      "showActions": "Schaltflächen einblenden",
-      "hideActions": "Schaltflächen ausblenden"
+      "open": "Auf {site} ansehen"
     },
     "pr": {
       "event": {
@@ -13320,18 +13480,18 @@
     },
     "matter": {
       "act": {
-        "done": "Erledigt",
+        "done": "Als erledigt markieren",
         "doneThis": "Diesmal erledigt",
         "doneEarly": "Vorzeitig erledigt",
         "skipThis": "Diesmal überspringen",
         "merged": "Gemergt",
         "ack": "Verstanden",
-        "snooze": "Verschieben",
+        "snooze": "Später erinnern",
         "setTime": "Zeit festlegen",
         "in15m": "In 15 Min.",
         "in1h": "In 1 Stunde",
         "tomorrow": "Morgen früh",
-        "handOver": "An {name} übergeben",
+        "handOver": "An den Assistenten übergeben",
         "answer": "Antworten",
         "drop": "Nicht mehr nötig",
         "stop": "Nicht mehr erinnern",
@@ -13600,6 +13760,101 @@
       "rateLimited": "SRN hat HouHub gebeten, vor einem neuen Versuch zu warten.",
       "server": "SRN hat mit einem Fehler geantwortet."
     }
+  },
+  "UsageLimits": {
+    "tabLimits": "Limits",
+    "readoutLabel": "Limits anzeigen als",
+    "readoutUsed": "Verbraucht",
+    "readoutLeft": "Übrig",
+    "updatedAgo": "Aktualisiert {ago}",
+    "refreshAll": "Alle aktualisieren",
+    "refresh": "Aktualisieren",
+    "refreshManual": "Jetzt prüfen (aktualisiert das Kontingent einmal bei Google)",
+    "refreshWaitSeconds": "Gerade erst geprüft. In {seconds} s erneut aktualisieren.",
+    "refreshWaitMinutes": "Gerade erst geprüft. In {minutes} Min. erneut aktualisieren.",
+    "settingsTitle": "Limit-Einstellungen",
+    "badgeProvider": "Modellanbieter",
+    "badgeLive": "Live",
+    "badgeManual": "Manuell aktualisieren",
+    "usedBy": "Genutzt von {agents}",
+    "boundBy": "Verknüpft mit {agents}",
+    "agentSeparator": ", ",
+    "window": {
+      "session": "5 Stunden",
+      "interval": "Aktuelles Intervall",
+      "weekly": "Wöchentlich",
+      "monthly": "Monatlich",
+      "monthlySpend": "Zusatznutzung diesen Monat"
+    },
+    "percentUsed": "{pct} % verbraucht",
+    "percentLeft": "{pct} % übrig",
+    "resetInHours": "setzt in {hours} Std. {minutes} Min. zurück",
+    "resetInMinutes": "setzt in {minutes} Min. zurück",
+    "resetAt": "setzt {time} zurück",
+    "resetSoon": "setzt gleich zurück",
+    "balance": "Guthaben",
+    "toppedUp": "Aufgeladen",
+    "granted": "Gutgeschrieben",
+    "spendMonth": "Ausgaben diesen Monat",
+    "spendToday": "Heute",
+    "spendWeek": "Diese Woche",
+    "extraUsage": "Zusatznutzung",
+    "credits": "Credits",
+    "resetCredits": "{count, plural, one {# Reset-Gutschein} other {# Reset-Gutscheine}} verfügbar",
+    "problem": {
+      "notSignedIn": "Keine Anmeldung gefunden, wo der Agent sie ablegt. Melde dich an und aktualisiere dann.",
+      "expired": "Die Anmeldung ist abgelaufen. Sie wird erneuert, wenn {agent} das nächste Mal läuft.",
+      "rejected": "Die Anmeldedaten wurden abgelehnt ({status}). Melde dich erneut an und aktualisiere dann.",
+      "rateLimited": "Der Nutzungs-Endpunkt ist ratenbegrenzt; neuer Versuch nach {time}.",
+      "rateLimitedOver": "Der Nutzungs-Endpunkt war ratenbegrenzt; aktualisiere, um es erneut zu versuchen.",
+      "noSubscription": "Für diese Anmeldung gibt es keine Abo-Limits.",
+      "noSubscriptionWith": "Keine Abo-Limits verfügbar: {message}",
+      "outdated": "Aktualisiere auf {version} oder neuer, um Limits zu sehen.",
+      "failed": "Limits konnten nicht gelesen werden: {message}"
+    },
+    "staleSince": "Angezeigt werden Werte von {ago}.",
+    "fetching": "Wird geprüft …",
+    "notFetched": "Noch nicht geprüft.",
+    "notFetchedManual": "Zum Prüfen auf Aktualisieren drücken. Jede Prüfung aktualisiert das Kontingent einmal bei Google.",
+    "naTitle": "Keine Limits verfügbar",
+    "na": {
+      "apiKey": "Nutzt einen API-Schlüssel oder ein Gateway ({var}), keine Abo-Limits",
+      "providerWithoutBalance": "Mit dem Modellanbieter „{name}“ verknüpft, für den kein geprüfter Guthaben-Endpunkt bekannt ist",
+      "providerWithoutKey": "Mit dem Modellanbieter „{name}“ verknüpft, für den kein Schlüssel hinterlegt ist",
+      "providerEndpointRefused": "Der Modellanbieter „{name}“ läuft nicht über HTTPS am Standardport, daher wird sein Schlüssel nicht gesendet",
+      "noSource": "Noch kein Nutzungs-Endpunkt verfügbar",
+      "unknownAuth": "Nicht mit Google angemeldet, oder die Anmeldeart ist nicht lesbar",
+      "customHome": "Sein Ordner ist verschoben ({var}), dem der Nutzungsbefehl nicht folgen kann"
+    },
+    "agentOff": "In den Limit-Einstellungen ausgeschaltet",
+    "disabledTitle": "Limit-Prüfung ist aus",
+    "disabledHint": "Schalte sie in den Limit-Einstellungen ein, um die Abo-Limits jedes Agenten zu sehen.",
+    "openSettings": "Limit-Einstellungen öffnen",
+    "noneTitle": "Keine Konten zu prüfen",
+    "noneHint": "Für keinen aktivierten Agenten kann houhub Limits lesen; die Gründe stehen unten.",
+    "masterTitle": "Abo-Limits prüfen",
+    "masterHint": "Liest die Anmeldungen, die die Agenten auf diesem Rechner ablegen, und fragt jeden Anbieter nach den Limits. Anmeldedaten verwendet nur das houhub-Backend auf diesem Rechner – sie werden weder gespeichert noch hochgeladen.",
+    "intervalTitle": "Aktualisieren alle",
+    "intervalHint": "Aktualisiert nur automatisch, solange der Tab „Limits“ oder die Zusammenfassung in der Statusleiste sichtbar ist. Der Limit-Endpunkt von Claude ist streng begrenzt: höchstens alle 15 Minuten.",
+    "intervalOption": "{minutes} Min.",
+    "agentsTitle": "Pro Agent",
+    "agentsHint": "Bei einem ausgeschalteten Agenten werden weder Anmeldedaten gelesen noch Limits geprüft.",
+    "agentSubscription": "Abo",
+    "agentProvider": "Modellanbieter · {name}",
+    "done": "Fertig",
+    "resetLine": "Limit wird um {time} zurückgesetzt ({relative})",
+    "resetLineSession": "5-Stunden-Limit wird um {time} zurückgesetzt ({relative})",
+    "resetLineWeekly": "Wochenlimit wird um {time} zurückgesetzt ({relative})",
+    "relHours": "in {hours} Std. {minutes} Min.",
+    "relMinutes": "in {minutes} Min.",
+    "viewLimits": "Limits ansehen",
+    "summaryTitle": "Abo-Limits",
+    "summaryLabel": "Abo-Limits – Seite „Limits“ öffnen",
+    "openLimitsPage": "Seite „Limits“ öffnen",
+    "viewAllLimits": "Alle Limits anzeigen",
+    "composerReset": "{window} · setzt um {time} zurück",
+    "statusBarTitle": "Zusammenfassung in der Statusleiste",
+    "statusBarHint": "Zeigt die zwei am stärksten ausgelasteten Limit-Fenster."
   },
   "WorkspaceResources": {
     "connect": "Arbeitsbereich verbinden",

@@ -52,71 +52,49 @@
 // Everything below them touches a webview, and so is desktop-only: server mode
 // renders a "browser tab" as an iframe in the user's own browser, which this
 // process has no handle on at all.
-pub mod agent;
-
+pub use houhub_protocol::browser::{agent, console, eval};
+// The request and answer types live in `houhub_protocol`; the pipeline that
+// crops, scales and encodes a screenshot stays here.
 pub mod capture;
-
-pub mod console;
-
-pub mod eval;
-
 // The terminal that prints a dev server's address runs in both runtimes, so
 // the watch that notices it does too — `service_url` is pure text work and
 // `services` is a socket probe plus an event; neither touches a webview.
-pub mod service_url;
-
-pub mod services;
-
+pub use houhub_acp::browser::service_url;
+pub use houhub_acp::browser::services;
 pub mod types;
 
 #[cfg(feature = "tauri-runtime")]
 pub mod blank_page;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod channel;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod confirm;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod doc_guest;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod downloads;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod egress;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod events;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod handoff;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod hooks;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod listener;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod open_request;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod policy;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod profile;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod registry;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod remote;
-
 #[cfg(feature = "tauri-runtime")]
 pub mod surface;
-
 #[cfg(all(
     feature = "browser-child",
     feature = "tauri-runtime",
@@ -134,10 +112,8 @@ pub mod smoke;
 
 #[cfg(feature = "tauri-runtime")]
 pub use doc_guest::DocGuests;
-
 #[cfg(feature = "tauri-runtime")]
 pub use downloads::BrowserDownloads;
-
 #[cfg(feature = "tauri-runtime")]
 pub use registry::BrowserRegistry;
 

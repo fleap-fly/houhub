@@ -2142,6 +2142,59 @@
       "loadFailed": "Couldn't load the settings"
     }
   },
+  "PrTextGeneration": {
+    "generate": "Generate the pull request title and description",
+    "generateMr": "Generate the merge request title and description",
+    "stop": "Stop generating ({seconds}s)",
+    "unavailable": "Not available right now",
+    "settings": "Title and description generation settings",
+    "replaceConfirm": "Replace what you wrote with a generated title and description?",
+    "replace": "Replace",
+    "generatedBy": "Written by {agent}",
+    "notes": {
+      "commentsUnavailable": "the issues' comments could not be read",
+      "diffTrimmed": "the diff was shortened to fit",
+      "contextTrimmed": "some comments or rounds were left out to fit"
+    },
+    "toasts": {
+      "failed": "Couldn't generate the title and description",
+      "openSettings": "Settings"
+    },
+    "errors": {
+      "noChanges": "There are no changes to describe.",
+      "noAgent": "No agent to write it. Pick one in the generation settings.",
+      "emptyAnswer": "The agent's answer had no title in it.",
+      "cancelled": "Generation was stopped.",
+      "notInReview": "The task is no longer in review.",
+      "ranAgain": "The task ran again since this dialog opened. Close it and open it again.",
+      "worktreeGone": "The task's worktree is gone, so there is nothing to read the changes from."
+    },
+    "dialog": {
+      "title": "Pull request text generation",
+      "description": "The generate button in a task's delivery dialog has an agent write the pull request's title and description from the task, the issues it came from, how its rounds went and its changes. It runs in a separate session that never appears in your session list; you review the result before anything is published.",
+      "scope": "Scope",
+      "scopeGlobal": "All folders (global defaults)",
+      "scopeGlobalHint": "Folders without their own settings use these global defaults.",
+      "source": "Configuration",
+      "sourceGlobal": "Global defaults",
+      "sourceCustom": "Custom",
+      "sourceGlobalFollow": "Follows the global settings — changes there apply here automatically.",
+      "sourceCustomHint": "Saves this folder's own settings; it stops following the global defaults.",
+      "pinAgent": "Use a specific agent",
+      "pinAgentHint": "This agent writes every title and description, with the options below.",
+      "followSessionHint": "Off: the agent the task ran with writes it, with the same options, else the folder's default agent.",
+      "includeIssueComments": "Read the issues' comments",
+      "includeIssueCommentsHint": "For a task made from issues, also reads their latest comments from the forge, with the task's account.",
+      "autoGenerate": "Generate when the dialog opens",
+      "autoGenerateHint": "Writes the title and description as soon as a delivery dialog that opens a pull request appears with an empty description.",
+      "instructions": "Instructions",
+      "instructionsHint": "Added to every request, and followed over the built-in rules (such as following the repository's template).",
+      "instructionsPlaceholder": "e.g. Write in Chinese. Put the ticket number in the title. List migration steps.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "loadFailed": "Couldn't load the settings"
+    }
+  },
   "MergePage": {
     "title": "Resolve Conflicts",
     "invalidFolderId": "Invalid folder ID",
@@ -2481,7 +2534,7 @@
       "noActiveSessionHint": "Open a session, or start a new one, to see its details, plan and messages here.",
       "draftTitle": "New session",
       "draftWaiting": "Waiting for the first message",
-      "draftHint": "Once you send the first message, the session's ID, the agent's plan and message navigation show up here.",
+      "draftHint": "Once you send the first message, the session's ID, the agent's plan and message navigation show up here, and you can ask about the session.",
       "title": "Session Details",
       "subtitle": "Session metadata and token usage",
       "fieldTitle": "Title",
@@ -2527,8 +2580,10 @@
       "converted": "Converted to a normal conversation",
       "convertFailed": "Couldn't convert the conversation",
       "drawerTitle": "Ask conversation",
-      "drawerDescription": "A side conversation opened from a selection in this conversation",
-      "pendingFirstMessage": "Your question is waiting for the agent to be ready. Do that again to discard it."
+      "drawerDescription": "A side conversation asking about this conversation",
+      "pendingFirstMessage": "Your question is waiting for the agent to be ready. Do that again to discard it.",
+      "askThis": "Ask about this session…",
+      "askThisPlaceholder": "Ask about this session…"
     },
     "checkConversations": {
       "title": "Check conversations",
@@ -4340,7 +4395,6 @@
         "expand": "Expand",
         "currentMessage": "Current message",
         "scrollToCurrent": "Scroll to the current message (#{ordinal})",
-        "running": "Running",
         "total": "{count, plural, one {# message} other {# messages}}"
       },
       "replyArtifacts": {
@@ -4396,6 +4450,8 @@
         "createWorkTaskNoTitle": "Creating a work task",
         "resumeDelegation": "Resuming task {task}",
         "resumeDelegationNoId": "Resuming a delegated task",
+        "steerDelegation": "Steering the delegated task: {message}",
+        "steerDelegationNoMessage": "Steering a delegated task",
         "promptLabel": "Prompt",
         "attachmentsLabel": "Attachments",
         "ackRecorded": "Recorded on the work task",
@@ -4467,6 +4523,7 @@
         "compacted": "Context compacted",
         "compactedTokens": "Context compacted · {before} → {after} tokens",
         "failed": "Context compaction failed",
+        "cancelled": "Context compaction cancelled",
         "summary": "Summary",
         "triggerManual": "Manually triggered",
         "triggerAutomatic": "Automatically triggered",
@@ -5603,6 +5660,8 @@
         "skipped": "{count} existing file(s) were kept",
         "refused": "{count} session database(s) were not written back",
         "refusedHint": "They come from an older backup that stored a database and its write-ahead log separately, and the two cannot be proven to match. Your existing databases were left untouched — restore to a side folder to get the raw files.",
+        "unsupportedNames": "{count} file(s) were not restored because their names can't be used on this system",
+        "unsupportedNamesHint": "They were backed up on another operating system, whose file names allow characters this one doesn't (such as \\ or :). Everything else is restored as usual.",
         "restartNow": "Restart now",
         "later": "Later"
       }
@@ -5744,7 +5803,8 @@
         "corrupted": "The backup archive is corrupted.",
         "unknownFormat": "This file is not a recognized houhub backup.",
         "newerVersion": "This backup was created by houhub {backupVersion}, newer than this version ({appVersion}).",
-        "alreadyPending": "A restore is already staged. Restart to apply it before staging another."
+        "alreadyPending": "A restore is already staged. Restart to apply it before staging another.",
+        "unsupportedNames": "More than {limit} files in this backup have names that can't be used on this system, so it can't be restored here."
       }
     },
     "error": {
@@ -5831,7 +5891,7 @@
       "hint": "Lets an agent hand a self-contained sub-task to another agent, which runs in its own session and reports back. The rest of it — how deep delegations may nest, which agent runs them — is the section just above."
     },
     "feedback": {
-      "label": "Live Feedback",
+      "label": "Live Feedback (Steering)",
       "short": "Add notes mid-turn without interrupting.",
       "hint": "Send notes and corrections to an agent while it's working. When the agent supports instant steering, your note is inserted into the running turn immediately; otherwise the agent gets a tool to check for your feedback — those agents typically only check when you mention it in your prompt, for example add \"check my live feedback regularly\" to your message."
     },
@@ -6523,6 +6583,35 @@
     "actionRespondHint": "Open the session to handle the agent's permission request, question or plan",
     "actionStopBackgroundWait": "Stop waiting",
     "actionStopBackgroundWaitHint": "Settle the task now instead of waiting for its background work; whatever is still running is stopped",
+    "actionGuide": "Guide",
+    "actionGuideHint": "Send the running agent more information or a correction, without stopping the task",
+    "guideDialogDescription": "Sent into the task's own session, at once: into the agent's current turn if it can take it there, otherwise the turn is stopped and it goes out as a new one. The task keeps running.",
+    "guidePlaceholder": "Add information or correct its course…",
+    "guideSentSteered": "Delivered into the agent's current turn",
+    "guideSentNewTurn": "Sent to the agent as a new turn — the task keeps running",
+    "guideStateOtherRun": "The task has started a new run since — this guidance was written for the last one. Send it to the current run?",
+    "guideStateStarting": "The task is starting a new run — send this in a moment. What you wrote is kept.",
+    "guideStateWaiting": "The task was requeued and has not started yet. This guidance goes with its next run as an added note.",
+    "guideStateReview": "The agent finished its turn and the task is up for review. You can send this guidance as a follow-up.",
+    "guideStateMergeQueued": "The task is up for review and queued to merge. Leave the merge queue to follow it up.",
+    "guideStateMerging": "The task is merging, so nothing can be sent right now. What you wrote is kept.",
+    "guideStateFailed": "The task failed. You can send this guidance as the note for a retry.",
+    "guideStateCanceled": "The task was canceled. You can send this guidance as the note for a requeue.",
+    "guideStateDone": "The task is done, so guidance no longer reaches it. What you wrote is kept — copy it to use elsewhere.",
+    "guideStateArchived": "The task is archived, so guidance no longer reaches it. What you wrote is kept — copy it to use elsewhere.",
+    "guideStateGone": "The task is no longer on the board, so guidance no longer reaches it. What you wrote is kept — copy it to use elsewhere.",
+    "guideSendCurrentRun": "Send to current run",
+    "guideSendNote": "Add to next run",
+    "guideSendFollowUp": "Send as follow-up",
+    "guideSendRetry": "Send as retry",
+    "guideSendRequeue": "Send as requeue",
+    "guideSentFollowUp": "Sent as a follow-up",
+    "guideSentRetry": "Sent as a retry",
+    "guideSentRequeue": "Requeued — the guidance goes with its next run",
+    "guideSentNote": "Added to the next run's notes",
+    "guideCopy": "Copy text",
+    "guideCopied": "Copied",
+    "guideClose": "Close",
     "awaitingInputHint": "The agent is paused, waiting for you to handle a permission request, answer a question or review a plan. Respond in the session and the task carries on by itself.",
     "actionRetry": "Retry",
     "actionRequeue": "Requeue",
@@ -6611,6 +6700,7 @@
     "phaseReturn": "Follow-up",
     "phaseMerge": "Merge",
     "phaseCompact": "Context compaction",
+    "phaseGuide": "Guidance",
     "titleLabel": "Title",
     "titlePlaceholder": "What needs to be done?",
     "promptLabel": "Task description",
@@ -6766,6 +6856,8 @@
     "eventContextCompact": "Context compaction",
     "eventBackgroundWait": "Waiting for background work",
     "eventBackgroundWaitEnd": "Background wait ended",
+    "eventGuide": "Guidance",
+    "eventGuideAssistant": "Guidance from your assistant",
     "eventUserAction": "User action",
     "eventDiffStat": "Change snapshot",
     "eventForgeWriteback": "Commented on the item",
@@ -6791,10 +6883,27 @@
     "deliverPrClosesFixed": "Fixed at this task's first delivery — to change it, edit the pull request's description on the forge.",
     "deliverPrClosesFixedMr": "Fixed at this task's first delivery — to change it, edit the merge request's description on the forge.",
     "deliverPrRemoteLoading": "Reading the project's remote…",
-    "deliverPrRemoteFailed": "Could not read the project's remote. Try again in a moment.",
-    "deliverPrRemoteUnsupported": "This project's origin is not on GitHub, GitLab or Gitea, so there is nowhere to open a pull request.",
+    "deliverPrRemoteMissingDescription": "This project has no origin remote yet, so a pull request cannot be opened.",
+    "deliverPrRemoteUnsupportedDescription": "This project's origin is on {host}, which houhub does not recognise as GitHub, GitLab or Gitea, so a pull request cannot be opened.",
+    "deliverPrRemoteFailedDescription": "Could not read this project's remote, so a pull request cannot be opened yet.",
+    "deliverPrRemoteStepAddOrigin": "Add an origin in the project's folder:",
+    "deliverPrRemoteSetUrlHint": "Already have an origin pointing elsewhere? Use",
+    "deliverPrRemoteStepAddAccount": "If {host} is a self-hosted GitHub, GitLab or Gitea, add an account for it in Version Control settings.",
+    "deliverPrRemoteStepCheckGit": "Make sure the project folder is still there and git works.",
+    "deliverPrRemoteStepRecheck": "Come back here — it checks again on its own — or click “Check again”.",
+    "deliverPrRemoteOpenSettings": "Open Version Control settings",
+    "deliverPrRemoteUrlPlaceholder": "repository-url",
+    "deliverPrRemoteChecking": "Checking…",
+    "deliverPrRemoteCopy": "Copy “{command}”",
+    "deliverPrClose": "Close",
+    "deliverPrRemoteRecheck": "Check again",
     "deliverPrTitleLabel": "Pull request title",
     "deliverPrTitleLabelMr": "Merge request title",
+    "deliverPrBodyLabel": "Pull request description",
+    "deliverPrBodyLabelMr": "Merge request description",
+    "deliverPrBodyPlaceholder": "What changed, why, and how it was verified. Leave empty to use only the references houhub adds.",
+    "deliverPrBodyPreview": "Preview the full description",
+    "deliverPrBodyPreviewMr": "Preview the full description",
     "deliverPrDraft": "Open as a draft",
     "deliverPrMarkDone": "Mark the task as done after delivering",
     "deliverPrKeepOpenHint": "The task stays in review. After another round, delivering again pushes to the same pull request.",
@@ -6842,6 +6951,8 @@
     "settingsAgentFrozenHint": "Tasks keep the agent and options they were created with — a change here applies to tasks created afterwards.",
     "actionEditTaskConfig": "Edit task config",
     "selectorOnlyHint": "In review only the agent options can change; the brief and title stay as they are.",
+    "deliverPrRemoteFailed": "Could not read the project's remote. Try again in a moment.",
+    "deliverPrRemoteUnsupported": "This project's origin is not on GitHub, GitLab or Gitea, so there is nowhere to open a pull request.",
     "startAll": "Process all",
     "more": "More",
     "toastStartedAll": "Queued {count} tasks",
@@ -10412,7 +10523,7 @@
       "taskNotStarted": "This task hasn't started yet. Its session shows here once it does.",
       "taskGone": "Couldn't find this task — it may have been deleted.",
       "retry": "Retry",
-      "handTo": "Hand to {name}",
+      "handTo": "Hand to the assistant",
       "viewSession": "View session",
       "merge": "Merge",
       "mergeTo": "Merge into {base}",
@@ -10422,8 +10533,8 @@
       "mergeMr": "Merge MR",
       "openPr": "Open PR",
       "openMr": "Open MR",
-      "nudge": "Ask again",
-      "rehand": "Have {name} do it again",
+      "nudge": "Chase it up",
+      "rehand": "Have the assistant do it again",
       "toast": {
         "retried": "Started again",
         "handed": "Handed to {name}",
@@ -11435,7 +11546,9 @@
       "resent": "Sent again",
       "merged": "Folded into the reply in progress",
       "received": "Received",
-      "mentioned": "You mentioned “{keyword}” — reminder: {text}"
+      "mentioned": "You mentioned “{keyword}” — reminder: {text}",
+      "showMore": "Show more",
+      "showLess": "Show less"
     },
     "quote": {
       "you": "You",
@@ -11512,6 +11625,9 @@
     },
     "dispatchCard": {
       "continue": "Continue: {title}",
+      "guidedSteered": "Guided (into the running turn): {title}",
+      "guidedNewTurn": "Guided (as its next turn): {title}",
+      "guidedRunNote": "Noted for its run: {title}",
       "notSent": "Not sent",
       "more": "{count, plural, one {# more} other {# more}}",
       "doneWhen": "Done when",
@@ -11520,7 +11636,8 @@
       "ownerWords": "The owner's words",
       "notes": "Notes",
       "handoffPending": "Requirement updated · on its way",
-      "staleResult": "Finished on an earlier version of the requirement"
+      "staleResult": "Finished on an earlier version of the requirement",
+      "followupText": "Follow-up"
     },
     "event": {
       "acceptanceEvidence": "Acceptance evidence",
@@ -11545,6 +11662,12 @@
         "failed": "Automatic retry failed: {error}",
         "asked": "Asked you whether to retry it",
         "exhausted": "{max, plural, one {Retried # time already — yours to decide} other {Retried # times already — yours to decide}}"
+      },
+      "line": {
+        "report": "Work report: {title}",
+        "check": "Acceptance check: {title}",
+        "checkRound": "Acceptance check · round {round}: {title}",
+        "accepted": "Acceptance: {verdict}"
       }
     },
     "overview": {
@@ -11694,7 +11817,7 @@
       "from": "Message from <peer></peer>",
       "sentToName": "Sent a message to {name}",
       "fromName": "Message from {name}",
-      "exchanged": "Exchanged {count, plural, one {# message} other {# messages}} with {names}",
+      "exchanged": "Exchanged {count, plural, one {# message} other {# messages}} with <names></names>",
       "state": {
         "stopped": "taken back",
         "looped": "held: went round",
@@ -12251,8 +12374,45 @@
       "queued": "queued to merge",
       "routineRunning": "Running",
       "routineLast": "Last run: {outcome}",
-      "fold": "Hide details",
-      "unfold": "Show details",
+      "routineKind": "Routine",
+      "routineOn": "On",
+      "routineRecent": "Last {count, plural, one {run} other {# runs}}",
+      "routineWhat": "What it does",
+      "more": "More actions",
+      "act": {
+        "stopWork": "Stop the work",
+        "undoDone": "Undo done",
+        "undoChange": "Undo the change",
+        "runNow": "Run now",
+        "pauseRoutine": "Pause the routine",
+        "resumeRoutine": "Resume the routine",
+        "deleteRoutine": "Delete the routine"
+      },
+      "openWhat": {
+        "task": "Board task",
+        "session": "Its session",
+        "work": "Work session",
+        "message": "Original message",
+        "assistant": "Assistant conversation",
+        "routine": "Edit the routine"
+      },
+      "kindTask": "To-do",
+      "views": {
+        "check": "Acceptance check",
+        "reminder": "Reminder card",
+        "pr": "Pull request page",
+        "mr": "Merge request page"
+      },
+      "detailsWhat": {
+        "work": "Work details",
+        "matter": "Matter details",
+        "runs": "Run history",
+        "other": "Details"
+      },
+      "detailsRan": "Run by",
+      "detailsError": "Error",
+      "detailsMatter": "The matter",
+      "detailsOnDone": "Once it's done",
       "viewReminder": "View the reminder",
       "viewCheck": "View the acceptance session",
       "openTask": "Open the task",
@@ -12288,8 +12448,8 @@
         "review_slow": "Waiting {days} d for review"
       },
       "stop": {
-        "task": "Stop",
-        "turn": "Stop {name}'s turn"
+        "task": "Stop the work",
+        "turn": "Stop this turn"
       },
       "ask": {
         "approvePlan": "Approve plan",
@@ -12306,7 +12466,10 @@
       "back": {
         "line": "From the activity · {count, plural, one {# more waits on you} other {# more wait on you}}",
         "go": "Back to the activity"
-      }
+      },
+      "ignored": "Ignored",
+      "showActions": "Show its buttons",
+      "hideActions": "Hide its buttons"
     },
     "today": {
       "title": "Today",
@@ -12655,10 +12818,7 @@
       "look": "Look",
       "again": "Do it again",
       "letBe": "Let it be",
-      "open": "View on {site}",
-      "ignored": "Ignored",
-      "showActions": "Show its buttons",
-      "hideActions": "Hide its buttons"
+      "open": "View on {site}"
     },
     "pr": {
       "event": {
@@ -13320,18 +13480,18 @@
     },
     "matter": {
       "act": {
-        "done": "Done",
+        "done": "Mark done",
         "doneThis": "Done this time",
         "doneEarly": "Done early",
         "skipThis": "Skip this time",
         "merged": "Merged",
         "ack": "Got it",
-        "snooze": "Put off",
+        "snooze": "Remind me later",
         "setTime": "Set a time",
         "in15m": "In 15 min",
         "in1h": "In 1 hour",
         "tomorrow": "Tomorrow morning",
-        "handOver": "Hand to {name}",
+        "handOver": "Hand to the assistant",
         "answer": "Answer",
         "drop": "Not needed",
         "stop": "Stop reminding",
@@ -13600,6 +13760,101 @@
       "rateLimited": "SRN asked HouHub to wait before trying again.",
       "server": "SRN answered with an error."
     }
+  },
+  "UsageLimits": {
+    "tabLimits": "Limits",
+    "readoutLabel": "Show limits as",
+    "readoutUsed": "Used",
+    "readoutLeft": "Left",
+    "updatedAgo": "Updated {ago}",
+    "refreshAll": "Refresh all",
+    "refresh": "Refresh",
+    "refreshManual": "Check now (refreshes the quota on Google's side once)",
+    "refreshWaitSeconds": "Checked a moment ago. Refresh again in {seconds} s.",
+    "refreshWaitMinutes": "Checked a moment ago. Refresh again in {minutes} min.",
+    "settingsTitle": "Limit settings",
+    "badgeProvider": "Model provider",
+    "badgeLive": "Live",
+    "badgeManual": "Manual refresh",
+    "usedBy": "Used by {agents}",
+    "boundBy": "Bound to {agents}",
+    "agentSeparator": ", ",
+    "window": {
+      "session": "5 hours",
+      "interval": "Current interval",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "monthlySpend": "Extra usage this month"
+    },
+    "percentUsed": "{pct}% used",
+    "percentLeft": "{pct}% left",
+    "resetInHours": "resets in {hours} h {minutes} min",
+    "resetInMinutes": "resets in {minutes} min",
+    "resetAt": "resets {time}",
+    "resetSoon": "resetting now",
+    "balance": "Balance",
+    "toppedUp": "Topped up",
+    "granted": "Granted",
+    "spendMonth": "Spent this month",
+    "spendToday": "Today",
+    "spendWeek": "This week",
+    "extraUsage": "Extra usage",
+    "credits": "Credits",
+    "resetCredits": "{count, plural, one {# reset credit} other {# reset credits}} available",
+    "problem": {
+      "notSignedIn": "No sign-in found where the agent keeps it. Sign in, then refresh.",
+      "expired": "The sign-in has expired. It renews the next time {agent} runs.",
+      "rejected": "The sign-in was refused ({status}). Sign in again, then refresh.",
+      "rateLimited": "The usage endpoint is rate limited; retrying after {time}.",
+      "rateLimitedOver": "The usage endpoint was rate limited; refresh to try again.",
+      "noSubscription": "No subscription limits to show for this sign-in.",
+      "noSubscriptionWith": "No subscription limits to show: {message}",
+      "outdated": "Update to {version} or later to see limits.",
+      "failed": "Could not read the limits: {message}"
+    },
+    "staleSince": "Showing figures from {ago}.",
+    "fetching": "Checking…",
+    "notFetched": "Not checked yet.",
+    "notFetchedManual": "Press refresh to check. Each check refreshes the quota on Google's side once.",
+    "naTitle": "No limits available",
+    "na": {
+      "apiKey": "Uses an API key or gateway ({var}), not subscription limits",
+      "providerWithoutBalance": "Bound to the model provider “{name}”, which has no known balance endpoint",
+      "providerWithoutKey": "Bound to the model provider “{name}”, which has no key set",
+      "providerEndpointRefused": "The model provider “{name}” is not on HTTPS at its default port, so its key is not sent",
+      "noSource": "No usage endpoint available yet",
+      "unknownAuth": "Not signed in with Google, or the sign-in method cannot be read",
+      "customHome": "Its folder is moved ({var}), which the usage command cannot follow"
+    },
+    "agentOff": "Turned off in limit settings",
+    "disabledTitle": "Limit checks are off",
+    "disabledHint": "Turn them on in limit settings to see each agent's subscription limits.",
+    "openSettings": "Open limit settings",
+    "noneTitle": "No accounts to check",
+    "noneHint": "None of the enabled agents has limits houhub can read; see why below.",
+    "masterTitle": "Check subscription limits",
+    "masterHint": "Reads the sign-ins the agents keep on this machine and asks each vendor for the limits. Credentials are only used by houhub's backend on this machine — never stored or uploaded.",
+    "intervalTitle": "Refresh every",
+    "intervalHint": "Only while the limits page or the status bar summary is on screen. Claude's endpoint is strictly rate limited, so it refreshes every 15 minutes at most.",
+    "intervalOption": "{minutes} min",
+    "agentsTitle": "Per agent",
+    "agentsHint": "An agent turned off has neither its credentials read nor its limits checked.",
+    "agentSubscription": "Subscription",
+    "agentProvider": "Model provider · {name}",
+    "done": "Done",
+    "resetLine": "Limit resets at {time} ({relative})",
+    "resetLineSession": "5-hour limit resets at {time} ({relative})",
+    "resetLineWeekly": "Weekly limit resets at {time} ({relative})",
+    "relHours": "in {hours} h {minutes} min",
+    "relMinutes": "in {minutes} min",
+    "viewLimits": "View limits",
+    "summaryTitle": "Subscription limits",
+    "summaryLabel": "Subscription limits — open the limits page",
+    "openLimitsPage": "Open the limits page",
+    "viewAllLimits": "View all limits",
+    "composerReset": "{window} resets at {time}",
+    "statusBarTitle": "Show a summary in the status bar",
+    "statusBarHint": "Shows the two tightest limit windows."
   },
   "WorkspaceResources": {
     "connect": "Connect workspace",

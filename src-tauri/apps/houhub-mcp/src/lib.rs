@@ -1,0 +1,8 @@
+//! `houhub-mcp`: the per-launch stdio MCP companion an agent CLI runs to reach
+//! houhub's tools. The JSON-RPC dispatch and tool rendering ([`companion`]) and
+//! the parent-exit watchdog ([`parent_watcher`]) live in this library so they
+//! can be unit-tested without spawning the binary; the wire to the houhub
+//! process is `houhub_protocol::acp::delegation::transport`.
+
+pub mod companion;
+pub mod parent_watcher;

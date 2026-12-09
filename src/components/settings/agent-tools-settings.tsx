@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * The extra tools HouHub hands an agent inside a conversation, as one panel:
+ * The extra tools houhub hands an agent inside a conversation, as one panel:
  * live feedback, ask-user-question, get-session-info, the built-in browser
  * (and, inside it, running code), and the two create-from-chat writers. All of
  * them are injected by `houhub-mcp` when an agent starts, so what the user is
@@ -87,12 +87,12 @@ interface AgentToolValues {
 
 /**
  * What the switches show until the load lands — and what a group that failed to
- * load keeps showing. Mirrors the Rust-side defaults (the two read-only lookups
- * ship on; feedback and the two writers ship off), so the panel doesn't flip
+ * load keeps showing. Mirrors the Rust-side defaults (feedback and the two
+ * read-only lookups ship on; the two writers ship off), so the panel doesn't flip
  * under the user a beat after it opens.
  */
 const DEFAULTS: AgentToolValues = {
-  feedback: false,
+  feedback: true,
   question: true,
   sessionInfo: true,
   browserTools: false,

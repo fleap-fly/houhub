@@ -32,7 +32,7 @@ export function useZoomLevel() {
   return { zoomLevel, setZoomLevel }
 }
 
-/** 语义化包装：新会话欢迎页模式选择快捷卡片显示开关。 */
+/** 语义化包装：新会话欢迎页「模式选择区域」显示开关 */
 export function useWelcomeQuickActions() {
   const { showWelcomeQuickActions, setShowWelcomeQuickActions } =
     useAppearance()
@@ -46,7 +46,7 @@ export function useChatAnimationsSetting() {
 }
 
 /**
- * 聊天区域是否播放动画。供 JS 驱动的动画（Shimmer、平滑滚动）读取；
+ * 聊天区域是否播放动画。供 JS 驱动的动画（平滑滚动等）读取；
  * 在 Provider 之外（测试、独立窗口）回退为开启，不抛错。读的是只装这一个布尔值的
  * ChatAnimationsContext，其它外观设置变化不会让这些热路径组件重渲染。
  */
@@ -80,7 +80,7 @@ export function useUiFont() {
   }
 }
 
-/** 编辑器字体（Monaco）：含字号与连字。stack 已解析。 */
+/** 编辑器字体（Monaco）：含字号、连字与自动换行。stack 已解析。 */
 export function useEditorFont() {
   const {
     editorFont,

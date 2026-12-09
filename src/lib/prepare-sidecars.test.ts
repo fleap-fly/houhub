@@ -109,6 +109,30 @@ describe("sidecar Cargo output staging", () => {
     }
   )
 
+  it("builds every sidecar package in one Cargo invocation", () => {
+    const { result, commands, target } = prepare()
+    expect(result.status, result.stdout + result.stderr).toBe(0)
+    const builds = readFileSync(commands, "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as string[])
+      .filter((args) => args[0] === "build")
+    expect(builds).toEqual([
+      [
+        "build",
+        "--release",
+        "-p",
+        "houhub-mcp",
+        "-p",
+        "houhub-computer-helper",
+        "-p",
+        "houhub-cli",
+        "--target",
+        target,
+      ],
+    ])
+  })
+
   it("preserves the Windows executable suffix with a configured output directory", () => {
     const target = "x86_64-pc-windows-msvc"
     const { result, crate } = prepare({ shared: true, target })

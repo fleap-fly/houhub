@@ -40,8 +40,6 @@ const eslintConfig = defineConfig([
     "src-tauri/target/**",
     "src-tauri/experts/**",
     "public/vs/**",
-    // External upstream source snapshots are review inputs, not product code.
-    ".upstream/**",
     // PDF.js's worker and wasm-decoder fallbacks, copied out of
     // node_modules by postinstall like Monaco's above.
     "public/pdfjs/**",
@@ -55,7 +53,7 @@ const eslintConfig = defineConfig([
     // It is written against Playwright's lint and compiler settings, not ours.
     "browser-agent/vendor/**",
     // esbuild's output, committed so a cargo build needs no node.
-    "src-tauri/src/browser/js/**",
+    "src-tauri/crates/houhub-protocol/src/browser/js/**",
   ]),
   eslintConfigPrettier,
   eslintPluginPrettierRecommended,
@@ -102,6 +100,30 @@ const eslintConfig = defineConfig([
     files: ["src/components/ui/browser-link.tsx"],
     rules: {
       "no-restricted-syntax": "off",
+    },
+  },
+  {
+    // HouHub fork files that predate the React-compiler lint rules upstream
+    // enabled in 0.46.0. Disabled per file here, not with an in-file
+    // `eslint-disable`: several upstream tests read these sources and assert on
+    // their first lines (`composited-border-animations` wants the composer's
+    // markup, `root-layout-structure` counts mounts), and a banner breaks them.
+    files: [
+      "src/components/chat/message-input.tsx",
+      "src/components/houflow/cloud-session-outputs-panel.tsx",
+      "src/components/houflow/cloud-session-page.tsx",
+      "src/components/layout/workspace-resources-panel.tsx",
+      "src/components/settings/test-model-provider-dialog.tsx",
+      "src/components/workbench/workbench-cloud-page.tsx",
+      "src/contexts/workspace-context.tsx",
+      "src/contexts/automations-view-context.tsx",
+      "src/contexts/tasks-view-context.tsx",
+      "src/components/tasks/task-follow-up-dialog.tsx",
+    ],
+    rules: {
+      "react-hooks/set-state-in-effect": "off",
+      "react-hooks/refs": "off",
+      "react-hooks/preserve-manual-memoization": "off",
     },
   },
 ])

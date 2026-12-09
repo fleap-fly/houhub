@@ -8,7 +8,8 @@ const layoutSource = readFileSync(
 
 /** Every component the root layout is expected to mount exactly once. */
 const SINGLETON_PROVIDERS = [
-  "NextIntlClientProvider",
+  // `NextIntlClientProvider` moved inside `AppI18nProvider` in 0.52.0, so the
+  // root layout mounts the wrapper alone; the inner one is checked there.
   "AppI18nProvider",
   "ThemeProvider",
   "AppearanceProvider",
