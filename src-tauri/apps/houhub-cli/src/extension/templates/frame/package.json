@@ -1,0 +1,21 @@
+{
+  "name": "{{name}}",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "validate": "houhub-cli extension validate dist",
+    "dev": "houhub-cli extension dev dist",
+    "pack": "houhub-cli extension pack dist"
+  },
+  "devDependencies": {
+    "@fleap-fly/houhub-extension": "{{sdk}}",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.28.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "~5.8.3"
+  }
+}

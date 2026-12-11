@@ -165,6 +165,11 @@ export class WebTransport implements Transport {
     args?: Record<string, unknown>,
     options?: CallOptions
   ): Promise<T> {
+    // Cancelled before it was sent: nothing is sent.
+    const cancel = options?.signal
+    if (cancel?.aborted) {
+      throw cancel.reason ?? new DOMException("Aborted", "AbortError")
+    }
     const token = getToken()
     const controller = new AbortController()
     // Per-call override beats the transport-wide default. Used for
@@ -177,6 +182,9 @@ export class WebTransport implements Transport {
       () => controller.abort(),
       effectiveTimeoutMs
     )
+    // The caller's cancel aborts the same request.
+    const onCancel = () => controller.abort()
+    cancel?.addEventListener("abort", onCancel, { once: true })
     let res: Response
     try {
       res = await fetch(`${this.baseUrl}/api/${command}`, {
@@ -190,11 +198,15 @@ export class WebTransport implements Transport {
       })
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
+        if (cancel?.aborted) {
+          throw cancel.reason ?? new DOMException("Aborted", "AbortError")
+        }
         throw new Error("Request timed out")
       }
       throw err
     } finally {
       window.clearTimeout(timeout)
+      cancel?.removeEventListener("abort", onCancel)
     }
     if (res.status === 401) {
       // Definitive auth failure. Surface the unified unauthorized dialog
@@ -328,18 +340,21 @@ export class WebTransport implements Transport {
   }
 
   /**
-   * Drop the unauthorized marker once the user has signed in again. The host's
-   * connection store clears it before re-probing; without this the state machine
-   * would leave every listener on the "session expired" surface.
+   * HouHub: a fresh sign-in clears a previous 401. `markUnauthorized` parks the
+   * transport in `unauthorized` and drops the socket; after the user signs in
+   * again that state has to go, or the workspace stays on the re-login screen
+   * with a fresh token in hand.
    */
   clearUnauthorized(): void {
     if (this.destroyed) return
     if (
-      this.connState === "unauthorized" ||
-      this.connState === "proxyUnauthorized"
+      this.connState !== "unauthorized" &&
+      this.connState !== "proxyUnauthorized"
     ) {
-      this.setConnState("reconnecting")
+      return
     }
+    this.setConnState("connected")
+    void this.connectWs()
   }
 
   // Bump the epoch (so a pending probe's post-await guard bails) and abort its

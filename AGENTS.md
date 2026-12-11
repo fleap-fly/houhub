@@ -48,10 +48,10 @@ cargo clippy $APP --no-default-features --features houhub/server-bin --lib --bin
 # 单个中间层包（改了哪个包就只测它和它上面的包，下面的包不重编）
 cargo test -p houhub-acp --features houhub-acp/test-utils
 
-# 其余拆出的库与程序包（crates/houhub-{base,protocol,db-schema,history,macros}、apps/*，CI 的 crates 格）
-cargo test --workspace --exclude houhub --exclude houhub-core --exclude houhub-acp --exclude houhub-work --exclude houhub-harness --exclude houhub-personal-agent --features houhub-history/test-utils
-cargo clippy --workspace --exclude houhub --exclude houhub-core --exclude houhub-acp --exclude houhub-work --exclude houhub-harness --exclude houhub-personal-agent --all-targets --features houhub-history/test-utils -- -D warnings
-cargo check -p houhub-mcp                       # 单个包：houhub-mcp / houhub-cli / houhub-computer-helper / houhub-history …
+# 其余拆出的库与程序包（crates/houhub-{base,protocol,db-schema,history,macros,extension}、apps/*，CI 的 crates 格）
+cargo test --workspace --exclude houhub --exclude houhub-core --exclude houhub-acp --exclude houhub-work --exclude houhub-harness --exclude houhub-personal-agent --features houhub-history/test-utils,houhub-extension/test-utils
+cargo clippy --workspace --exclude houhub --exclude houhub-core --exclude houhub-acp --exclude houhub-work --exclude houhub-harness --exclude houhub-personal-agent --all-targets --features houhub-history/test-utils,houhub-extension/test-utils -- -D warnings
+cargo check -p houhub-mcp                       # 单个包：houhub-mcp / houhub-cli / houhub-computer-helper / houhub-history / houhub-extension …
 cargo clippy -p houhub-mcp --all-targets -- -D warnings
 bash scripts/check-crate-boundaries.sh         # 依赖方向（见下文）与服务器构建不含 tauri
 python3 scripts/check_tracing_targets.py       # crates/、apps/ 里的 tracing 宏必须写明原 target（houhub_lib::…）
@@ -68,7 +68,7 @@ INSTA_UPDATE=auto cargo test --features test-utils                     # 根包�
 
 `src-tauri/` 是 Cargo workspace，依赖自下而上：
 
-- **底层库**（`crates/`）：`houhub-base`（paths、process、logging）、`houhub-protocol`（跨进程消息类型）、`houhub-db-schema`（entities、migration）、`houhub-history`（parsers、消息与会话模型）、`houhub-macros`。不依赖其它层和 tauri/wry/axum；sea-orm 仅限 `houhub-db-schema`、`houhub-history`。
+- **底层库**（`crates/`）：`houhub-base`（paths、process、logging）、`houhub-protocol`（跨进程消息类型）、`houhub-db-schema`（entities、migration）、`houhub-history`（parsers、消息与会话模型）、`houhub-macros`、`houhub-extension`（扩展的契约：清单与校验、宿主 API 方法表、进程协议、钩子与运行时的 trait、撤销闸门；`test-utils` 下的替身 `houhub_extension::testing`）。不依赖其它层和 tauri/wry/axum；sea-orm 仅限 `houhub-db-schema`、`houhub-history`。
 - **中间层**（`crates/`）：`houhub-core` → `houhub-acp` → `houhub-work` / `houhub-harness`（互不依赖）→ `houhub-personal-agent`。
 - **根包 `houhub`**（lib 名 `houhub_lib`）：桌面二进制 `houhub`（默认 feature）；服务器二进制 `houhub-server`（`--no-default-features --features server-bin`，不含 tauri）。
 - **`apps/`**：`houhub-mcp`（注入 agent 的 MCP 服务，提供子智能体委托）、`houhub-cli`、`houhub-computer-helper`。不依赖根包，由 `pnpm tauri:prepare-sidecars` 构建为 sidecar。

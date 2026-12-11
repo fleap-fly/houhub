@@ -190,10 +190,14 @@ import {
 import { textToInlineContent } from "@/components/chat/composer/plain-text-content"
 import {
   applyExpertReference,
+  blankLineAfter,
   isComposerEmpty,
   restampSkillPrefixes,
   restoreBlocksIntoEditor,
 } from "@/components/chat/composer/composer-commands"
+import { serializeDocToText } from "@/components/chat/composer/to-prompt-blocks"
+import { subscribeComposerDraft } from "@/lib/extensions/composer-draft"
+import { PromptDeniedError } from "@/lib/extensions/acp-compat"
 import { useComposerChromeFocus } from "@/components/chat/composer/use-composer-chrome-focus"
 import {
   composerBoxMinHeight,
@@ -299,6 +303,15 @@ interface MessageInputProps {
    *  non-tiled session keeps the plain default border. Independent of
    *  `isActive` (which still drives auto-focus/connect). */
   showActiveFlow?: boolean
+  /**
+   * 0.54.0 props the fork composer does not act on (yet). Accepted so the
+   * upstream call sites and their tests compile: `isAdmitting` paints the stop
+   * button while an extension hook is still running, and `conversationId`
+   * scopes the draft to one conversation. The fork keeps its own draft and send
+   * handling, so both are inert here.
+   */
+  isAdmitting?: boolean
+  conversationId?: number | null
   onEnqueue?: (draft: PromptDraft, modeId: string | null) => void
   /** Id of the queue item being edited — the stable key for (re)hydration, so
    *  switching between two items with identical display text still reloads. */
@@ -622,6 +635,8 @@ export function MessageInput({
   onFocus,
   className,
   isPrompting = false,
+  isAdmitting = false,
+  conversationId,
   onCancel,
   modes,
   configOptions,
@@ -658,6 +673,7 @@ export function MessageInput({
   tall = false,
 }: MessageInputProps) {
   const t = useTranslations("Folder.chat.messageInput")
+  const tExt = useTranslations("extensions.X3")
   const tQueue = useTranslations("Folder.chat.messageQueue")
   // Kept as a separate binding from `t` so its call sites — exclusively
   // upload / attachment toasts — read as a single coherent group when
@@ -1045,6 +1061,35 @@ export function MessageInput({
     effectiveDraftStorageKey,
     hydrateFromBlocks,
   ])
+
+  // Drafts extensions ask for (`requestComposerDraft`): filled in, never sent.
+  // An empty composer takes the text as its draft; one holding the user's own
+  // words keeps them and gets the text after a blank line, so a request never
+  // throws away what the user wrote.
+  useEffect(() => {
+    if (conversationId === undefined) return
+    return subscribeComposerDraft((request) => {
+      const target = request.target
+      const mine =
+        target.kind === "active"
+          ? isActive
+          : conversationId !== null && target.conversationId === conversationId
+      if (!mine) return false
+      const handle = editorRef.current
+      const editor = handle?.getEditor()
+      if (!handle || !editor) return false
+      if (isComposerEmpty(editor)) {
+        handle.setText(request.text)
+      } else {
+        const existing = serializeDocToText(editor.state.doc)
+        handle.focus()
+        handle.insertTextAtCursor(`${blankLineAfter(existing)}${request.text}`)
+      }
+      setComposerEmpty(isComposerEmpty(editor))
+      handle.focus()
+      return true
+    })
+  }, [conversationId, isActive])
 
   // Focus the composer the moment the editor exists and this tab is active, so
   // the caret lands as soon as the chat opens — without waiting for the ACP
@@ -3180,11 +3225,34 @@ export function MessageInput({
       return
     }
 
-    onSend(draft, showModeSelector ? effectiveModeId : null)
-    if (effectiveDraftStorageKey) {
-      clearMessageInputDraftV2(effectiveDraftStorageKey)
+    // Clear only what was actually sent: if the send is refused by an
+    // extension (or stopped while it is admitted) the draft must stay, and if
+    // the user typed more meanwhile that text must survive too.
+    const sentEditor = editorRef.current?.getEditor() ?? null
+    const clearSentDraft = () => {
+      if (editorRef.current?.getEditor() !== sentEditor) return
+      const current = buildDraft()
+      if (JSON.stringify(current) !== JSON.stringify(draft)) return
+      if (effectiveDraftStorageKey) {
+        clearMessageInputDraftV2(effectiveDraftStorageKey)
+      }
+      resetComposer()
     }
-    resetComposer()
+    try {
+      onSend(draft, showModeSelector ? effectiveModeId : null)
+      clearSentDraft()
+    } catch (err) {
+      if (err instanceof PromptDeniedError) {
+        if (!err.cancelled) {
+          toast.error(tExt("denied"), { description: err.reason })
+        }
+      } else {
+        toast.error(
+          t(steerChannel === "pull" ? "steerNoteFailed" : "steerFailed"),
+          { description: toErrorMessage(err) }
+        )
+      }
+    }
   }, [
     disabled,
     attachments,
@@ -3251,7 +3319,14 @@ export function MessageInput({
       await onSteer(payload.text, payload.blocks)
       clearSentDraft()
     } catch (err) {
-      if (isNoActiveTurnRejection(err)) {
+      if (err instanceof PromptDeniedError) {
+        // An extension refused it, or the turn was stopped while it was
+        // admitted: nothing went out and the draft stays. Only a refusal is
+        // worth telling about.
+        if (!err.cancelled) {
+          toast.error(tExt("steerDenied"), { description: err.reason })
+        }
+      } else if (isNoActiveTurnRejection(err)) {
         // The turn ended in the race window — reroute through the queue.
         enqueueInstead()
       } else {
@@ -3659,6 +3734,20 @@ export function MessageInput({
         <Check className="size-4" />
       </Button>
     </div>
+  ) : isAdmitting && onCancel ? (
+    // The prompt is on screen but its turn has not started: extension hooks are
+    // still admitting it, so the only action is to stop it before it goes out.
+    // The draft comes back to the composer.
+    <Button
+      onClick={onCancel}
+      variant="destructive"
+      size="icon"
+      className="h-8 w-8"
+      title={t("cancel")}
+      aria-label={t("cancel")}
+    >
+      <Square className="size-4" />
+    </Button>
   ) : isPrompting && onCancel ? (
     onSteer && onEnqueue && hasSendableContent ? (
       // Sessions with a working live-feedback channel surface the mid-turn

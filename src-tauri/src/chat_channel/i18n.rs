@@ -175,18 +175,16 @@ pub fn permission_request_title(lang: Lang) -> &'static str {
 
 pub fn permission_request_body(lang: Lang) -> &'static str {
     match lang {
-        Lang::ZhCn => "智能体正在请求权限，请在 houhub 中查看并批准。",
-        Lang::ZhTw => "智慧代理正在請求權限，請在 houhub 中查看並批准。",
-        Lang::Ja => "エージェントが権限を要求しています。houhub で確認して承認してください。",
-        Lang::Ko => "에이전트가 권한을 요청하고 있습니다. houhub에서 확인하고 승인하세요.",
-        Lang::Es => "Un agente solicita permiso. Revísalo y apruébalo en houhub.",
-        Lang::De => {
-            "Ein Agent fordert eine Berechtigung an. Bitte in houhub prüfen und genehmigen."
-        }
-        Lang::Fr => "Un agent demande une autorisation. Vérifiez-la et approuvez-la dans houhub.",
-        Lang::Pt => "Um agente está solicitando permissão. Revise e aprove no houhub.",
-        Lang::Ar => "يطلب أحد الوكلاء إذنًا. يرجى مراجعته والموافقة عليه في houhub.",
-        Lang::En => "An agent is requesting permission. Review and approve it in houhub.",
+        Lang::ZhCn => "智能体正在请求权限，请在 HouHub 中查看并批准。",
+        Lang::ZhTw => "智慧代理正在請求權限，請在 HouHub 中查看並批准。",
+        Lang::Ja => "エージェントが権限を要求しています。HouHub で確認して承認してください。",
+        Lang::Ko => "에이전트가 권한을 요청하고 있습니다. HouHub에서 확인하고 승인하세요.",
+        Lang::Es => "Un agente solicita permiso. Revísalo y apruébalo en HouHub.",
+        Lang::De => "Ein Agent fordert eine Berechtigung an. Bitte in HouHub prüfen und genehmigen.",
+        Lang::Fr => "Un agent demande une autorisation. Vérifiez-la et approuvez-la dans HouHub.",
+        Lang::Pt => "Um agente está solicitando permissão. Revise e aprove no HouHub.",
+        Lang::Ar => "يطلب أحد الوكلاء إذنًا. يرجى مراجعته والموافقة عليه في HouHub.",
+        Lang::En => "An agent is requesting permission. Review and approve it in HouHub.",
     }
 }
 
@@ -241,16 +239,16 @@ pub fn question_request_title(lang: Lang) -> &'static str {
 
 pub fn question_request_body(lang: Lang) -> &'static str {
     match lang {
-        Lang::ZhCn => "智能体正在向你提问，请在 houhub 中回答。",
-        Lang::ZhTw => "智慧代理正在向你提問，請在 houhub 中回答。",
-        Lang::Ja => "エージェントが質問しています。houhub で回答してください。",
-        Lang::Ko => "에이전트가 질문하고 있습니다. houhub에서 답변하세요.",
-        Lang::Es => "Un agente te hace una pregunta. Respóndela en houhub.",
-        Lang::De => "Ein Agent stellt eine Frage. Bitte in houhub beantworten.",
-        Lang::Fr => "Un agent vous pose une question. Répondez-y dans houhub.",
-        Lang::Pt => "Um agente está fazendo uma pergunta. Responda no houhub.",
-        Lang::Ar => "يطرح أحد الوكلاء سؤالاً. يرجى الإجابة عليه في houhub.",
-        Lang::En => "An agent is asking a question. Answer it in houhub.",
+        Lang::ZhCn => "智能体正在向你提问，请在 HouHub 中回答。",
+        Lang::ZhTw => "智慧代理正在向你提問，請在 HouHub 中回答。",
+        Lang::Ja => "エージェントが質問しています。HouHub で回答してください。",
+        Lang::Ko => "에이전트가 질문하고 있습니다. HouHub에서 답변하세요.",
+        Lang::Es => "Un agente te hace una pregunta. Respóndela en HouHub.",
+        Lang::De => "Ein Agent stellt eine Frage. Bitte in HouHub beantworten.",
+        Lang::Fr => "Un agent vous pose une question. Répondez-y dans HouHub.",
+        Lang::Pt => "Um agente está fazendo uma pergunta. Responda no HouHub.",
+        Lang::Ar => "يطرح أحد الوكلاء سؤالاً. يرجى الإجابة عليه في HouHub.",
+        Lang::En => "An agent is asking a question. Answer it in HouHub.",
     }
 }
 
@@ -558,16 +556,16 @@ pub fn channel_status_title(lang: Lang) -> &'static str {
 
 pub fn help_title(lang: Lang) -> &'static str {
     match lang {
-        Lang::ZhCn => "houhub Bot 帮助",
-        Lang::ZhTw => "houhub Bot 幫助",
-        Lang::Ja => "houhub Bot ヘルプ",
-        Lang::Ko => "houhub Bot 도움말",
-        Lang::Es => "Ayuda de houhub Bot",
-        Lang::De => "houhub Bot Hilfe",
-        Lang::Fr => "Aide houhub Bot",
-        Lang::Pt => "Ajuda do houhub Bot",
-        Lang::Ar => "مساعدة houhub Bot",
-        Lang::En => "houhub Bot Help",
+        Lang::ZhCn => "HouHub Bot 帮助",
+        Lang::ZhTw => "HouHub Bot 幫助",
+        Lang::Ja => "HouHub Bot ヘルプ",
+        Lang::Ko => "HouHub Bot 도움말",
+        Lang::Es => "Ayuda de HouHub Bot",
+        Lang::De => "HouHub Bot Hilfe",
+        Lang::Fr => "Aide HouHub Bot",
+        Lang::Pt => "Ajuda do HouHub Bot",
+        Lang::Ar => "مساعدة HouHub Bot",
+        Lang::En => "HouHub Bot Help",
     }
 }
 
@@ -1521,6 +1519,24 @@ pub fn agent_busy_retry(lang: Lang) -> &'static str {
         Lang::En => {
             "The agent is still processing the previous message — please send again in a moment."
         }
+    }
+}
+
+/// Shown when an extension refused a message before it was sent (plan §7.3,
+/// admission step 4), followed by the extension's reason. Nothing changed —
+/// the session stays alive; the user may send something else.
+pub fn prompt_denied_label(lang: Lang) -> &'static str {
+    match lang {
+        Lang::ZhCn => "消息未发送，被扩展拒绝: ",
+        Lang::ZhTw => "訊息未發送，被擴充功能拒絕: ",
+        Lang::Ja => "拡張機能によりメッセージが拒否され、送信されませんでした: ",
+        Lang::Ko => "확장 프로그램이 메시지를 거부하여 보내지 않았습니다: ",
+        Lang::Es => "Una extensión rechazó el mensaje y no se envió: ",
+        Lang::De => "Eine Erweiterung hat die Nachricht abgelehnt, sie wurde nicht gesendet: ",
+        Lang::Fr => "Une extension a refusé le message, il n'a pas été envoyé : ",
+        Lang::Pt => "Uma extensão recusou a mensagem e ela não foi enviada: ",
+        Lang::Ar => "رفضت إضافة الرسالة ولم يتم إرسالها: ",
+        Lang::En => "An extension refused the message, so it was not sent: ",
     }
 }
 

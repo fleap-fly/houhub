@@ -3,15 +3,17 @@
 # The workspace's dependency direction (the workspace section of `CLAUDE.md`).
 #
 # The crates split out below the app's middle layer (`crates/houhub-base`,
-# `houhub-protocol`, `houhub-db-schema`, `houhub-history`) and the programs
-# (`apps/`) may not reach the app's package `houhub`, the middle-layer crates
-# (`houhub-core` … `houhub-personal-agent`), the desktop runtime (`tauri*`,
-# `wry`), the web server (`axum*`) or the database layer (`sea-orm*`) —
-# except `houhub-db-schema`, which is the entities and migrations and so needs
-# sea-orm, and `houhub-history`, whose Hermes and OpenCode parsers read those
-# agents' own SQLite stores through it (never houhub's database). A dependency
-# on any of them would put that whole graph back into the small programs
-# (`houhub-mcp`, `houhub-cli`, `houhub-computer-helper`).
+# `houhub-protocol`, `houhub-db-schema`, `houhub-history`), the extension
+# contract beside them (`crates/houhub-extension`, which every layer above and
+# `houhub-cli` use) and the programs (`apps/`) may not reach the app's package
+# `houhub`, the middle-layer crates (`houhub-core` … `houhub-personal-agent`),
+# the desktop runtime (`tauri*`, `wry`), the web server (`axum*`) or the
+# database layer (`sea-orm*`) — except `houhub-db-schema`, which is the
+# entities and migrations and so needs sea-orm, and `houhub-history`, whose
+# Hermes and OpenCode parsers read those agents' own SQLite stores through it
+# (never houhub's database). A dependency on any of them would put that whole
+# graph back into the small programs (`houhub-mcp`, `houhub-cli`,
+# `houhub-computer-helper`).
 #
 # The middle layer, bottom to top: houhub-core → houhub-acp → {houhub-work,
 # houhub-harness} → houhub-personal-agent → houhub. Cargo refuses cycles; this
@@ -53,7 +55,7 @@ check() {
   fi
 }
 
-for pkg in houhub-base houhub-protocol houhub-macros houhub-cli houhub-mcp houhub-computer-helper; do
+for pkg in houhub-base houhub-protocol houhub-extension houhub-macros houhub-cli houhub-mcp houhub-computer-helper; do
   check "$pkg" "$forbidden"
 done
 for pkg in houhub-db-schema houhub-history; do

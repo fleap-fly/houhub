@@ -24,6 +24,10 @@ vi.mock("@/hooks/use-is-active-chat-mode", () => ({
   useIsActiveChatMode: () => false,
 }))
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }))
+vi.mock("@/contexts/workbench-route-context", () => ({
+  useOptionalWorkbenchRoute: () => ({ isConversations: true }),
+  useWorkbenchRoute: () => ({ isConversations: true }),
+}))
 vi.mock("@/hooks/use-platform", () => ({
   detectPlatform: () => "windows",
   usePlatform: () => ({

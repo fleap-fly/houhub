@@ -59,6 +59,14 @@ export const STORAGE_KEY_WORKSPACE_BG_PANEL_OPACITY =
 // 写/换/删图后 bump，让 workspace 窗口经 storage 事件重新读盘。不需预水合。
 export const STORAGE_KEY_WORKSPACE_BG_IMAGE_VERSION =
   "houhub-workspace-bg-image-version"
+// 壁纸市场：当前背景的来源页（https://wallhaven.cc/w/<id>），仅用于市场卡片的
+// 「使用中」标记。本地选图 / 移除背景时清除；不参与渲染，丢了也只是标记失灵。
+//
+// 它和图片本身是两份状态，只在同一次操作里前后脚写，并非事务。同一个界面里
+// 换图是单飞的（市场对话框全网格禁用，本地选图有 busy 闸），但两个窗口/标签页
+// 同时换图时，最后落盘的图和最后写的标记可能来自不同的那一次 —— 图仍然是完整
+// 的一张（后端按写者独立暂存 + 原子 rename），错的只是「使用中」指向谁。要根治
+// 得把来源页跟图一起存到磁盘上，那是后端的形状改动，不在本次范围内。
 export const STORAGE_KEY_WORKSPACE_BG_SOURCE_URL =
   "houhub-workspace-bg-source-url"
 
@@ -77,6 +85,40 @@ export const STORAGE_KEY_CUSTOM_CSS = "houhub-custom-css"
 export const STORAGE_KEY_CUSTOM_CSS_ENABLED = "houhub-custom-css-enabled"
 export const STORAGE_KEY_CUSTOM_STYLE_SUSPENDED =
   "houhub-custom-style-suspended"
+
+// Extension contributions (plan deltas D48, D78). All three stay on this
+// machine (not in SYNCED_APPEARANCE_KEYS): an extension is installed on a
+// backend, and which backend a window talks to differs per window.
+//
+// - EXTENSION_THEME: the chosen extension theme's key `ext:<instance>:<id>`;
+//   absent = none. Kept while the extension is away, so it comes back.
+// - EXTENSION_THEME_CACHE: the chosen theme's checked token values, per
+//   backend (`{ "local" | "remote:<id>": { key, light, dark } }`), for the
+//   first frame below; written and cleared by AppearanceProvider once the
+//   window's contributions snapshot settles.
+// - TERMINAL_COLORS: the chosen terminal color scheme's key; absent = follow
+//   the interface theme. Terminals mount after hydration, so no first-frame
+//   work.
+export const STORAGE_KEY_EXTENSION_THEME = "houhub-extension-theme"
+export const STORAGE_KEY_EXTENSION_THEME_CACHE = "houhub-extension-theme-cache"
+export const STORAGE_KEY_TERMINAL_COLORS = "houhub-terminal-colors"
+
+// The strict value syntax of extension theme tokens
+// (`houhub_extension::manifest::theme`): literals only, so a cached value can
+// carry nothing but a color or a length. Shared with
+// `src/lib/extensions/declarative-contributions.ts`, which checks the values
+// with the same sources; the inline script below embeds them at build time.
+/** `#rgb`, `#rrggbb` or `#rrggbbaa` (`is_hex_color`). */
+export const EXTENSION_THEME_HEX_SOURCE =
+  "^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+/** `rgb(…)`, `hsl(…)`, `oklch(…)` holding only digits, `.`, `%`, `/`,
+ *  spaces and `deg` (`is_theme_color_literal`; it must also hold a digit). */
+export const EXTENSION_THEME_FUNCTION_SOURCE =
+  "^(?:rgb|hsl|oklch)[(](?:[0-9.%/ ]|deg)*[)]$"
+/** `<digits>[.<digits>](rem|px)` (`is_theme_radius_literal`). */
+export const EXTENSION_THEME_RADIUS_SOURCE = "^[0-9]+(?:[.][0-9]+)?(?:rem|px)$"
+/** `MAX_THEME_VALUE_LEN`. */
+export const EXTENSION_THEME_VALUE_MAX_LEN = 64
 
 /**
  * 同步执行的 inline 脚本，由 layout.tsx 通过 dangerouslySetInnerHTML 注入。
@@ -182,6 +224,56 @@ const SCRIPT = `
     } catch (e) {}
     var styleOff = safeStyle ||
       localStorage.getItem("${STORAGE_KEY_CUSTOM_STYLE_SUSPENDED}") === "1";
+
+    // 扩展主题（plan deltas D48）：选中时由 AppearanceProvider 缓存的 token 值，按
+    // 窗口所连的后端分份（本机窗口和远端窗口共用 localStorage，扩展却装在各自的
+    // 后端上）。只在缓存的 key 与当前选择一致时应用，取值只认扩展清单的严格字面量。
+    // 排在用户自定义 token 之前：用户自己的覆盖盖在扩展主题之上（D78）。
+    // 逃生舱同样跳过它。
+    if (!styleOff) {
+      try {
+        var extChoice = localStorage.getItem("${STORAGE_KEY_EXTENSION_THEME}");
+        var extRaw = extChoice
+          ? localStorage.getItem("${STORAGE_KEY_EXTENSION_THEME_CACHE}")
+          : null;
+        if (extRaw) {
+          // 后端身份与 RemoteConnectionGate 读的是同一个查询参数 —— 改名必须两边同步
+          // （declarative-contributions.ts 的 extensionCacheScope）。
+          var extScope = "local";
+          try {
+            var extRemote = new URLSearchParams(location.search).get("remoteConnectionId");
+            if (extRemote) extScope = "remote:" + extRemote;
+          } catch (e) {}
+          var extAll = JSON.parse(extRaw);
+          var extEntry = extAll && typeof extAll === "object" &&
+            Object.prototype.hasOwnProperty.call(extAll, extScope)
+            ? extAll[extScope]
+            : null;
+          if (extEntry && typeof extEntry === "object" && extEntry.key === extChoice) {
+            var extSet = (isDark ? extEntry.dark : extEntry.light) || {};
+            var EXT_TOKENS = ${JSON.stringify(CUSTOM_THEME_TOKENS)};
+            var EXT_HEX = new RegExp(${JSON.stringify(EXTENSION_THEME_HEX_SOURCE)});
+            var EXT_FUNCTION = new RegExp(${JSON.stringify(EXTENSION_THEME_FUNCTION_SOURCE)});
+            var EXT_RADIUS = new RegExp(${JSON.stringify(EXTENSION_THEME_RADIUS_SOURCE)});
+            for (var ei = 0; ei < EXT_TOKENS.length; ei++) {
+              var extToken = EXT_TOKENS[ei];
+              if (!Object.prototype.hasOwnProperty.call(extSet, extToken)) continue;
+              var extValue = extSet[extToken];
+              if (typeof extValue !== "string" || extValue.length > ${EXTENSION_THEME_VALUE_MAX_LEN}) continue;
+              var extOk = extToken === "radius"
+                ? EXT_RADIUS.test(extValue)
+                : EXT_HEX.test(extValue) ||
+                  (EXT_FUNCTION.test(extValue) && /[0-9]/.test(extValue));
+              if (extOk) {
+                document.documentElement.style.setProperty("--" + extToken, extValue);
+              }
+            }
+          }
+        }
+      } catch (e) {
+        // 缓存损坏时静默走基底预设
+      }
+    }
 
     // token 覆盖：写 <html> 行内样式，优先级天然高于 [data-theme="x"] 规则，
     // 所以「基底预设 + 覆盖」不需要任何新选择器。缺省开启（空覆盖无副作用）。

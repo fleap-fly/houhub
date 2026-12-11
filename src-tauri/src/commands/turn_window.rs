@@ -38,7 +38,6 @@ pub const ROUND_ALIGN_CAP: usize = 200;
 
 /// FNV-1a 64-bit offset basis / prime (public-domain constants).
 const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
-
 const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
 
 /// Requested window for a conversation-detail fetch. Mutually exclusive
@@ -116,7 +115,10 @@ pub fn prefix_fingerprint(turns: &[MessageTurn]) -> String {
 /// 0), bounded by [`ROUND_ALIGN_CAP`]. Alignment only ever ADDS earlier turns.
 fn round_align_backward(turns: &[MessageTurn], mut start: usize) -> usize {
     let mut steps = 0;
-    while start > 0 && steps < ROUND_ALIGN_CAP && !matches!(turns[start].role, TurnRole::User) {
+    while start > 0
+        && steps < ROUND_ALIGN_CAP
+        && !matches!(turns[start].role, TurnRole::User)
+    {
         start -= 1;
         steps += 1;
     }
@@ -215,6 +217,8 @@ fn nav_outline_turn(turn: &MessageTurn) -> MessageTurn {
         TurnRole::System => Vec::new(),
     };
     MessageTurn {
+        send_id: None,
+        extension_appended: Vec::new(),
         id: turn.id.clone(),
         role: turn.role.clone(),
         blocks,
@@ -277,6 +281,8 @@ mod tests {
 
     fn turn(role: TurnRole, secs: i64) -> MessageTurn {
         MessageTurn {
+            send_id: None,
+            extension_appended: Vec::new(),
             id: format!("turn-{secs}"),
             role,
             blocks: vec![],
@@ -285,7 +291,7 @@ mod tests {
             duration_ms: None,
             model: None,
             completed_at: None,
-            agent_message_id: None,
+        agent_message_id: None,
         }
     }
 
@@ -357,7 +363,10 @@ mod tests {
         assert_eq!(meta.total, 5);
         assert_eq!(meta.assistant_before, 2);
         assert_eq!(meta.user_before, 1);
-        assert_eq!(meta.uncovered_prefix_max_ts, Some(turns[2].timestamp));
+        assert_eq!(
+            meta.uncovered_prefix_max_ts,
+            Some(turns[2].timestamp)
+        );
 
         let full = window_meta(&turns, 0);
         assert_eq!(full.assistant_before, 0);

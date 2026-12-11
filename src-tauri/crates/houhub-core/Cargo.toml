@@ -11,13 +11,14 @@ default = []
 # package's `tauri-runtime` turns this on.
 tauri-runtime = ["dep:keyring", "dep:tauri", "dep:tauri-plugin-notification"]
 # Test scaffolding the crates above use in their tests.
-test-utils = ["houhub-base/test-utils", "houhub-protocol/test-utils", "houhub-db-schema/test-utils", "houhub-history/test-utils"]
+test-utils = ["houhub-base/test-utils", "houhub-protocol/test-utils", "houhub-db-schema/test-utils", "houhub-history/test-utils", "houhub-extension/test-utils"]
 
 [dependencies]
 houhub-base = { workspace = true }
 houhub-protocol = { workspace = true }
 houhub-db-schema = { workspace = true }
 houhub-history = { workspace = true }
+houhub-extension = { workspace = true }
 houhub-macros = { workspace = true }
 agent-client-protocol = { workspace = true }
 async-trait = { workspace = true }
@@ -73,3 +74,4 @@ houhub-base = { workspace = true, features = ["test-utils"] }
 houhub-protocol = { workspace = true, features = ["test-utils"] }
 houhub-db-schema = { workspace = true, features = ["test-utils"] }
 houhub-history = { workspace = true, features = ["test-utils"] }
+houhub-extension = { workspace = true, features = ["test-utils"] }

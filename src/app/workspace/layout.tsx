@@ -119,6 +119,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { usePlatform } from "@/hooks/use-platform"
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
 import { OverlayHostHiddenProvider } from "@/components/ui/overlay-host-hidden"
+import { useExtensionWorkspaceActionsAuxOverhang } from "@/components/extensions/mounts/workspace-actions"
 
 const TOAST_DURATION_MS = 15000
 const WORKSPACE_PANEL_GROUP_ID = "workspace-panel-group"
@@ -364,7 +365,11 @@ function WorkspaceContent({ children }: { children: React.ReactNode }) {
   // A corner needs reserving only while no side panel covers it, and that
   // width slides in and out with the panel's own toggle (ChromeReserve).
   const leftCornerWidth = sidebarOpen ? 0 : leftReserve
-  const rightCornerWidth = auxOpen ? 0 : rightReserve
+  // While the panel is open the corner reserve is the extension actions'
+  // overhang, not zero: a panel with workspace actions in its header draws
+  // them past its own edge, and the overlay must not sit under them.
+  const extensionAuxOverhang = useExtensionWorkspaceActionsAuxOverhang()
+  const rightCornerWidth = auxOpen ? extensionAuxOverhang : rightReserve
   // The conversation column covers the whole middle area, the file column
   // hidden under it: there is no file column (conversation mode), or the
   // conversation is maximized over it.

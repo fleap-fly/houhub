@@ -11,7 +11,7 @@ default = []
 # package's `tauri-runtime` turns this on.
 tauri-runtime = ["dep:tauri", "dep:tauri-plugin-global-shortcut", "dep:tauri-plugin-opener", "houhub-core/tauri-runtime"]
 # Test scaffolding the crates above use in their tests.
-test-utils = ["houhub-base/test-utils", "houhub-protocol/test-utils", "houhub-db-schema/test-utils", "houhub-history/test-utils", "houhub-core/test-utils"]
+test-utils = ["houhub-base/test-utils", "houhub-protocol/test-utils", "houhub-db-schema/test-utils", "houhub-history/test-utils", "houhub-extension/test-utils", "houhub-core/test-utils"]
 
 [dependencies]
 houhub-base = { workspace = true }
@@ -19,6 +19,7 @@ houhub-protocol = { workspace = true }
 houhub-db-schema = { workspace = true }
 houhub-history = { workspace = true }
 houhub-macros = { workspace = true }
+houhub-extension = { workspace = true }
 houhub-computer-helper = { workspace = true }
 houhub-core = { workspace = true }
 agent-client-protocol = { workspace = true }
@@ -81,5 +82,6 @@ houhub-base = { workspace = true, features = ["test-utils"] }
 houhub-protocol = { workspace = true, features = ["test-utils"] }
 houhub-db-schema = { workspace = true, features = ["test-utils"] }
 houhub-history = { workspace = true, features = ["test-utils"] }
+houhub-extension = { workspace = true, features = ["test-utils"] }
 
 # build.rs: `computer::protocol::SOURCE_FINGERPRINT` (HOUHUB_COMPUTER_SOURCE).
