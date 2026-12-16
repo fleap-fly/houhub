@@ -9,7 +9,7 @@
 // `components/ai-elements/link-safety.tsx`; `resource-kind.ts` mirrors the
 // same regexes for the presentational type icon. Keep the three in step.
 
-import { isProjectSpaceFilePath } from "@/lib/file-open-target"
+import { isPsPath } from "@/workbench/space-fs"
 
 export interface LocalFileTarget {
   path: string
@@ -103,7 +103,7 @@ function isLocalPathLike(path: string): boolean {
     // A mounted project space (`ps://<projectId>/…`) is not a path on
     // disk, but it IS a file the workspace can open and it names its own
     // root — so it routes through the file opener, never a URL handler.
-    isProjectSpaceFilePath(path) ||
+    isPsPath(path) ||
     WINDOWS_ABSOLUTE_PATH.test(path)
   )
 }
@@ -141,9 +141,13 @@ export function parseLocalFileTarget(rawUrl: string): LocalFileTarget | null {
 
   // Before the scheme test: `ps://<projectId>/…` reads as a URL scheme but is
   // a workspace path, so it must not be rejected as an unsupported protocol.
-  if (isProjectSpaceFilePath(trimmed)) {
-    const hashIndex = trimmed.indexOf("#")
-    const rawHash = hashIndex >= 0 ? trimmed.slice(hashIndex) : ""
+  // Deliberately not `isPsPath(...)` as a guard: it narrows `trimmed` to
+  // `never` after this branch returns, poisoning the rest of the function.
+  const psTarget: boolean = isPsPath(trimmed)
+  if (psTarget) {
+    const psPath = String(trimmed)
+    const hashIndex = psPath.indexOf("#")
+    const rawHash = hashIndex >= 0 ? psPath.slice(hashIndex) : ""
     const beforeHash = hashIndex >= 0 ? trimmed.slice(0, hashIndex) : trimmed
     const queryIndex = beforeHash.indexOf("?")
     const rawPathPart =

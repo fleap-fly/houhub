@@ -88,17 +88,9 @@ describe("splitAbsPath", () => {
     expect(splitAbsPath("C:/x.ts")).toEqual({ rootPath: "C:/", ioPath: "x.ts" })
   })
 
-  it("splits project-space files against the project root", () => {
-    expect(splitAbsPath("ps://project-1/outputs/exam.png")).toEqual({
-      rootPath: "ps://project-1",
-      ioPath: "outputs/exam.png",
-    })
-  })
-
   it("returns null for non-files and relative paths", () => {
     expect(splitAbsPath("/")).toBeNull()
     expect(splitAbsPath("C:/")).toBeNull()
-    expect(splitAbsPath("ps://project-1")).toBeNull()
     expect(splitAbsPath("src/a.ts")).toBeNull()
     expect(splitAbsPath("")).toBeNull()
   })
@@ -129,12 +121,6 @@ describe("joinRootRel", () => {
     expect(joinRootRel("/repo", "src\\a.ts")).toBe("/repo/src/a.ts")
   })
 
-  it("joins project-space roots without collapsing the scheme separator", () => {
-    expect(joinRootRel("ps://project-1", "/outputs/exam.png")).toBe(
-      "ps://project-1/outputs/exam.png"
-    )
-  })
-
   it("resolves dot segments inside the relative part", () => {
     expect(joinRootRel("/repo", "src/../a.ts")).toBe("/repo/a.ts")
     expect(joinRootRel("/repo", "src/./a.ts")).toBe("/repo/src/a.ts")
@@ -159,6 +145,19 @@ describe("findOwningFolder", () => {
     })
     // `/repo` must never claim `/repo-sibling/…`.
     expect(findOwningFolder("/repo-sibling/a.ts", folders)).toBeNull()
+  })
+
+  it("distinguishes folder roots that differ by a trailing space", () => {
+    const roots = [
+      { id: 1, path: "/repo" },
+      { id: 2, path: "/repo " },
+    ]
+    expect(findOwningFolder("/repo /src/a.ts", roots)).toEqual({
+      folderId: 2,
+      rootPath: "/repo ",
+      relPath: "src/a.ts",
+    })
+    expect(findOwningFolder("/repo/src/a.ts", roots)?.folderId).toBe(1)
   })
 
   it("prefers the deepest containing root", () => {
@@ -219,20 +218,6 @@ describe("findOwningFolder", () => {
       relPath: "Dir/x.ts",
     })
   })
-
-  it("matches project-space roots as virtual workspace roots", () => {
-    const psFolders = [{ id: 11, path: "ps://project-1" }]
-    expect(
-      findOwningFolder("ps://project-1/outputs/exam.png", psFolders)
-    ).toMatchObject({
-      folderId: 11,
-      rootPath: "ps://project-1",
-      relPath: "outputs/exam.png",
-    })
-    expect(
-      findOwningFolder("ps://project-2/outputs/exam.png", psFolders)
-    ).toBeNull()
-  })
 })
 
 describe("expandHomePath", () => {
@@ -253,6 +238,12 @@ describe("expandHomePath", () => {
     await expect(expandHomePath("~/.claude/plans/x.md")).resolves.toBe(
       "/Users/me/.claude/plans/x.md"
     )
+  })
+
+  it("preserves spaces in path components during home expansion", async () => {
+    getHomeDirectoryMock.mockResolvedValue("/Users/me")
+    await expect(expandHomePath("~/repo ")).resolves.toBe("/Users/me/repo ")
+    expect(isHomeRelativePath("~ ")).toBe(false)
   })
 
   it("is lazy for non-home paths", async () => {

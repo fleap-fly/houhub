@@ -483,3 +483,99 @@ describe("DirectoryBrowser — new folder", () => {
     )
   })
 })
+
+describe("DirectoryBrowser — tilde (~) expansion", () => {
+  it("expands ~/... on Enter and updates the input to the resolved path", async () => {
+    listing.set("/home/me/code/rust/houhub", [
+      dir("src", "/home/me/code/rust/houhub/src"),
+    ])
+    render(<Harness />)
+    await screen.findByText("work")
+
+    const pathBox = screen.getByDisplayValue("/home/me")
+    fireEvent.change(pathBox, { target: { value: "~/code/rust/houhub" } })
+    await act(async () => {
+      fireEvent.keyDown(pathBox, { key: "Enter" })
+    })
+
+    await screen.findByText("src")
+    expect(pathBox).toHaveValue("/home/me/code/rust/houhub")
+    expect(api.listDirectoryEntries).toHaveBeenCalledWith(
+      "/home/me/code/rust/houhub"
+    )
+  })
+
+  it("expands ~/... on confirm() without pressing Enter first", async () => {
+    listing.set("/home/me/code/rust/houhub", [])
+    render(<Harness />)
+    await screen.findByText("work")
+
+    const pathBox = screen.getByDisplayValue("/home/me")
+    fireEvent.change(pathBox, { target: { value: "~/code/rust/houhub" } })
+
+    let confirmed: string | null = null
+    await act(async () => {
+      confirmed = (await browserHandle?.confirm()) ?? null
+    })
+
+    expect(confirmed).toBe("/home/me/code/rust/houhub")
+    expect(latestValue).toBe("/home/me/code/rust/houhub")
+  })
+
+  it("expands ~/... against a Windows home directory using native separators", async () => {
+    api.getHomeDirectory.mockResolvedValue("C:\\Users\\alice")
+    listing.set("C:\\Users\\alice", [dir("code", "C:\\Users\\alice\\code")])
+    listing.set("C:\\Users\\alice\\code\\rust\\houhub", [
+      dir("src", "C:\\Users\\alice\\code\\rust\\houhub\\src"),
+    ])
+    render(<Harness />)
+    await screen.findByText("work")
+
+    const pathBox = screen.getByDisplayValue("/home/me")
+    fireEvent.change(pathBox, { target: { value: "~/code/rust/houhub" } })
+    await act(async () => {
+      fireEvent.keyDown(pathBox, { key: "Enter" })
+    })
+
+    await screen.findByText("src")
+    expect(pathBox).toHaveValue("C:\\Users\\alice\\code\\rust\\houhub")
+    expect(api.listDirectoryEntries).toHaveBeenCalledWith(
+      "C:\\Users\\alice\\code\\rust\\houhub"
+    )
+  })
+
+  it("navigates up from ~ by expanding to the home directory first", async () => {
+    listing.set("/home", [dir("me", "/home/me", true)])
+    render(<Harness />)
+    await screen.findByText("work")
+
+    const pathBox = screen.getByDisplayValue("/home/me")
+    fireEvent.change(pathBox, { target: { value: "~" } })
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Go to parent directory" })
+      )
+    })
+
+    await screen.findByDisplayValue("/home")
+    expect(api.listDirectoryEntries).toHaveBeenCalledWith("/home")
+  })
+
+  it("keeps a derived parent path byte-exact (no trimming of a trailing space)", async () => {
+    listing.set("/home/me/proj ", [dir("src", "/home/me/proj /src")])
+    render(<Harness />)
+    await screen.findByText("work")
+
+    const pathBox = screen.getByDisplayValue("/home/me")
+    fireEvent.change(pathBox, { target: { value: "/home/me/proj /src" } })
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Go to parent directory" })
+      )
+    })
+
+    await screen.findByText("src")
+    expect(api.listDirectoryEntries).toHaveBeenCalledWith("/home/me/proj ")
+    expect(latestValue).toBe("/home/me/proj ")
+  })
+})

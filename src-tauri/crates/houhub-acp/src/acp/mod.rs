@@ -24,6 +24,7 @@ pub mod computer_tools;
 pub mod connection;
 pub mod cursor_acp_retry_compat;
 pub mod cursor_ext;
+pub mod cursor_workspace_trust;
 pub use houhub_core::acp::custom_registry;
 pub mod delegation;
 pub use houhub_core::acp::delegation_shape;

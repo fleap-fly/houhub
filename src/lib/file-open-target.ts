@@ -15,11 +15,6 @@ import { getHomeDirectory } from "@/lib/api"
 import { isAbsoluteFilePath, normalizeSlashPath } from "@/lib/file-path-display"
 
 const WINDOWS_DRIVE_PREFIX = /^[a-zA-Z]:/
-const PS_SCHEME = "ps://"
-
-export function isProjectSpaceFilePath(path: string): boolean {
-  return normalizeSlashPath(path).startsWith(PS_SCHEME)
-}
 
 /**
  * True for a Windows UNC path (`//server/share/…`). Callers that resolve
@@ -44,7 +39,8 @@ export function isUncPath(path: string): boolean {
  * today).
  */
 export function normalizeAbsPath(path: string): string {
-  let normalized = normalizeSlashPath(path.trim())
+  // Whitespace can be part of a directory or file name.
+  let normalized = normalizeSlashPath(path)
   // URL-style Windows paths ("/C:/x") — the leading slash is a URL
   // artifact (e.g. rehype-harden's re-rooting), not a path component.
   if (/^\/[a-zA-Z]:\//.test(normalized)) {
@@ -99,15 +95,6 @@ export function splitAbsPath(
   absPath: string
 ): { rootPath: string; ioPath: string } | null {
   const normalized = normalizeAbsPath(absPath)
-  if (isProjectSpaceFilePath(normalized)) {
-    const rest = normalized.slice(PS_SCHEME.length)
-    const slash = rest.indexOf("/")
-    if (slash <= 0) return null
-    const projectId = rest.slice(0, slash)
-    const ioPath = rest.slice(slash + 1)
-    if (!projectId || !ioPath) return null
-    return { rootPath: `${PS_SCHEME}${projectId}`, ioPath }
-  }
   if (!isAbsoluteFilePath(normalized)) return null
 
   const lastSlash = normalized.lastIndexOf("/")
@@ -133,12 +120,6 @@ export function joinRootRel(rootPath: string, relPath: string): string {
   const root = normalizeAbsPath(rootPath)
   const rel = normalizeSlashPath(relPath).replace(/^\.?\/+/, "")
   if (!rel) return root
-  if (isProjectSpaceFilePath(root)) {
-    return `${root.replace(/\/+$/, "")}/${rel}`.replace(
-      /^(ps:\/\/[^/]+)\/+/,
-      "$1/"
-    )
-  }
   // Funnel the join back through normalizeAbsPath so dot segments and
   // duplicate separators inside `rel` cannot mint a second byte-form of
   // the same file.
@@ -163,13 +144,6 @@ export interface OwningFolderMatch {
 export function isPathUnderRoot(absPath: string, rootPath: string): boolean {
   const path = normalizeAbsPath(absPath)
   const root = normalizeAbsPath(rootPath)
-  if (isProjectSpaceFilePath(path) || isProjectSpaceFilePath(root)) {
-    if (!isProjectSpaceFilePath(path) || !isProjectSpaceFilePath(root)) {
-      return false
-    }
-    const prefix = root.endsWith("/") ? root : `${root}/`
-    return path.startsWith(prefix)
-  }
   if (!root || !isAbsoluteFilePath(root)) return false
   const prefix = root.endsWith("/") ? root : `${root}/`
   if (WINDOWS_DRIVE_PREFIX.test(prefix) || prefix.startsWith("//")) {
@@ -191,18 +165,14 @@ export function findOwningFolder(
   folders: ReadonlyArray<{ id: number; path: string }>
 ): OwningFolderMatch | null {
   const normalized = normalizeAbsPath(absPath)
-  if (!isAbsoluteFilePath(normalized) && !isProjectSpaceFilePath(normalized)) {
-    return null
-  }
+  if (!isAbsoluteFilePath(normalized)) return null
 
   let best: OwningFolderMatch | null = null
   let bestRootLength = -1
 
   for (const folder of folders) {
     const root = normalizeAbsPath(folder.path)
-    if (!root || (!isAbsoluteFilePath(root) && !isProjectSpaceFilePath(root))) {
-      continue
-    }
+    if (!root || !isAbsoluteFilePath(root)) continue
     if (!isPathUnderRoot(normalized, root)) continue
     if (root.length <= bestRootLength) continue
 
@@ -242,19 +212,14 @@ function fetchHomeDir(): Promise<string> {
 
 /** True when the path is `~` or starts with `~/` (or `~\`). */
 export function isHomeRelativePath(path: string): boolean {
-  const trimmed = path.trim()
-  return (
-    trimmed === "~" || trimmed.startsWith("~/") || trimmed.startsWith("~\\")
-  )
+  return path === "~" || path.startsWith("~/") || path.startsWith("~\\")
 }
 
 export async function expandHomePath(path: string): Promise<string> {
   if (!isHomeRelativePath(path)) return path
   try {
     const home = await fetchHomeDir()
-    const trimmed = path.trim()
-    const remainder = trimmed === "~" ? "" : trimmed.slice(2)
-    return joinRootRel(home, remainder)
+    return joinRootRel(home, path.slice(2))
   } catch {
     return path
   }

@@ -46,6 +46,25 @@
 <tr>
 <td width="50%" valign="middle">
 
+### Personal Assistants
+
+Assistants with their own persona and memory. Chat with them or `@` them anywhere; they hand out work and follow it to the PR.
+
+[Docs →](https://docs.houhub.app/guide/assistants) · [Preferences →](https://docs.houhub.app/guide/assistant-preferences)
+
+</td>
+<td width="50%" valign="middle">
+
+- **Hands out work** and checks the results
+- **Watches pull requests** and passes on review feedback
+- **Answers agents' questions** for you
+- **Keeps you posted** with a morning brief
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
 ### One Interface for Every Agent
 
 Twenty agents, plus any ACP agent, in one rich chat with tool cards, live diffs, and interactive replies.
@@ -197,6 +216,28 @@ houhub-cli -a codex \
 
 git diff | houhub-cli -a codex \
   -p "Review this diff"
+```
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Extensions
+
+Add panels, commands, themes, and hooks to HouHub, or give agents new tools. Install from the extension center, npm, or GitHub.
+
+[Docs →](https://docs.houhub.app/guide/extensions) · [Write one →](https://docs.houhub.app/reference/extensions/) · [Let an agent write it →](https://docs.houhub.app/reference/extensions/#let-an-agent-write-it)
+
+</td>
+<td width="50%" valign="middle">
+
+```bash
+houhub-cli extension init my-board \
+  --template panel --id acme.my-board
+cd my-board
+npm install && npm run build
+houhub-cli extension dev dist
 ```
 
 </td>

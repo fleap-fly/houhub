@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  expandTildeFsPath,
   fsBaseName,
+  isTildeFsPath,
   joinFsPath,
   parentFsPath,
   siblingFsPath,
@@ -155,5 +157,55 @@ describe("siblingFsPath", () => {
     expect(siblingFsPath("\\\\server\\share", "repo-wt")).toBe(
       "\\\\server\\share\\repo-wt"
     )
+  })
+})
+
+describe("isTildeFsPath / expandTildeFsPath", () => {
+  it("recognizes bare tilde and tilde with POSIX or Windows separators", () => {
+    expect(isTildeFsPath("~")).toBe(true)
+    expect(isTildeFsPath("~/")).toBe(true)
+    expect(isTildeFsPath("~/code/rust/houhub")).toBe(true)
+    expect(isTildeFsPath("~\\")).toBe(true)
+    expect(isTildeFsPath("~\\code\\rust\\houhub")).toBe(true)
+    expect(isTildeFsPath("~other/code")).toBe(false)
+    expect(isTildeFsPath("$HOME/code")).toBe(false)
+    expect(isTildeFsPath("%USERPROFILE%\\code")).toBe(false)
+    expect(isTildeFsPath("/Users/alice")).toBe(false)
+  })
+
+  it("expands tilde paths on POSIX homes", () => {
+    expect(expandTildeFsPath("~", "/Users/alice")).toBe("/Users/alice")
+    expect(expandTildeFsPath("~/", "/Users/alice")).toBe("/Users/alice")
+    expect(expandTildeFsPath("~\\", "/Users/alice")).toBe("/Users/alice")
+    expect(expandTildeFsPath("~/code/rust/houhub", "/Users/alice")).toBe(
+      "/Users/alice/code/rust/houhub"
+    )
+    expect(expandTildeFsPath("~\\code\\rust\\houhub", "/Users/alice")).toBe(
+      "/Users/alice/code/rust/houhub"
+    )
+    expect(expandTildeFsPath("~//code\\rust//houhub/", "/Users/alice")).toBe(
+      "/Users/alice/code/rust/houhub"
+    )
+  })
+
+  it("expands tilde paths on Windows homes using native backslashes", () => {
+    expect(expandTildeFsPath("~", "C:\\Users\\alice")).toBe("C:\\Users\\alice")
+    expect(expandTildeFsPath("~/", "C:\\Users\\alice")).toBe("C:\\Users\\alice")
+    expect(expandTildeFsPath("~/code/rust/houhub", "C:\\Users\\alice")).toBe(
+      "C:\\Users\\alice\\code\\rust\\houhub"
+    )
+    expect(expandTildeFsPath("~\\code\\rust\\houhub", "C:\\Users\\alice")).toBe(
+      "C:\\Users\\alice\\code\\rust\\houhub"
+    )
+  })
+
+  it("leaves non-home tilde, env vars, regular paths, or empty home unchanged", () => {
+    expect(expandTildeFsPath("~bob/code", "/Users/alice")).toBe("~bob/code")
+    expect(expandTildeFsPath("$HOME/code", "/Users/alice")).toBe("$HOME/code")
+    expect(expandTildeFsPath("%USERPROFILE%\\code", "C:\\Users\\alice")).toBe(
+      "%USERPROFILE%\\code"
+    )
+    expect(expandTildeFsPath("/var/tmp", "/Users/alice")).toBe("/var/tmp")
+    expect(expandTildeFsPath("~/code", "")).toBe("~/code")
   })
 })
