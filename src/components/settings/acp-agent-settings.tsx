@@ -154,6 +154,7 @@ import {
 } from "@/lib/types"
 import { CodexModelListEditor } from "@/components/settings/codex-model-list-editor"
 import {
+  acceptsProvider,
   compatibleProviders,
   effectiveProtocol,
   endpointUrl,
@@ -3913,6 +3914,10 @@ export function providerBindingOf(
     Pick<AgentDraft, "modelProviderId" | "modelProviderProtocol">
 ): ProviderBindingArgs | null {
   if (draft.modelProviderId == null) return null
+  // An agent that keeps its own providers takes none: sending a stale
+  // binding makes the backend refuse the whole save, the enable switch
+  // included. See this block in reapply_fork.py.
+  if (!acceptsProvider(agentType)) return null
   return {
     modelProviderId: draft.modelProviderId,
     modelProviderProtocol: draft.modelProviderProtocol,
