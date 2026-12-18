@@ -1331,7 +1331,7 @@ pub fn build_app_router(config: AppRouterConfig) -> Router {
             "/mcp_parse_snippet",
             post(handlers::mcp::mcp_parse_snippet),
         )
-        // ─── Harness catalog (Discover) and the SpaceRing image proxy ───
+        // ─── Harness catalog (Discover) and the Houflow image proxy ───
         .route("/harness_status", post(handlers::harness::harness_status))
         .route("/harness_config", post(handlers::harness::harness_config))
         .route("/harness_list", post(handlers::harness::harness_list))
@@ -1348,7 +1348,7 @@ pub fn build_app_router(config: AppRouterConfig) -> Router {
         .route("/harness_prompt", post(handlers::harness::harness_prompt))
         .route("/harness_blob", post(handlers::harness::harness_blob))
         .route("/srn_asset", post(handlers::harness::srn_asset))
-        // ─── SpaceRing account (this HouHub's, both runtimes; refused through a relay) ───
+        // ─── Houflow account (this HouHub's, both runtimes; refused through a relay) ───
         .route("/srn_account", post(handlers::srn_account::srn_account))
         .route(
             "/srn_check_online",
@@ -3171,7 +3171,7 @@ mod tests {
         }
     }
 
-    /// Managing direct access, or the SpaceRing region, is never done from a
+    /// Managing direct access, or the Houflow region, is never done from a
     /// device that came in through a relay.
     #[test]
     fn direct_device_and_region_routes_are_refused_through_a_relay() {

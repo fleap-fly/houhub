@@ -106,7 +106,7 @@ impl LoginFail {
                 error_and_refuse(
                     ws,
                     "unavailable",
-                    "the relay cannot verify SpaceRing tokens right now; try again later",
+                    "the relay cannot verify Houflow tokens right now; try again later",
                     TRY_AGAIN_LATER,
                 )
                 .await
@@ -595,7 +595,7 @@ async fn handle_frame(
                     },
                     TokenCheckError::Unavailable => Fatal {
                         code: code::BAD_TOKEN,
-                        message: "the relay cannot verify SpaceRing tokens".into(),
+                        message: "the relay cannot verify Houflow tokens".into(),
                         close: close::BAD_CREDENTIAL,
                     },
                 })?;

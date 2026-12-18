@@ -1,6 +1,6 @@
 "use client"
 
-// The relay rows of "Connection methods": SpaceRing's hosted relay (sign in
+// The relay rows of "Connection methods": Houflow's hosted relay (sign in
 // right here, then a switch; expanded, its region and account), each
 // self-hosted relay on a row of its own, and the row that adds one from the
 // link it prints — plus the "Advanced" section, resetting this computer's
@@ -288,7 +288,7 @@ function SrnRelayRowBody({
         aria-label={t("switchLabel")}
       />
     )
-    // Off, the region can still be changed when it is what kept SpaceRing
+    // Off, the region can still be changed when it is what kept Houflow
     // from coming on: the switch alone would only try the same one again.
     expandable =
       enabled ||

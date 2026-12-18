@@ -1,5 +1,5 @@
 //! Relay access commands (`src/lib/remote-access/api.ts`): the switches,
-//! the SpaceRing region, the self-hosted relays, pairing and its approvals,
+//! the Houflow region, the self-hosted relays, pairing and its approvals,
 //! the paired devices, the host identity. The `_core` functions serve both
 //! the Tauri commands below and the web routes (`web::handlers::relay`),
 //! which a request that came in through a relay never reaches

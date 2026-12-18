@@ -1,7 +1,7 @@
 /**
- * SpaceRing's answer to a sign-in that returns to a web page: houhub-server
+ * Houflow's answer to a sign-in that returns to a web page: houhub-server
  * makes its login requests with the redirect `<origin>/srn-callback/`, and
- * SpaceRing sends the browser there with the code and state in the fragment
+ * Houflow sends the browser there with the code and state in the fragment
  * (which no server receives). On its own, with nothing to import, so that the
  * page's reading of it is tested alone.
  */
@@ -9,20 +9,20 @@
 /** What `/srn-callback/` found in its fragment. */
 export type SrnCallbackFragment =
   | { kind: "code"; code: string; state: string }
-  /** `error=access_denied`. SpaceRing does not send a declined server
+  /** `error=access_denied`. Houflow does not send a declined server
    *  sign-in back, but a page that says so is told apart all the same. */
   | { kind: "declined" }
-  /** Nothing to finish: no fragment, or one that is not SpaceRing's answer. */
+  /** Nothing to finish: no fragment, or one that is not Houflow's answer. */
   | { kind: "invalid" }
 
-/** A code or a state as SpaceRing and HouHub make them: 43–128 base64url
+/** A code or a state as Houflow and HouHub make them: 43–128 base64url
  *  characters. */
 const OPAQUE = /^[A-Za-z0-9_-]{43,128}$/
 
 /**
- * Reads SpaceRing's answer from `/srn-callback/`'s fragment
+ * Reads Houflow's answer from `/srn-callback/`'s fragment
  * (`#code=…&state=…`): exactly a code and a state, each once and of the
- * shape SpaceRing makes, or `error=access_denied`. Anything else is
+ * shape Houflow makes, or `error=access_denied`. Anything else is
  * `invalid` and is not sent anywhere.
  */
 export function parseSrnCallbackFragment(hash: string): SrnCallbackFragment {

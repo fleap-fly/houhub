@@ -1,5 +1,5 @@
 /**
- * The SRN (SpaceRing) account as the status bar's entry sees it — the shapes
+ * The SRN (Houflow) account as the status bar's entry sees it — the shapes
  * the desktop's `srn_*` commands answer, exactly as serialized, and HouHub
  * Web's account routes, which follow them wherever the two mean the same
  * thing. Field names are a wire contract with `src-tauri/src/srn/types.rs`
@@ -11,7 +11,7 @@ export interface SrnIdentity {
   srn: number
   /** May be empty: shown as `SRN <srn>` then. */
   name: string
-  /** `/api/avatars/…` on SpaceRing, for `srn_asset`; `null` for none. */
+  /** `/api/avatars/…` on Houflow, for `srn_asset`; `null` for none. */
   avatarPath: string | null
 }
 
@@ -24,7 +24,7 @@ export interface SrnOnline {
   checking: boolean
   /** RFC 3339: when the last check ended, whatever it found. */
   checkedAt: string | null
-  /** RFC 3339: when SpaceRing last confirmed the account. */
+  /** RFC 3339: when Houflow last confirmed the account. */
   confirmedAt: string | null
   /** Why the last check did not confirm it (`unconfirmed`). */
   problem: AppCommandError | null
@@ -50,7 +50,7 @@ export type SrnAccountState =
       status: "signedIn"
       account: SrnIdentity
       online: SrnOnline
-      /** This HouHub's own account only: the sign-in includes SpaceRing's
+      /** This HouHub's own account only: the sign-in includes Houflow's
        *  relay (`relay:host`). `false`: one from before the relay — signing
        *  in again grants it. Absent from HouHub Web's per-browser sign-in. */
       relayScope?: boolean

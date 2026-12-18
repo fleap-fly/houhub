@@ -1,5 +1,5 @@
 /**
- * This HouHub's own SpaceRing account — the desktop app's, or a
+ * This HouHub's own Houflow account — the desktop app's, or a
  * houhub-server's — as the account card in Settings → System and the relay
  * settings use it. Not HouHub Web's per-browser sign-in (`./web-source.ts`).
  *
@@ -8,8 +8,8 @@
  * - **desktop** — a local desktop window: the backend opens the system
  *   browser and listens on loopback (`srn_sign_in`).
  * - **browser** — a browser on a houhub-server: the server makes the login
- *   request for this page's origin, this page opens SpaceRing in a new tab,
- *   and SpaceRing sends that tab to `<origin>/srn-callback/` with the code in
+ *   request for this page's origin, this page opens Houflow in a new tab,
+ *   and Houflow sends that tab to `<origin>/srn-callback/` with the code in
  *   the fragment, which `/srn-callback/` hands to the server.
  * - **elsewhere** — inside a relay's Shell (the account is managed only on a
  *   direct connection; the relay refuses every account route), or a remote
@@ -47,12 +47,12 @@ export function instanceSignInWay(): InstanceSignInWay {
  *  the backend's (`SrnAccount.errors.signInOnComputer`). */
 const SIGN_IN_ON_COMPUTER: AppCommandError = {
   code: "permission_denied",
-  message: "Sign in to SpaceRing on the computer this HouHub runs on",
+  message: "Sign in to Houflow on the computer this HouHub runs on",
   i18n_key: "SrnAccount.errors.signInOnComputer",
   i18n_params: { code: "sign_in_on_computer" },
 }
 
-/** Only an address a tab may be sent to: SpaceRing's page, over HTTP(S). */
+/** Only an address a tab may be sent to: Houflow's page, over HTTP(S). */
 function isWebAddress(url: string): boolean {
   try {
     const { protocol } = new URL(url)
@@ -65,13 +65,13 @@ function isWebAddress(url: string): boolean {
 /**
  * Starts a sign-in. Call it straight from the click, before anything else
  * is awaited: on the web the new tab is opened inside the click (a tab
- * opened later is a pop-up a browser may block), and pointed at SpaceRing
+ * opened later is a pop-up a browser may block), and pointed at Houflow
  * once the server has made the login request. If the browser blocked the
- * tab anyway, this tab goes to SpaceRing instead and comes back to
+ * tab anyway, this tab goes to Houflow instead and comes back to
  * `/srn-callback/`.
  *
  * Answers the account (desktop: `pending`), or `null` on the web, where the
- * account changes when the page SpaceRing sends the browser to completes the
+ * account changes when the page Houflow sends the browser to completes the
  * sign-in (the `srn://account-changed` event says so). `options` are the
  * server call's (a typed access token confirming it, see
  * `shared-token-confirm.tsx`).
@@ -94,7 +94,7 @@ export async function startInstanceSignIn(
       throw new Error("Not an authorization page")
     }
     if (tab && !tab.closed) {
-      // The page SpaceRing shows must not reach back into this one.
+      // The page Houflow shows must not reach back into this one.
       tab.opener = null
       tab.location.href = authorizeUrl
     } else {
@@ -123,7 +123,7 @@ export async function reopenInstanceSignIn(
   return null
 }
 
-/** SpaceRing's console, for this account: the system browser on the
+/** Houflow's console, for this account: the system browser on the
  *  desktop, a new tab on a houhub-server (so call it straight from the
  *  click). */
 export function openInstanceConsole(): Promise<void> {

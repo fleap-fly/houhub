@@ -1,5 +1,5 @@
 //! A plugin's install, uninstall and recovery end to end: the skill
-//! install's stand-in for SpaceRing on loopback (`harness::skills::tests::
+//! install's stand-in for Houflow on loopback (`harness::skills::tests::
 //! Site`, serving a plugin), HouHub's skill store with the agents'
 //! directories (`skills::tests::fixture_ctx_with`), the plugin store, and
 //! fake hosts — Claude Code through the fake wrapper of the adapter's tests

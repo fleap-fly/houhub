@@ -1112,7 +1112,7 @@ const ACCESS_TABLES: &[&str] = &[
 ];
 
 /// `app_metadata` keys carried the same way, by prefix: the direct-access
-/// settings and access token (`web_service_*`), the SpaceRing relay's switch
+/// settings and access token (`web_service_*`), the Houflow relay's switch
 /// and region (`relay_srn_*`).
 const ACCESS_METADATA_PREFIXES: &[&str] = &["web_service_", "relay_srn_"];
 

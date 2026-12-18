@@ -252,7 +252,7 @@
   "SystemSettings": {
     "loading": "読み込み中...",
     "sectionTitle": "システム管理",
-    "sectionDescription": "SpaceRing アカウント、アプリ更新、ログイン時の起動、ネットワークプロキシ、言語設定を管理します。",
+    "sectionDescription": "Houflow アカウント、アプリ更新、ログイン時の起動、ネットワークプロキシ、言語設定を管理します。",
     "autostartTitle": "ログイン時に起動",
     "autostartDescription": "このコンピューターにサインインすると自動的に起動します。",
     "autostartSaveFailed": "ログイン時に起動する設定の保存に失敗しました: {message}",
@@ -2794,14 +2794,14 @@
         "offHint": "オンにすると、スマートフォンから進捗の確認、エージェントへの返信、権限リクエストの承認ができます。",
         "attention": "{name}の対応が必要です",
         "connecting": "接続中…",
-        "spaceRing": "SpaceRing",
-        "srnWithRegion": "SpaceRing（{region}）",
-        "srnRelay": "SpaceRing リレー",
+        "spaceRing": "Houflow",
+        "srnWithRegion": "Houflow（{region}）",
+        "srnRelay": "Houflow リレー",
         "relays": "リレー",
         "recommended": "おすすめ",
         "problem": {
-          "srnSignedOut": "SpaceRing からサインアウトしているため、SpaceRing 経由のデバイスは接続できません。",
-          "srnScope": "SpaceRing の再認証が必要なため、SpaceRing 経由のデバイスは接続できません。",
+          "srnSignedOut": "Houflow からサインアウトしているため、Houflow 経由のデバイスは接続できません。",
+          "srnScope": "Houflow の再認証が必要なため、Houflow 経由のデバイスは接続できません。",
           "relay": "{name}：{reason}",
           "noRelay": "接続できるリレーがないため、リレー経由のデバイスは接続できません。",
           "portInUse": "ポート {port} が使用中のため、直接アクセスを開始できませんでした。",
@@ -2824,7 +2824,7 @@
         "onlineIn": "オンライン · {region}",
         "signIn": "サインイン",
         "addDevice": "デバイスを追加",
-        "enableWithSrn": "SpaceRing リレーでオンにする"
+        "enableWithSrn": "Houflow リレーでオンにする"
       },
       "webService": {
         "title": "Web サービス",
@@ -4868,11 +4868,11 @@
         "draining": "リレーが停止予定のため切り替えています…"
       },
       "linkError": {
-        "srn_signed_out": "SpaceRing へのサインインが必要です",
-        "srn_needs_scope": "リレーを使うには SpaceRing の再認可が必要です",
-        "srn_host_removed": "このコンピューターは SpaceRing コンソールで削除されました。オフにしてから再度オンにすると再登録されます",
-        "srn_host_limit": "SpaceRing のプランでこれ以上コンピューターを追加できません",
-        "srn_host_taken": "このコンピューターは別の SpaceRing アカウントに登録されています",
+        "srn_signed_out": "Houflow へのサインインが必要です",
+        "srn_needs_scope": "リレーを使うには Houflow の再認可が必要です",
+        "srn_host_removed": "このコンピューターは Houflow コンソールで削除されました。オフにしてから再度オンにすると再登録されます",
+        "srn_host_limit": "Houflow のプランでこれ以上コンピューターを追加できません",
+        "srn_host_taken": "このコンピューターは別の Houflow アカウントに登録されています",
         "key_rejected": "アクセスキーが拒否されました。リレーのリンクをもう一度貼り付けてください",
         "not_a_relay": "houhub-relay ではないか、互換性のないバージョンです",
         "unreachable": "リレーに接続できません。再試行しています…",
@@ -4909,18 +4909,18 @@
         "linkHint": "リレーの初回起動時に表示されたリンクを貼り付けてください。"
       },
       "hosted": {
-        "shortName": "SpaceRing リレー",
+        "shortName": "Houflow リレー",
         "recommended": "おすすめ",
-        "switchLabel": "SpaceRing リレー",
+        "switchLabel": "Houflow リレー",
         "needsScope": "{name} としてサインイン済みですが、リレーの使用はまだ許可されていません",
         "needsScopeAnonymous": "サインイン済みですが、リレーの使用はまだ許可されていません",
         "reauthorize": "再認可",
         "off": "オフ",
         "tierFree": "無料",
         "tierPaid": "有料",
-        "name": "SpaceRing リレー",
+        "name": "Houflow リレー",
         "unavailable": "リレーの状態を読み取れませんでした。",
-        "signInToUse": "SpaceRing にログインすると使えます",
+        "signInToUse": "Houflow にログインすると使えます",
         "signingIn": "ブラウザーでログインを完了してください",
         "signInAndTurnOn": "ログインしてオン",
         "signInExpired": "ログインが無効になりました",
@@ -4928,11 +4928,11 @@
         "limits": "最大 {hosts} 台のコンピューター、各 {devices} 台までのデバイス",
         "account": "アカウント",
         "manageAccount": "システム設定で管理",
-        "details": "SpaceRing リレーの設定"
+        "details": "Houflow リレーの設定"
       },
       "region": {
         "label": "リージョン",
-        "selectLabel": "SpaceRing リージョン",
+        "selectLabel": "Houflow リージョン",
         "placeholder": "リージョンを選択",
         "rtt": "{ms} ms",
         "unreachable": "到達不可",
@@ -4957,33 +4957,33 @@
         "refreshHint": "このコンピューターから各地域への遅延を測り直す"
       },
       "commandError": {
-        "srn_signed_out": "先に SpaceRing にサインインしてください。",
-        "srn_needs_scope": "リレーを使うには SpaceRing の再認可が必要です。",
-        "srn_host_removed": "このコンピューターは SpaceRing コンソールで削除されました。",
-        "srn_host_limit": "SpaceRing のプランでこれ以上コンピューターを追加できません。",
-        "srn_host_taken": "このコンピューターは別の SpaceRing アカウントに登録されています。",
+        "srn_signed_out": "先に Houflow にサインインしてください。",
+        "srn_needs_scope": "リレーを使うには Houflow の再認可が必要です。",
+        "srn_host_removed": "このコンピューターは Houflow コンソールで削除されました。",
+        "srn_host_limit": "Houflow のプランでこれ以上コンピューターを追加できません。",
+        "srn_host_taken": "このコンピューターは別の Houflow アカウントに登録されています。",
         "key_rejected": "アクセスキーが拒否されました。リレーのリンクをもう一度貼り付けてください。",
         "not_a_relay": "houhub-relay ではないか、互換性のないバージョンです。",
         "unreachable": "リレーに接続できませんでした。ネットワークを確認して、もう一度お試しください。",
         "other": "リレーで今は処理できませんでした。もう一度お試しください。",
-        "srn_region_unknown": "この SpaceRing の地域は提供されなくなりました。別の地域を選んでください。",
-        "srn_region_retired": "この SpaceRing の地域は廃止予定のため選べません。別の地域を選んでください。",
+        "srn_region_unknown": "この Houflow の地域は提供されなくなりました。別の地域を選んでください。",
+        "srn_region_retired": "この Houflow の地域は廃止予定のため選べません。別の地域を選んでください。",
         "relay_unavailable": "リレー機能はまだ起動中です。しばらくしてからもう一度お試しください。",
         "shared_token_required": "このブラウザーは追加済みのデバイスとしてサインインしているため、接続できる相手を変更できません。アクセストークンそのもの、または HouHub が動いているコンピューターでの操作が必要です。",
         "not_found": "すでに存在しません。別の場所で削除されたばかりかもしれません。",
         "identity_unavailable": "このコンピューターのリレー ID を読み取れません（キーチェーンがロックされていませんか？）。ロックを解除してもう一度お試しください。"
       },
       "enableError": {
-        "srn_signed_out": "SpaceRing リレーをオンにできませんでした：先に SpaceRing にサインインしてください。",
-        "srn_needs_scope": "SpaceRing リレーをオンにできませんでした：リレーを使うには SpaceRing の再認可が必要です。",
-        "srn_host_removed": "SpaceRing リレーをオンにできませんでした：このコンピューターは SpaceRing コンソールで削除されました。",
-        "srn_host_limit": "SpaceRing リレーをオンにできませんでした：プランでこれ以上コンピューターを追加できません。",
-        "srn_host_taken": "SpaceRing リレーをオンにできませんでした：このコンピューターは別の SpaceRing アカウントに登録されています。",
-        "key_rejected": "SpaceRing リレーをオンにできませんでした：リレーがこのコンピューターのキーを拒否しました。",
-        "not_a_relay": "SpaceRing リレーをオンにできませんでした：リレーのバージョンに互換性がありません。",
-        "unreachable": "SpaceRing リレーをオンにできませんでした：SpaceRing に接続できません。ネットワークを確認して、もう一度お試しください。",
-        "other": "SpaceRing リレーをオンにできませんでした。しばらくしてからもう一度お試しください。",
-        "identity_unavailable": "SpaceRing リレーをオンにできませんでした：このコンピューターのリレー ID を読み取れません（キーチェーンがロックされていませんか？）。"
+        "srn_signed_out": "Houflow リレーをオンにできませんでした：先に Houflow にサインインしてください。",
+        "srn_needs_scope": "Houflow リレーをオンにできませんでした：リレーを使うには Houflow の再認可が必要です。",
+        "srn_host_removed": "Houflow リレーをオンにできませんでした：このコンピューターは Houflow コンソールで削除されました。",
+        "srn_host_limit": "Houflow リレーをオンにできませんでした：プランでこれ以上コンピューターを追加できません。",
+        "srn_host_taken": "Houflow リレーをオンにできませんでした：このコンピューターは別の Houflow アカウントに登録されています。",
+        "key_rejected": "Houflow リレーをオンにできませんでした：リレーがこのコンピューターのキーを拒否しました。",
+        "not_a_relay": "Houflow リレーをオンにできませんでした：リレーのバージョンに互換性がありません。",
+        "unreachable": "Houflow リレーをオンにできませんでした：Houflow に接続できません。ネットワークを確認して、もう一度お試しください。",
+        "other": "Houflow リレーをオンにできませんでした。しばらくしてからもう一度お試しください。",
+        "identity_unavailable": "Houflow リレーをオンにできませんでした：このコンピューターのリレー ID を読み取れません（キーチェーンがロックされていませんか？）。"
       }
     },
     "advanced": {
@@ -5085,37 +5085,37 @@
       "label": "リモートアクセスの状態",
       "add": "デバイスを追加",
       "offTitle": "リモートアクセスはまだオンになっていません",
-      "offDescription": "オンにすると、スマホや別のコンピューターからこのコンピューターの HouHub を引き続き使えます。おすすめは SpaceRing リレー：どのネットワークでも使え、エンドツーエンドで暗号化され、ポートを開く必要もありません。",
-      "turnOnSrn": "SpaceRing リレーでオンにする",
+      "offDescription": "オンにすると、スマホや別のコンピューターからこのコンピューターの HouHub を引き続き使えます。おすすめは Houflow リレー：どのネットワークでも使え、エンドツーエンドで暗号化され、ポートを開く必要もありません。",
+      "turnOnSrn": "Houflow リレーでオンにする",
       "useDirect": "直接アクセスを使う",
-      "turnOnSrnShort": "SpaceRing リレーをオン",
+      "turnOnSrnShort": "Houflow リレーをオン",
       "inUse": "{count} 台のデバイスが使用中",
       "noneInUse": "現在使用中のデバイスはありません",
       "noneAdded": "まだデバイスがありません",
       "anyNetworkTitle": "どのネットワークからでもこのコンピューターにアクセスできます",
       "via": "{methods} 経由",
-      "viaSrnRegion": "SpaceRing リレー（{region}）",
+      "viaSrnRegion": "Houflow リレー（{region}）",
       "directOnlyTitle": "直接アクセスでしか接続できません",
       "directOnly": "このネットワークの外からは（独自ドメインがなければ）つながりません",
       "unreachableTitle": "現在ほかのデバイスからこのコンピューターにアクセスできません",
       "connecting": "オンにしたリレーはまだつながっていません",
       "issue": {
-        "signInTitle": "SpaceRing リレーには再ログインが必要です",
-        "signIn": "SpaceRing のログインが無効になったため、経由するデバイスはつながりません",
-        "scopeTitle": "SpaceRing リレーには再認可が必要です",
+        "signInTitle": "Houflow リレーには再ログインが必要です",
+        "signIn": "Houflow のログインが無効になったため、経由するデバイスはつながりません",
+        "scopeTitle": "Houflow リレーには再認可が必要です",
         "scope": "ログインにリレーの利用が含まれていないため、経由するデバイスはつながりません",
-        "regionTitle": "SpaceRing リレーの地域を変更してください",
-        "stoppedTitle": "SpaceRing リレーが停止しました"
+        "regionTitle": "Houflow リレーの地域を変更してください",
+        "stoppedTitle": "Houflow リレーが停止しました"
       },
       "signInAgain": "再ログイン",
       "reauthorize": "再認可",
       "chooseRegion": "地域を選ぶ",
-      "openConsole": "SpaceRing コンソールを開く",
-      "clockSkew": "このコンピューターの時計が SpaceRing と約 {minutes} 分ずれています。ペアリングやサインインに失敗することがあります。システム設定で時刻の自動設定をオンにしてください。"
+      "openConsole": "Houflow コンソールを開く",
+      "clockSkew": "このコンピューターの時計が Houflow と約 {minutes} 分ずれています。ペアリングやサインインに失敗することがあります。システム設定で時刻の自動設定をオンにしてください。"
     }
   },
   "RemoteAccess": {
-    "spaceRing": "SpaceRing",
+    "spaceRing": "Houflow",
     "connect": {
       "title": "デバイスを追加",
       "description": "スマートフォンでスキャンするか、別のコンピューターのブラウザーで開くと、そのデバイスからこのコンピューターの HouHub を使えます。",
@@ -5137,7 +5137,7 @@
       "directLoopback": "直接アクセスはこのコンピューター（{address}）でのみ待ち受けているため、他のデバイスからは接続できません。設定で待ち受けアドレスをすべてのネットワークインターフェースに変更してください。",
       "tokenOnComputer": "アクセストークンはこのコンピューターで確認してください",
       "relayOffTitle": "リレー経由のアクセスがオフです",
-      "relayOffDetail": "設定で SpaceRing またはセルフホストのリレーをオンにすると、どのネットワークからでもスキャンでデバイスを追加できます。",
+      "relayOffDetail": "設定で Houflow またはセルフホストのリレーをオンにすると、どのネットワークからでもスキャンでデバイスを追加できます。",
       "relayNoneOnlineTitle": "オンラインのリレーがありません",
       "relayNoneOnlineDetail": "オンにしたリレーはまだ接続されていません。接続されるとここに QR コードが表示されます。",
       "relaySteps": {
@@ -5204,8 +5204,8 @@
       "answerFailed": "応答を送信できませんでした。もう一度お試しください。"
     },
     "srnSignOut": {
-      "title": "SpaceRing からサインアウトしますか？",
-      "description": "このコンピューターでは SpaceRing リレーがオンになっています。サインアウトすると、SpaceRing 経由で接続しているデバイスは切断され、もう一度サインインするまで接続できません。",
+      "title": "Houflow からサインアウトしますか？",
+      "description": "このコンピューターでは Houflow リレーがオンになっています。サインアウトすると、Houflow 経由で接続しているデバイスは切断され、もう一度サインインするまで接続できません。",
       "confirm": "サインアウト",
       "cancel": "キャンセル"
     },
@@ -14247,10 +14247,10 @@
     }
   },
   "SrnInstanceAccount": {
-    "title": "SpaceRing アカウント",
+    "title": "Houflow アカウント",
     "loading": "サインイン情報を読み込んでいます…",
     "unreadable": "保存されたサインイン情報を読み取れません",
-    "signedOutText": "サインインすると、このコンピューターで SpaceRing のサービスを使えます。",
+    "signedOutText": "サインインすると、このコンピューターで Houflow のサービスを使えます。",
     "srn": "SRN {srn}",
     "online": {
       "confirmed": "オンラインで確認済み",
@@ -14261,11 +14261,11 @@
     "pending": {
       "desktop": {
         "title": "ブラウザーでサインインを完了してください",
-        "text": "システムのブラウザーで SpaceRing のサインインページを開きました。完了すると自動でここに戻ります。"
+        "text": "システムのブラウザーで Houflow のサインインページを開きました。完了すると自動でここに戻ります。"
       },
       "browser": {
-        "title": "SpaceRing のタブでサインインを完了してください",
-        "text": "新しいタブで SpaceRing のサインインページを開きました。完了するとこのページが自動で更新されます。"
+        "title": "Houflow のタブでサインインを完了してください",
+        "text": "新しいタブで Houflow のサインインページを開きました。完了するとこのページが自動で更新されます。"
       },
       "completing": "サインインを完了しています…",
       "waiting": "待機中"
@@ -14285,22 +14285,22 @@
       }
     },
     "actions": {
-      "signIn": "SpaceRing にサインイン",
+      "signIn": "Houflow にサインイン",
       "openAgain": "サインインページをもう一度開く",
       "cancel": "キャンセル",
       "checkAgain": "再確認",
       "signOut": "サインアウト",
       "tryAgain": "再試行",
-      "console": "SpaceRing コンソール",
+      "console": "Houflow コンソール",
       "more": "アカウント操作"
     },
     "manageOnComputer": {
-      "title": "SpaceRing アカウントはコンピューター上で管理してください",
-      "text": "SpaceRing へのサインイン・サインアウトは、直接開いた HouHub（HouHub が動いているコンピューター上、または直接アクセス）でのみ行えます。リレーやリモートウィンドウからは行えません。"
+      "title": "Houflow アカウントはコンピューター上で管理してください",
+      "text": "Houflow へのサインイン・サインアウトは、直接開いた HouHub（HouHub が動いているコンピューター上、または直接アクセス）でのみ行えます。リレーやリモートウィンドウからは行えません。"
     }
   },
   "SrnCallback": {
-    "documentTitle": "SpaceRing サインイン",
+    "documentTitle": "Houflow サインイン",
     "working": "サインインを完了しています…",
     "success": "{name} としてサインインしました",
     "successHint": "このタブは閉じてかまいません。",

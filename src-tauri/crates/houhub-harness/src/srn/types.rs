@@ -22,11 +22,11 @@ pub enum CheckTrigger {
     #[default]
     Foreground,
     /// The network came back (the webview's `online` event): at most
-    /// hourly, counted from the last check SpaceRing answered, and not
+    /// hourly, counted from the last check Houflow answered, and not
     /// within ten seconds of the last check (every window sends it).
     Online,
     /// The person asked: not throttled, but it joins a check under way and
-    /// waits out SpaceRing's `Retry-After` (failing with `rateLimited`).
+    /// waits out Houflow's `Retry-After` (failing with `rateLimited`).
     User,
 }
 
@@ -43,12 +43,12 @@ pub struct SrnIdentity {
     pub srn: u64,
     /// The display name; may be empty (show `SRN <srn>` then).
     pub name: String,
-    /// The picture's path on SpaceRing (`/api/avatars/…`), for `srn_asset`;
+    /// The picture's path on Houflow (`/api/avatars/…`), for `srn_asset`;
     /// `null` for none.
     pub avatar_path: Option<String>,
 }
 
-/// The online check: whether SpaceRing has confirmed the account.
+/// The online check: whether Houflow has confirmed the account.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum OnlineStatus {
@@ -57,7 +57,7 @@ pub enum OnlineStatus {
     Unchecked,
     /// The last check confirmed it.
     Confirmed,
-    /// The last check could not: offline, SpaceRing unavailable or busy. The
+    /// The last check could not: offline, Houflow unavailable or busy. The
     /// identity is kept; `problem` says why.
     Unconfirmed,
 }
@@ -70,7 +70,7 @@ pub struct SrnOnline {
     pub checking: bool,
     /// When the last check ended, whatever it found (RFC 3339, UTC).
     pub checked_at: Option<String>,
-    /// When SpaceRing last confirmed the account.
+    /// When Houflow last confirmed the account.
     pub confirmed_at: Option<String>,
     /// Why the last check did not confirm it (`unconfirmed` only).
     pub problem: Option<AppCommandError>,
@@ -87,7 +87,7 @@ pub enum SrnAccountState {
     /// HouHub is still reading the keychain, just after it started.
     Loading,
     /// No sign-in on this computer. `problem` says why, when the last
-    /// sign-in failed or SpaceRing ended the sign-in (`revoked`).
+    /// sign-in failed or Houflow ended the sign-in (`revoked`).
     SignedOut {
         #[serde(skip_serializing_if = "Option::is_none")]
         problem: Option<AppCommandError>,
@@ -108,7 +108,7 @@ pub enum SrnAccountState {
     SignedIn {
         account: SrnIdentity,
         online: SrnOnline,
-        /// The sign-in includes SpaceRing's relay (`relay:host`). One from
+        /// The sign-in includes Houflow's relay (`relay:host`). One from
         /// before the relay does not: signing in again grants it.
         relay_scope: bool,
     },
@@ -130,13 +130,13 @@ pub struct SrnAccountChanged {
     pub account: Option<SrnIdentity>,
 }
 
-/// Whether SpaceRing confirmed a sign-out.
+/// Whether Houflow confirmed a sign-out.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum RemoteSignOut {
-    /// SpaceRing ended the connection.
+    /// Houflow ended the connection.
     Confirmed,
-    /// Signed out on this computer only: SpaceRing could not be reached or
+    /// Signed out on this computer only: Houflow could not be reached or
     /// did not answer, or the token could not be read to tell it. The
     /// connection is listed on the website until it is removed there or
     /// expires.

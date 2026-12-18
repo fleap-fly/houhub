@@ -252,7 +252,7 @@ pub async fn claim_check<C: ConnectionTrait>(
 pub struct CheckOutcome {
     pub checked_at: DateTime<Utc>,
     pub next_check_at: DateTime<Utc>,
-    /// `Some` when SpaceRing confirmed the account: its identity now.
+    /// `Some` when Houflow confirmed the account: its identity now.
     pub confirmed: Option<(String, Option<String>)>,
     /// `Some` when it did not: why (the stored form).
     pub problem: Option<String>,

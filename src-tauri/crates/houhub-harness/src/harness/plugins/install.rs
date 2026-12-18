@@ -417,7 +417,7 @@ pub(super) async fn opencode_entry(harness: &Harness, raw_origin: &Origin, rev: 
     else {
         return false;
     };
-    // A hosted package's files are on SpaceRing by their hashes; one
+    // A hosted package's files are on Houflow by their hashes; one
     // without an archive is fetched from its source, as its install does.
     let text = match (&rev.info.archive, &rev.info.source) {
         (Some(_), _) => harness.blob(&package.sha256).await.ok(),

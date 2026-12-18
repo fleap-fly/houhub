@@ -61,7 +61,7 @@ function approval(
     deviceName: `Phone ${id}`,
     userAgent: "Mozilla/5.0 (iPhone)",
     relayId: "srn",
-    relayName: "SpaceRing",
+    relayName: "Houflow",
     sas: "482913",
     expiresAt: Date.now() + 300_000,
     noCapacity: false,
@@ -120,7 +120,7 @@ describe("RemoteAccessApprovalHost", () => {
       "482 913"
     )
     expect(screen.getByText("Phone a")).toBeInTheDocument()
-    expect(screen.getByText("Via SpaceRing")).toBeInTheDocument()
+    expect(screen.getByText("Via Houflow")).toBeInTheDocument()
     expect(screen.getByText(/Denied automatically in/)).toBeInTheDocument()
   })
 

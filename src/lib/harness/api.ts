@@ -59,7 +59,7 @@ function itemRefArgs(itemRef: string): { itemRef: string } {
   return { itemRef }
 }
 
-/** Whether the catalog is offered, and which SpaceRing origin the backend
+/** Whether the catalog is offered, and which Houflow origin the backend
  *  talks to. Never fails for being switched off. */
 export async function harnessStatus(): Promise<HarnessStatus> {
   return normalizeStatus(await getTransport().call("harness_status"))

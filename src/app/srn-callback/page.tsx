@@ -1,7 +1,7 @@
 "use client"
 
-// Where SpaceRing sends the browser back after a houhub-server sign-in
-// (Settings → SpaceRing account): `/srn-callback/#code=…&state=…`. The code
+// Where Houflow sends the browser back after a houhub-server sign-in
+// (Settings → Houflow account): `/srn-callback/#code=…&state=…`. The code
 // and state are in the fragment, which never reaches a server log or a
 // Referer. This page takes them off the address at once, hands them to the
 // server it is served by — with this browser's own credential for it, as any

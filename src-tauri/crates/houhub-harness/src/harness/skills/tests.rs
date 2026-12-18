@@ -1,4 +1,4 @@
-//! Installing skills from Harness end to end: a stand-in for SpaceRing and
+//! Installing skills from Harness end to end: a stand-in for Houflow and
 //! one for the raw-file host on loopback (started inside each test,
 //! answering what the test sets), and HouHub's skill store, the skills lock
 //! and every agent's skill directory under one temp directory. Nothing here
@@ -2210,7 +2210,7 @@ async fn the_listing_answers_each_part_on_its_own() {
 }
 
 /// QA finding: a site without `/resolve` answers it 404 — not "no item at
-/// this address". The skill's plan and install both say SpaceRing cannot
+/// this address". The skill's plan and install both say Houflow cannot
 /// confirm its state, and the install leaves nothing in the store.
 #[tokio::test]
 async fn a_resolve_the_site_does_not_serve_is_not_a_missing_item() {

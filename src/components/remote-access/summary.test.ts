@@ -30,7 +30,7 @@ function link(overrides: Partial<RelayLinkStatus> = {}): RelayLinkStatus {
 }
 
 function srnLink(overrides: Partial<RelayLinkStatus> = {}): RelayLinkStatus {
-  return link({ id: "srn", kind: "srn", name: "SpaceRing", ...overrides })
+  return link({ id: "srn", kind: "srn", name: "Houflow", ...overrides })
 }
 
 function relay(overrides: Partial<RelayStatus> = {}): RelayStatus {
@@ -136,7 +136,7 @@ describe("summarizeRemoteAccess", () => {
 
   /** Yellow wins over green: one method working must not hide that the
    *  other needs the person. */
-  it("turns yellow when SpaceRing needs a sign-in, even with another relay up", () => {
+  it("turns yellow when Houflow needs a sign-in, even with another relay up", () => {
     const s = summarizeRemoteAccess({
       direct: RUNNING,
       relay: relay({
@@ -204,7 +204,7 @@ describe("linkTone", () => {
     expect(linkTone(rejected, account)).toBe("error")
   })
 
-  it("is yellow for a SpaceRing relay waiting on the account", () => {
+  it("is yellow for a Houflow relay waiting on the account", () => {
     const signedOut = relay({
       srn: { signedIn: false, needsScope: false, displayName: null },
     })

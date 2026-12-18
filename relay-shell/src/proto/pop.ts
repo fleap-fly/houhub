@@ -1,6 +1,6 @@
 /**
  * Ed25519 proofs of possession made by the Host identity: the relay login
- * signature (protocol §3.1), the SpaceRing registration (§8.3) and the
+ * signature (protocol §3.1), the Houflow registration (§8.3) and the
  * binding of the Host's Noise static key to that identity (msg2, §9.2).
  */
 import { concatBytes, utf8Encode } from "./bytes.ts"

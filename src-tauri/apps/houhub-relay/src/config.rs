@@ -44,7 +44,7 @@ pub enum AuthMode {
     /// Self-hosted: one shared access key (`crk_…`).
     #[default]
     AccessKey,
-    /// SpaceRing-hosted: short-lived relay tokens verified against a JWKS.
+    /// Houflow-hosted: short-lived relay tokens verified against a JWKS.
     Srn,
 }
 
@@ -115,7 +115,7 @@ pub struct Tuning {
     /// stopped reading) ends the connection on both sides.
     pub splice_write_timeout: Duration,
     /// SRN: how long after the last successful JWKS fetch the cached keys
-    /// still admit new Host logins (a SpaceRing outage). Hosts already
+    /// still admit new Host logins (a Houflow outage). Hosts already
     /// online, and their token refreshes, are not affected.
     pub jwks_max_stale: Duration,
 }
@@ -155,8 +155,8 @@ pub struct Config {
     /// origin is used; `http://` is accepted for loopback hosts only.
     pub public_url: String,
     /// Where `relay.json` (the access key hash) lives, and the last good
-    /// SpaceRing JWKS and region catalog (`jwks.json`, `regions.json`), so a
-    /// restart while SpaceRing is unreachable keeps working. Required in
+    /// Houflow JWKS and region catalog (`jwks.json`, `regions.json`), so a
+    /// restart while Houflow is unreachable keeps working. Required in
     /// access-key mode unless [`Config::access_key`] is set.
     pub data_dir: Option<PathBuf>,
     pub auth: AuthMode,
@@ -181,7 +181,7 @@ pub struct Config {
     /// (on top of the per-address limit); HTTP 503 past it. 0 = no limit.
     pub max_preauth: u32,
     /// Serve the Shell's documents only on page addresses
-    /// `<hostId>.<label>.<page_domain>` (SpaceRing nodes:
+    /// `<hostId>.<label>.<page_domain>` (Houflow nodes:
     /// `relay.houhub.app`), 404 on any other name: the node's own name and
     /// bare addresses never run a Host's HouHub. `None` (self-hosted) serves
     /// them on every name.
@@ -191,7 +191,7 @@ pub struct Config {
     /// Access-key mode: use this key instead of `relay.json`
     /// (`HOUHUB_RELAY_ACCESS_KEY`).
     pub access_key: Option<String>,
-    /// Where the SpaceRing region catalog is fetched from
+    /// Where the Houflow region catalog is fetched from
     /// (`RELAY_REGIONS_URL`) to serve it at `GET /__relay/regions`; `None`
     /// (self-hosted relays) answers 404 there.
     pub regions_url: Option<String>,

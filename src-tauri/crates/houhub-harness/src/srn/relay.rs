@@ -1,6 +1,6 @@
-//! The two SpaceRing requests that host this HouHub on SpaceRing's relay, as
+//! The two Houflow requests that host this HouHub on Houflow's relay, as
 //! the relay runtime sees them: register this HouHub as a host of the
-//! signed-in account (once, when the person turns SpaceRing's relay on), and
+//! signed-in account (once, when the person turns Houflow's relay on), and
 //! get a short-lived relay token for it (every time a relay login needs one).
 //!
 //! The requests themselves are `SrnApi::relay_register` and
@@ -23,15 +23,15 @@ pub struct RelayRegisterRequest {
     pub host_id: String,
     /// The host's Ed25519 public key, base64url without padding.
     pub host_pk: String,
-    /// What SpaceRing's console calls this computer.
+    /// What Houflow's console calls this computer.
     pub name: String,
-    /// Unix seconds; SpaceRing accepts five minutes either way.
+    /// Unix seconds; Houflow accepts five minutes either way.
     pub ts: i64,
     /// Base64url without padding.
     pub sig: String,
 }
 
-/// What a registration did on SpaceRing.
+/// What a registration did on Houflow.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum RelayRegisterStatus {
@@ -69,7 +69,7 @@ pub struct RelayTokenResponse {
     /// `free` or `paid`.
     pub tier: String,
     pub limits: RelayLimits,
-    /// The revision of the relay region config SpaceRing serves now, when
+    /// The revision of the relay region config Houflow serves now, when
     /// it said: a newer one than the Host has makes it fetch the config.
     /// The relays themselves come from that config, never from here.
     pub regions_rev: Option<u64>,
@@ -90,34 +90,34 @@ impl std::fmt::Debug for RelayTokenResponse {
 /// Why a relay request did not give what was asked for.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum RelayApiError {
-    /// Nobody is signed in, or SpaceRing no longer accepts the sign-in
+    /// Nobody is signed in, or Houflow no longer accepts the sign-in
     /// (401) — which signs the account out here too. Stop retrying until
     /// the person signs in again.
-    #[error("not signed in to SpaceRing")]
+    #[error("not signed in to Houflow")]
     SignedOut,
     /// Signed in, but the sign-in does not include `relay:host` (it predates
     /// it): the person has to sign in again to grant it.
-    #[error("the SpaceRing sign-in does not allow hosting on the relay")]
+    #[error("the Houflow sign-in does not allow hosting on the relay")]
     InsufficientScope,
-    /// This host ID belongs to another SpaceRing account (409).
-    #[error("this computer is registered to another SpaceRing account")]
+    /// This host ID belongs to another Houflow account (409).
+    #[error("this computer is registered to another Houflow account")]
     HostTaken,
-    /// This computer was removed in SpaceRing's console: registering it
+    /// This computer was removed in Houflow's console: registering it
     /// again needs a sign-in made after the removal.
-    #[error("this computer was removed in the SpaceRing console")]
+    #[error("this computer was removed in the Houflow console")]
     HostRemoved,
     /// The account has no room for another host.
-    #[error("the SpaceRing account has no room for another computer")]
+    #[error("the Houflow account has no room for another computer")]
     HostLimit,
     /// A token was asked for a host that is not registered (404).
-    #[error("this computer is not registered with SpaceRing")]
+    #[error("this computer is not registered with Houflow")]
     HostNotRegistered,
     /// No answer: offline, DNS, TLS, refused, timed out.
-    #[error("SpaceRing could not be reached: {0}")]
+    #[error("Houflow could not be reached: {0}")]
     Network(String),
-    /// SpaceRing asked for a pause (429): no retry before `seconds` (its
+    /// Houflow asked for a pause (429): no retry before `seconds` (its
     /// `Retry-After`, or a default when it named none).
-    #[error("SpaceRing asked to wait {seconds} s")]
+    #[error("Houflow asked to wait {seconds} s")]
     RateLimited { seconds: u64 },
     /// Anything else: another status, an answer that could not be used.
     /// HouHub's own description.
@@ -140,11 +140,11 @@ impl RelayApiError {
                 Some("host_limit") => Self::HostLimit,
                 Some("host_not_registered") => Self::HostNotRegistered,
                 _ if status == 401 => Self::SignedOut,
-                Some(code) => Self::Other(format!("SpaceRing answered HTTP {status} ({code})")),
-                None => Self::Other(format!("SpaceRing answered HTTP {status}")),
+                Some(code) => Self::Other(format!("Houflow answered HTTP {status} ({code})")),
+                None => Self::Other(format!("Houflow answered HTTP {status}")),
             },
             SrnError::InvalidResponse(what) => {
-                Self::Other(format!("SpaceRing's answer could not be used: {what}"))
+                Self::Other(format!("Houflow's answer could not be used: {what}"))
             }
         }
     }

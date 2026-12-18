@@ -85,7 +85,7 @@ pub async fn ensure_shared_web_runtime_tauri(
 /// and the relay-forbidden routes answering 403.
 ///
 /// No proxy-JWT (the tunnel is not behind the operator's proxy) and no HouHub
-/// Web SpaceRing sign-in (cookies of a direct-access browser). `shutdown` is
+/// Web Houflow sign-in (cookies of a direct-access browser). `shutdown` is
 /// the relay's own: stopping the web service does not end what a tunnel
 /// carries, nor the other way round.
 pub fn build_relay_router(

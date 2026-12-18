@@ -84,7 +84,7 @@ function approval(
     deviceName: `Phone ${id}`,
     userAgent: "Mozilla/5.0 (iPhone)",
     relayId: "srn",
-    relayName: "SpaceRing",
+    relayName: "Houflow",
     sas: "482913",
     expiresAt: Date.now() + 60_000,
     noCapacity: false,

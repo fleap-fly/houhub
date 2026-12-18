@@ -1,4 +1,4 @@
-//! The Harness client against a stand-in for SpaceRing: an HTTP server on
+//! The Harness client against a stand-in for Houflow: an HTTP server on
 //! loopback, started inside each test, that records what it was sent and
 //! answers what the test scripts. Nothing here reaches houflow.com.
 
@@ -176,7 +176,7 @@ const AVATAR: &str = "/api/avatars/0199b5e2-6c4f-7d1a-9f2e-3c8a1b5d7e90/4f1c2a9e
 /// A file of a package, as `harness_blob` reads it.
 const DEFINITION: &str = "name: reviewer\ndescription: 审阅改动\ntools: [Read, Grep]\n";
 
-/// The address of `bytes` on SpaceRing: their SHA-256, in lowercase hex.
+/// The address of `bytes` on Houflow: their SHA-256, in lowercase hex.
 fn hash_of(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
@@ -1176,7 +1176,7 @@ async fn a_picture_reaches_the_frontend_as_the_pet_marketplace_s_does() {
 #[tokio::test]
 async fn a_file_is_read_by_its_hash_once_and_then_served_from_its_copy() {
     let sha = hash_of(DEFINITION.as_bytes());
-    // As SpaceRing serves a file: bytes, an ETag, immutable. Anything else
+    // As Houflow serves a file: bytes, an ETag, immutable. Anything else
     // is over its rate limit.
     let site = Site::start({
         let path = blob_path(&sha);

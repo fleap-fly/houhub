@@ -6,12 +6,12 @@
 //! logs in (`hello` → `challenge` → `auth` → `ready`), sends the current
 //! pairing gate and device list, keeps the connection alive, and reconnects
 //! with exponential backoff when it drops. Failures the person has to fix
-//! (a refused access key, a SpaceRing sign-in problem) stop it in
+//! (a refused access key, a Houflow sign-in problem) stop it in
 //! [`LinkState::Error`]. Everything the runtime needs to act on comes out as
 //! [`LinkEvent`]s.
 //!
 //! An access key is only ever sent to the relay it belongs to (the link's
-//! own origin), and an SRN token only to a relay under SpaceRing's own
+//! own origin), and an SRN token only to a relay under Houflow's own
 //! domain (`relay::srn`).
 //!
 //! Relays are dialed through the person's proxy when the settings name one
@@ -54,15 +54,15 @@ pub const LOGIN_ATTEMPT_TIMEOUT: Duration =
 
 /// `RelayErrorCode` of `src/lib/remote-access/types.ts`.
 pub mod error_code {
-    /// SpaceRing: not signed in.
+    /// Houflow: not signed in.
     pub const SRN_SIGNED_OUT: &str = "srn_signed_out";
-    /// SpaceRing: the sign-in lacks the `relay:host` scope.
+    /// Houflow: the sign-in lacks the `relay:host` scope.
     pub const SRN_NEEDS_SCOPE: &str = "srn_needs_scope";
-    /// SpaceRing: this computer was removed in the SpaceRing console.
+    /// Houflow: this computer was removed in the Houflow console.
     pub const SRN_HOST_REMOVED: &str = "srn_host_removed";
-    /// SpaceRing: the account's host quota is used up.
+    /// Houflow: the account's host quota is used up.
     pub const SRN_HOST_LIMIT: &str = "srn_host_limit";
-    /// SpaceRing: this computer is registered to another SpaceRing account.
+    /// Houflow: this computer is registered to another Houflow account.
     pub const SRN_HOST_TAKEN: &str = "srn_host_taken";
     /// Self-hosted: the relay rejected the access key.
     pub const KEY_REJECTED: &str = "key_rejected";
@@ -89,7 +89,7 @@ pub struct LinkError {
     /// upgrade. `None` for local and network errors. Several statuses share
     /// one `code`; this keeps them apart for whoever picks relays.
     pub status: Option<u16>,
-    /// How long the server asked to be left alone (SpaceRing's 429
+    /// How long the server asked to be left alone (Houflow's 429
     /// `Retry-After`): no retry comes sooner.
     pub retry_after: Option<Duration>,
 }
@@ -115,7 +115,7 @@ impl LinkError {
     }
 
     /// Whether retrying cannot help until the person acts (new key, sign in
-    /// again, free a SpaceRing host slot, …).
+    /// again, free a Houflow host slot, …).
     pub fn is_terminal(&self) -> bool {
         matches!(
             self.code,
@@ -146,7 +146,7 @@ impl std::error::Error for LinkError {}
 pub enum LinkCredential {
     /// A self-hosted relay's `crk_…` key.
     AccessKey(String),
-    /// SpaceRing's hosted relay.
+    /// Houflow's hosted relay.
     Srn(Arc<SrnTokenSource>),
 }
 
@@ -434,7 +434,7 @@ impl RelayLink {
         &self.origin
     }
 
-    /// Whether this is SpaceRing's relay (an SRN-token login).
+    /// Whether this is Houflow's relay (an SRN-token login).
     pub fn is_srn(&self) -> bool {
         self.srn
     }

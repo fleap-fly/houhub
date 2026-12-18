@@ -1,12 +1,12 @@
 //! Relay access: this Host reachable from any network through one or more
-//! relays (SpaceRing's hosted relay and up to five self-hosted ones), with
+//! relays (Houflow's hosted relay and up to five self-hosted ones), with
 //! devices paired by QR code and every byte end-to-end encrypted between the
 //! Device and this Host (`docs/relay-protocol.md`).
 //!
 //! - [`identity`] — the host identity and the self-hosted relays' access keys.
 //! - [`link`] — one relay: login, heartbeat, reconnect, data connections.
-//! - [`srn`] — SpaceRing registration and relay tokens.
-//! - [`srn_regions`] — SpaceRing's region config: built in, fetched, cached.
+//! - [`srn`] — Houflow registration and relay tokens.
+//! - [`srn_regions`] — Houflow's region config: built in, fetched, cached.
 //! - [`push`] — Web Push to the paired devices.
 //! - [`runtime`] — all of it together: links, pairing, approvals, devices,
 //!   status and events. One per process ([`runtime()`]).
@@ -133,7 +133,7 @@ pub fn shut_down() {
 /// checked: what else arrives meanwhile joins that one check.
 const ACCOUNT_SETTLE: Duration = Duration::from_millis(250);
 
-/// Re-checks SpaceRing's relay whenever the account changes (sign-in,
+/// Re-checks Houflow's relay whenever the account changes (sign-in,
 /// sign-out, a new scope), which the account announces on the event stream.
 /// A burst of such changes, or of lags on a busy stream, makes one check.
 fn watch_account(runtime: &Arc<RelayRuntime>, broadcaster: &Arc<WebEventBroadcaster>) {
@@ -170,7 +170,7 @@ fn watch_account(runtime: &Arc<RelayRuntime>, broadcaster: &Arc<WebEventBroadcas
     });
 }
 
-/// What Devices and SpaceRing's console call this computer.
+/// What Devices and Houflow's console call this computer.
 pub fn host_name() -> String {
     let raw = crate::commands::config_sync::source_device::source_device();
     let name = raw.trim();

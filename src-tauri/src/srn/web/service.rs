@@ -28,35 +28,35 @@ use crate::srn::client::{ClientSecretBasic, CodeExchange, LoginRequest, SrnApi, 
 use crate::srn::error::{Problem, SrnError};
 use crate::srn::pkce::{AccessToken, AuthCode, FlowSecret, RequestId};
 
-/// A sign-in waits this long for the browser (SpaceRing's request lasts as
+/// A sign-in waits this long for the browser (Houflow's request lasts as
 /// long).
 pub const LOGIN_LIFETIME: Duration = Duration::from_secs(10 * 60);
-/// A session ends after this long without use, as SpaceRing's connection
+/// A session ends after this long without use, as Houflow's connection
 /// does.
 pub const SESSION_LIFETIME: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 /// A use is written down at most this often (the session's expiry moves with
 /// it).
 pub const USE_RECORD_INTERVAL: Duration = Duration::from_secs(60 * 60);
-/// After a check SpaceRing answered, the next one waits this long.
+/// After a check Houflow answered, the next one waits this long.
 pub const CHECK_INTERVAL: Duration = Duration::from_secs(60 * 60);
 /// After a check that got no answer, or while one is under way.
 pub const CHECK_RETRY: Duration = Duration::from_secs(60);
-/// How long a check waits for `/me` before it records that SpaceRing did
+/// How long a check waits for `/me` before it records that Houflow did
 /// not answer ("could not confirm online").
 pub const CHECK_DEADLINE: Duration = Duration::from_secs(10);
 /// How long a status read waits for the check it started. A page should not
-/// sit on "loading" while SpaceRing is slow or out of reach: past this, the
+/// sit on "loading" while Houflow is slow or out of reach: past this, the
 /// read answers with what the session's row says, and the check goes on to
 /// record its outcome for the next read.
 pub const CHECK_WAIT: Duration = Duration::from_secs(2);
-/// How long a sign-out waits for SpaceRing to confirm. The person's buttons
+/// How long a sign-out waits for Houflow to confirm. The person's buttons
 /// wait with it, and the session here is already gone: no answer in time
 /// counts as no answer at all.
 pub const LOGOUT_DEADLINE: Duration = Duration::from_secs(5);
 /// How often expired rows are removed.
 pub const CLEANUP_INTERVAL: Duration = Duration::from_secs(60 * 60);
 
-/// What SpaceRing's login request records as the client's platform: HouHub
+/// What Houflow's login request records as the client's platform: HouHub
 /// Web is a server, whatever it runs on.
 const PLATFORM: &str = "web";
 
@@ -94,12 +94,12 @@ impl Clock {
     }
 }
 
-/// How long requests wait on SpaceRing, which tests shorten.
+/// How long requests wait on Houflow, which tests shorten.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Waits {
     /// A status read, for the check it started ([`CHECK_WAIT`]).
     pub check: Duration,
-    /// A sign-out, for SpaceRing's confirmation ([`LOGOUT_DEADLINE`]).
+    /// A sign-out, for Houflow's confirmation ([`LOGOUT_DEADLINE`]).
     pub logout: Duration,
 }
 
@@ -245,7 +245,7 @@ impl SrnWeb {
 
     // ─── Starting ───────────────────────────────────────────────────────
 
-    /// A new sign-in for this browser: SpaceRing's login request, the
+    /// A new sign-in for this browser: Houflow's login request, the
     /// pending row, and the flow cookie it is bound to. A sign-in the same
     /// browser started before is dropped.
     pub async fn start_login(
@@ -506,7 +506,7 @@ impl SrnWeb {
                 });
             }
         };
-        // The browser's older sign-in ends here, and on SpaceRing as far as
+        // The browser's older sign-in ends here, and on Houflow as far as
         // it can be told.
         let tokens = replaced
             .iter()
@@ -533,8 +533,8 @@ impl SrnWeb {
 
     // ─── Reading ────────────────────────────────────────────────────────
 
-    /// This browser's account. Confirms it with SpaceRing when the last
-    /// confirmation is an hour old; SpaceRing's 401 ends the session here,
+    /// This browser's account. Confirms it with Houflow when the last
+    /// confirmation is an hour old; Houflow's 401 ends the session here,
     /// anything else keeps it as "could not confirm online". A check that
     /// takes longer than [`CHECK_WAIT`] is answered by a later read.
     pub async fn account(
@@ -729,7 +729,7 @@ impl SrnWeb {
         (state, cookies)
     }
 
-    /// SpaceRing no longer accepts the session's token (or names someone
+    /// Houflow no longer accepts the session's token (or names someone
     /// else): it ends here.
     async fn end_session(
         &self,
@@ -788,7 +788,7 @@ impl SrnWeb {
     // ─── Signing out ────────────────────────────────────────────────────
 
     /// Ends this browser's session: the row and the cookie first, then
-    /// SpaceRing is told. `expected_srn`, when given, is the account the
+    /// Houflow is told. `expected_srn`, when given, is the account the
     /// person saw: another one is `accountChanged`, and nothing happens.
     pub async fn sign_out(
         &self,
@@ -839,7 +839,7 @@ impl SrnWeb {
         let url = self.manage_connections_url(chinese(locale));
         let unconfirmed = |reason: WebProblem| {
             tracing::info!(
-                "[srn-web] signed out here; SpaceRing did not confirm: {}",
+                "[srn-web] signed out here; Houflow did not confirm: {}",
                 reason.code()
             );
             SrnWebSignOutResult {
@@ -883,7 +883,7 @@ impl SrnWeb {
     // ─── Cleaning up ────────────────────────────────────────────────────
 
     /// Removes the sign-ins and sessions whose time is up, and tells
-    /// SpaceRing the sessions' connections are over (best effort). Returns
+    /// Houflow the sessions' connections are over (best effort). Returns
     /// how many of each went.
     pub async fn cleanup(&self) -> (u64, usize) {
         let now = self.clock.now();
@@ -981,7 +981,7 @@ async fn revoke_with(api: &SrnApi, tokens: Vec<AccessToken>) {
         match api.logout(&token).await {
             Ok(()) | Err(SrnError::Unauthorized) => {}
             Err(error) => tracing::info!(
-                "[srn-web] SpaceRing did not confirm the end of a connection: {}",
+                "[srn-web] Houflow did not confirm the end of a connection: {}",
                 Problem::from_check(error).code()
             ),
         }
@@ -997,7 +997,7 @@ fn chinese(locale: Option<AppLocale>) -> bool {
     matches!(locale, Some(AppLocale::ZhCn | AppLocale::ZhTw))
 }
 
-/// SpaceRing's Chinese authorization page for a Chinese interface.
+/// Houflow's Chinese authorization page for a Chinese interface.
 fn localized(mut url: url::Url, chinese: bool) -> url::Url {
     if chinese && url.path() == "/authorize/" {
         url.set_path("/zh/authorize/");

@@ -1,5 +1,5 @@
 //! HouHub Web's SRN sign-in through the real router (`web::router`), against
-//! a stand-in for SpaceRing (`srn::test_support`), a database and a key in a
+//! a stand-in for Houflow (`srn::test_support`), a database and a key in a
 //! temporary directory and a clock moved by hand. No network beyond
 //! loopback, no keychain, no home directory.
 
@@ -224,7 +224,7 @@ impl Rig {
         response
     }
 
-    /// The person approves the latest sign-in on SpaceRing: the query the
+    /// The person approves the latest sign-in on Houflow: the query the
     /// browser comes back with.
     fn approve_last(&self) -> String {
         let id = self.srn.request_ids().last().unwrap().clone();
@@ -252,7 +252,7 @@ impl Rig {
             .to_string()
     }
 
-    /// The browser comes back (a top-level navigation from SpaceRing: no
+    /// The browser comes back (a top-level navigation from Houflow: no
     /// instance access). The `?srn=` result.
     async fn callback(&self, browser: &mut Browser, query: &str) -> String {
         let request = self
@@ -344,7 +344,7 @@ async fn a_sign_in_starts_with_the_instance_s_client_and_a_flow_cookie() {
     assert!(body["expiresAt"].as_str().unwrap().ends_with('Z'));
     assert_eq!(response.header("cache-control"), "no-store");
 
-    // SpaceRing got the instance's client, its exact redirect, and Basic
+    // Houflow got the instance's client, its exact redirect, and Basic
     // credentials — the secret only there.
     let sent = rig.srn.logins()[0].clone();
     assert_eq!(sent["client_id"], CLIENT);
@@ -496,7 +496,7 @@ async fn a_sign_in_is_refused_without_instance_access_origin_or_json() {
     let response = rig.admit(rig.server.get(LOGIN_PATH)).await;
     assert_eq!(response.status_code(), 405);
 
-    assert_eq!(rig.srn.count(LOGIN), 0, "SpaceRing was asked");
+    assert_eq!(rig.srn.count(LOGIN), 0, "Houflow was asked");
     assert!(rig.logins().await.is_empty());
 }
 
@@ -960,7 +960,7 @@ async fn an_unanswered_or_busy_houflow_keeps_the_session() {
         assert_eq!(rig.srn.count(ME), asked);
         assert_eq!(rig.sessions().await.len(), 1);
     }
-    // a pause SpaceRing asked for is kept, and the hour after an answer
+    // a pause Houflow asked for is kept, and the hour after an answer
     let session = &rig.sessions().await[0];
     assert_eq!(session.check_problem.as_deref(), Some("rate_limited:120"));
     rig.advance(Duration::from_secs(61 * 60));
@@ -977,7 +977,7 @@ async fn an_unanswered_or_busy_houflow_keeps_the_session() {
     assert!(browser.session().is_some());
 }
 
-/// Short enough that an answer SpaceRing holds back for a second outlasts
+/// Short enough that an answer Houflow holds back for a second outlasts
 /// them, and well inside the client's own two seconds.
 fn short_waits() -> Waits {
     Waits {
@@ -1035,7 +1035,7 @@ async fn a_slow_check_answers_the_read_at_once_and_the_next_read_after_it() {
     // a read meanwhile starts no second check
     let meanwhile = rig.status(&mut browser).await;
     assert_eq!(meanwhile["online"]["checking"], true);
-    // the check ends on its own and records what SpaceRing said
+    // the check ends on its own and records what Houflow said
     rig.service.settle().await;
     assert_eq!(rig.srn.count(ME), 2, "the sign-in's and one check");
     let row = &rig.sessions().await[0];
@@ -1259,7 +1259,7 @@ async fn the_session_is_gone_here_before_houflow_is_told() {
     let mut signing_out = browser.clone();
     let logout = rig.logout(&mut signing_out, json!({}));
     let watch = async {
-        // SpaceRing has the request (and holds the answer back): by now
+        // Houflow has the request (and holds the answer back): by now
         // the row must be gone
         while rig.srn.count(LOGOUT) == 0 {
             tokio::time::sleep(Duration::from_millis(5)).await;
@@ -1267,7 +1267,7 @@ async fn the_session_is_gone_here_before_houflow_is_told() {
         rig.sessions().await.len()
     };
     let (response, left) = tokio::join!(logout, watch);
-    assert_eq!(left, 0, "the session outlived the call to SpaceRing");
+    assert_eq!(left, 0, "the session outlived the call to Houflow");
     assert_eq!(response.json::<Value>()["remote"], "confirmed");
 }
 
@@ -1292,11 +1292,11 @@ async fn a_sign_out_houflow_does_not_confirm_is_still_done_here() {
         result["problem"]["i18n_params"],
         json!({ "code": "signed_out_locally", "url": url, "reason": "server", "status": "503" })
     );
-    // the local session went first, whatever SpaceRing said
+    // the local session went first, whatever Houflow said
     assert!(browser.session().is_none());
     assert!(rig.sessions().await.is_empty());
 
-    // and with SpaceRing out of reach
+    // and with Houflow out of reach
     rig.sign_in(&mut browser).await;
     rig.srn.stop();
     let result: Value = rig.logout(&mut browser, json!({})).await.json();

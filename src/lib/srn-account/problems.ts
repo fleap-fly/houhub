@@ -116,7 +116,7 @@ export function srnProblemOf(error: unknown): SrnProblem {
   }
 }
 
-/** Why SpaceRing did not confirm a sign-out (`signedOutLocally`'s
+/** Why Houflow did not confirm a sign-out (`signedOutLocally`'s
  *  `reason`), as a problem of its own, or `null` if it names none. */
 export function srnReasonOf(problem: SrnProblem): SrnProblemName | null {
   const reason = problem.params.reason

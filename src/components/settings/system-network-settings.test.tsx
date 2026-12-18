@@ -104,7 +104,7 @@ vi.mock("react-markdown", () => ({
 }))
 vi.mock("remark-gfm", () => ({ default: () => undefined }))
 
-// The SpaceRing account card heads the page and reads its own account from
+// The Houflow account card heads the page and reads its own account from
 // the backend; it has tests of its own, so the page's tests leave it out.
 vi.mock("@/components/settings/srn-account-card", () => ({
   SrnAccountCard: () => null,

@@ -4,13 +4,13 @@
 //! open right now.
 //!
 //! One [`RelayRuntime`] per process (`relay::runtime()`). It keeps one
-//! [`ports::LinkHandle`] per relay it should be on — SpaceRing's when that
+//! [`ports::LinkHandle`] per relay it should be on — Houflow's when that
 //! switch is on and the account allows it, each enabled self-hosted relay —
 //! and reacts to what they report (`LinkEvent`): a link comes online (arm
 //! the pairing secret there, tell it the devices), a Device knocks (a
 //! `session`), a relay refuses the device list (trim it further).
 //!
-//! SpaceRing's slot is driven node by node (`SrnDriver`, §5.3 of the
+//! Houflow's slot is driven node by node (`SrnDriver`, §5.3 of the
 //! regions design): this Host's order of the selected region's nodes, a
 //! move when its node fails, drains or leaves the config, and a region
 //! switch that connects the new region before leaving the old one.
@@ -18,7 +18,7 @@
 //! Everything the runtime knows sits in one `State` under a plain mutex,
 //! never held across an `.await`; changes of configuration (switches,
 //! relays, identity) are serialized by `config_lock` so two of them never
-//! interleave their database reads and link restarts. SpaceRing requests
+//! interleave their database reads and link restarts. Houflow requests
 //! (registering this computer) are made outside it.
 //!
 //! A configuration that cannot be brought in line (the identity unreadable
@@ -86,10 +86,10 @@ use srn_nodes::{
     REGION_SWITCH_TIMEOUT,
 };
 
-/// The SpaceRing relay's link id.
+/// The Houflow relay's link id.
 pub const SRN_LINK_ID: &str = "srn";
-/// What the status calls SpaceRing's relay.
-const SRN_LINK_NAME: &str = "SpaceRing";
+/// What the status calls Houflow's relay.
+const SRN_LINK_NAME: &str = "Houflow";
 const OWN_LINK_PREFIX: &str = "own-";
 /// After a region switch, how long the old region's tunnels and link stay
 /// up so the tunnels can send the new relay list first.
@@ -146,9 +146,9 @@ fn node_is_down(err: &LinkError) -> bool {
     matches!(err.status, Some(500..=599))
 }
 
-/// Turning SpaceRing's relay on before a region was chosen.
+/// Turning Houflow's relay on before a region was chosen.
 fn region_unset_error() -> AppCommandError {
-    AppCommandError::configuration_missing("Choose a SpaceRing region first")
+    AppCommandError::configuration_missing("Choose a Houflow region first")
         .with_detail("srn_region_unset")
 }
 
@@ -202,7 +202,7 @@ pub(crate) fn db_error(err: DbError) -> AppCommandError {
     }
 }
 
-/// A SpaceRing refusal as a command error whose `detail` is the
+/// A Houflow refusal as a command error whose `detail` is the
 /// `RelayErrorCode` the settings page explains.
 fn srn_error(err: &LinkError) -> AppCommandError {
     let code = match err.code {
@@ -214,7 +214,7 @@ fn srn_error(err: &LinkError) -> AppCommandError {
         _ => AppErrorCode::ExternalCommandFailed,
     };
     let message = if err.message.is_empty() {
-        "SpaceRing relay is not available".to_string()
+        "Houflow relay is not available".to_string()
     } else {
         err.message.clone()
     };
@@ -249,16 +249,16 @@ pub struct RuntimeDeps {
     pub srn: Arc<dyn SrnPort>,
     pub probe: Arc<dyn OwnRelayProbe>,
     pub app: Arc<dyn AppPort>,
-    /// SpaceRing's region config.
+    /// Houflow's region config.
     pub regions: Arc<dyn RegionsPort>,
-    /// This computer's name, as Devices and SpaceRing's console show it.
+    /// This computer's name, as Devices and Houflow's console show it.
     pub host_name: String,
     /// The HouHub version (msg2, `ready`).
     pub host_version: String,
     pub timing: Timing,
 }
 
-/// How long SpaceRing's links get; tests shorten them.
+/// How long Houflow's links get; tests shorten them.
 #[derive(Debug, Clone, Copy)]
 pub struct Timing {
     /// A node not (back) online this long after dialing it with a usable
@@ -298,7 +298,7 @@ enum View {
 
 /// One relay this Host should be on.
 struct Slot {
-    /// The slot itself, for SpaceRing's driver: it may move between
+    /// The slot itself, for Houflow's driver: it may move between
     /// `State::slots` and a region switch.
     epoch: u64,
     /// The running link's: tells its events and tunnels apart from those of
@@ -306,16 +306,16 @@ struct Slot {
     /// whatever the old link still brings in is refused (§5.6).
     generation: u64,
     handle: Option<Arc<dyn LinkHandle>>,
-    /// SpaceRing only: the task choosing the node and moving between them.
+    /// Houflow only: the task choosing the node and moving between them.
     starter: Option<JoinHandle<()>>,
     view: View,
     url: Option<String>,
     tier: Option<String>,
-    /// SpaceRing: the region id.
+    /// Houflow: the region id.
     region: Option<String>,
-    /// SpaceRing: the node dialed now.
+    /// Houflow: the node dialed now.
     node: Option<String>,
-    /// SpaceRing: the node last online, first in the Devices' list until
+    /// Houflow: the node last online, first in the Devices' list until
     /// another one is (§6).
     ready_node: Option<String>,
     limits: Option<RelayLimits>,
@@ -402,12 +402,12 @@ pub(crate) enum FirstCtrls {
     Resume { ready: Ctrl },
 }
 
-/// A switch to another SpaceRing region, connecting its new link while the
+/// A switch to another Houflow region, connecting its new link while the
 /// old one keeps working (§5.4).
 struct SrnSwitch {
     from: Option<String>,
     to: String,
-    /// The new region's link, driven like SpaceRing's slot.
+    /// The new region's link, driven like Houflow's slot.
     slot: Slot,
     /// Gives up after `Timing::region_switch`.
     timer: JoinHandle<()>,
@@ -423,7 +423,7 @@ impl SrnSwitch {
     }
 }
 
-/// Why SpaceRing's link leaves its node (§5.3).
+/// Why Houflow's link leaves its node (§5.3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Leave {
     /// Not (back) online in time, or the link ended.
@@ -435,7 +435,7 @@ enum Leave {
 }
 
 struct State {
-    /// Some relay is switched on (SpaceRing or a self-hosted one); derived
+    /// Some relay is switched on (Houflow or a self-hosted one); derived
     /// in `reconcile`.
     enabled: bool,
     srn_enabled: bool,
@@ -464,24 +464,24 @@ struct State {
     shutdown: Arc<ShutdownSignal>,
     /// The relay list last pushed to ready tunnels (`relays.update`).
     sent_relays: Vec<LinkRelay>,
-    /// The selected SpaceRing region (`relay_srn_region`); kept across
+    /// The selected Houflow region (`relay_srn_region`); kept across
     /// sign-outs.
     srn_region: Option<String>,
-    /// SpaceRing's region config in effect.
+    /// Houflow's region config in effect.
     regions: Arc<RegionsConfig>,
     /// Devices removed during this run: a tunnel of theirs still in its
     /// handshake never becomes ready (§5.6).
     removed_devices: HashSet<i32>,
     srn_switch: Option<SrnSwitch>,
     last_switch: Option<RegionSwitchResult>,
-    /// SpaceRing's link was online once in this process.
+    /// Houflow's link was online once in this process.
     srn_ready_once: bool,
     /// Links stopped, by [`retire_key`], until they have ended: a new link
     /// to the same relays waits for them (`wait_retired`).
     retiring: Vec<(String, watch::Receiver<bool>)>,
     /// The last `reconcile` failed; retried until one succeeds.
     reconcile_failed: bool,
-    /// The SpaceRing account as last checked: a check that finds it
+    /// The Houflow account as last checked: a check that finds it
     /// changed has the driver ask for a token at once.
     last_account: Option<RelaySrnAccount>,
 }
@@ -500,11 +500,11 @@ pub struct RelayRuntime {
     /// A task retrying a failed `reconcile` runs.
     reconcile_retrying: AtomicBool,
     /// Moves on with every call of `set_srn_enabled`: a call whose
-    /// SpaceRing requests were overtaken by a later one stores nothing.
+    /// Houflow requests were overtaken by a later one stores nothing.
     srn_toggle: AtomicU64,
     /// An account check is queued and has not started yet.
     account_pending: AtomicBool,
-    /// Moves on when the account or the region config changes: SpaceRing's
+    /// Moves on when the account or the region config changes: Houflow's
     /// driver then asks for a token again at once, its wait reset.
     kick: watch::Sender<u64>,
     me: Weak<RelayRuntime>,
@@ -714,10 +714,10 @@ impl RelayRuntime {
 
     // ─── Configuration ──────────────────────────────────────────────────
 
-    /// SpaceRing's relay. Turning it on needs a region (`detail:
+    /// Houflow's relay. Turning it on needs a region (`detail:
     /// srn_region_unset` otherwise) and a sign-in with `relay:host`, and
     /// registers this computer with the account — outside `config_lock`,
-    /// so a slow SpaceRing holds up no other change. The last call wins: one
+    /// so a slow Houflow holds up no other change. The last call wins: one
     /// overtaken while it registered stores nothing.
     pub async fn set_srn_enabled(&self, enabled: bool) -> Result<RelayStatus, AppCommandError> {
         let call = self.srn_toggle.fetch_add(1, Ordering::SeqCst) + 1;
@@ -763,7 +763,7 @@ impl RelayRuntime {
         Ok(self.status())
     }
 
-    /// Chooses SpaceRing's region (§5.4). While SpaceRing's link is online,
+    /// Chooses Houflow's region (§5.4). While Houflow's link is online,
     /// the new region's link connects first and replaces it once online;
     /// if that takes longer than `Timing::region_switch`, the old region
     /// stays (the status tells which). Otherwise the choice is stored and
@@ -773,7 +773,7 @@ impl RelayRuntime {
         let _config = self.config_lock.lock().await;
         let config = self.deps.regions.current();
         let region = config.region(region_id).ok_or_else(|| {
-            AppCommandError::invalid_input(format!("Unknown SpaceRing region {region_id}"))
+            AppCommandError::invalid_input(format!("Unknown Houflow region {region_id}"))
                 .with_detail("srn_region_unknown")
         })?;
         let (from, keep_working) = {
@@ -782,7 +782,7 @@ impl RelayRuntime {
             let current = from.as_deref() == Some(region_id);
             if region.retired && !current {
                 return Err(AppCommandError::invalid_input(
-                    "This SpaceRing region is being retired",
+                    "This Houflow region is being retired",
                 )
                 .with_detail("srn_region_retired"));
             }
@@ -898,7 +898,7 @@ impl RelayRuntime {
     }
 
     /// The new region's link is online (§5.4): the choice is stored, the
-    /// link becomes SpaceRing's, the Devices hear of the new list and the
+    /// link becomes Houflow's, the Devices hear of the new list and the
     /// QR follows; then the old region's link stops and its tunnels close.
     async fn switch_ready(&self, epoch: u64) {
         let _config = self.config_lock.lock().await;
@@ -974,7 +974,7 @@ impl RelayRuntime {
                 // The Devices hear of the new region before their tunnels
                 // in the old one close a moment later, once the list had
                 // time to go out. They stay registered meanwhile: removing a
-                // device or SpaceRing still closes them at once.
+                // device or Houflow still closes them at once.
                 push_relays_update(&mut state);
                 old_tunnels = state
                     .tunnels
@@ -1018,7 +1018,7 @@ impl RelayRuntime {
     }
 
     /// The region config changed: a switch to a region that left it fails,
-    /// and everything follows the new config (§5.4) — SpaceRing's link
+    /// and everything follows the new config (§5.4) — Houflow's link
     /// stops once its region is gone, the Devices' list and the QR are
     /// computed again.
     async fn regions_changed(&self) {
@@ -1041,7 +1041,7 @@ impl RelayRuntime {
         }
     }
 
-    /// SpaceRing's driver asks for a token again at once (the account or the
+    /// Houflow's driver asks for a token again at once (the account or the
     /// config changed, so the next answer may differ).
     fn kick_srn(&self) {
         self.kick.send_modify(|n| *n = n.wrapping_add(1));
@@ -1200,8 +1200,8 @@ impl RelayRuntime {
         Ok(self.status())
     }
 
-    /// The SpaceRing account changed (signed in or out, scope): start or
-    /// stop the SpaceRing relay to match. Calls while one check is still
+    /// The Houflow account changed (signed in or out, scope): start or
+    /// stop the Houflow relay to match. Calls while one check is still
     /// queued join it.
     pub fn account_changed(&self) {
         let Some(runtime) = self.arc() else {
@@ -1374,10 +1374,10 @@ impl RelayRuntime {
         let endpoints = relay_service::list_relay_endpoints(db)
             .await
             .map_err(db_error)?;
-        // Relay access has no switch of its own: it is on while SpaceRing or
+        // Relay access has no switch of its own: it is on while Houflow or
         // any self-hosted relay is.
         let enabled = srn_enabled || endpoints.iter().any(|endpoint| endpoint.enabled);
-        // Kept across sign-outs and while SpaceRing is off: the status
+        // Kept across sign-outs and while Houflow is off: the status
         // shows it either way.
         let srn_region = relay_service::get_relay_srn_region(db)
             .await
@@ -1548,7 +1548,7 @@ impl RelayRuntime {
         Ok(())
     }
 
-    /// Starts SpaceRing's slot in `region`: its driver gets a token, picks
+    /// Starts Houflow's slot in `region`: its driver gets a token, picks
     /// the node and moves between nodes (§5.3).
     fn start_srn_slot(&self, region: String) {
         let mut state = self.state();
@@ -1575,7 +1575,7 @@ impl RelayRuntime {
     }
 
     /// Starts a link whose events reach the runtime tagged with its slot and
-    /// generation; `tap` also gets its states (SpaceRing's driver).
+    /// generation; `tap` also gets its states (Houflow's driver).
     fn spawn_link(
         &self,
         slot_id: &str,
@@ -2268,12 +2268,12 @@ impl RelayRuntime {
             .map(|identity| identity.host_id())
     }
 
-    /// Some relay is switched on (SpaceRing or a self-hosted one).
+    /// Some relay is switched on (Houflow or a self-hosted one).
     pub(crate) fn relay_enabled(&self) -> bool {
         self.state().enabled
     }
 
-    /// This computer's page on SpaceRing, `https://<hostId>.<shellDomain>`
+    /// This computer's page on Houflow, `https://<hostId>.<shellDomain>`
     /// of the selected region (§4); `None` without a region or an identity.
     pub(crate) fn page_origin(&self) -> Option<String> {
         page_origin_of(&self.state())
@@ -2317,7 +2317,7 @@ async fn run_events(
 
 // ─── Helpers over the state ────────────────────────────────────────────
 
-/// The slots in list order: SpaceRing first, then the self-hosted relays.
+/// The slots in list order: Houflow first, then the self-hosted relays.
 fn ordered_slot_ids(state: &State) -> Vec<String> {
     let mut ids = Vec::new();
     if state.slots.contains_key(SRN_LINK_ID) {
@@ -2342,7 +2342,7 @@ fn slot_name(state: &State, slot_id: &str) -> String {
         .unwrap_or_else(|| slot_id.to_string())
 }
 
-/// The relays a Device should try, in order (§6): SpaceRing's nodes —
+/// The relays a Device should try, in order (§6): Houflow's nodes —
 /// the one this Host is on (or would go to first), the rest of the
 /// selected region's order, the top of every other region — and the
 /// self-hosted relays, at most `DEVICE_RELAYS_MAX`.
@@ -2384,7 +2384,7 @@ fn page_origin_of(state: &State) -> Option<String> {
     ))
 }
 
-/// The slot whose link is of `generation`: the relay's, or for SpaceRing
+/// The slot whose link is of `generation`: the relay's, or for Houflow
 /// also a region switch's new link. `None` once that link was stopped.
 fn live_slot<'a>(state: &'a State, link_id: &str, generation: u64) -> Option<&'a Slot> {
     if let Some(slot) = state.slots.get(link_id) {
@@ -2425,7 +2425,7 @@ fn is_main_slot(state: &State, link_id: &str, generation: u64) -> bool {
         .is_some_and(|slot| slot.generation == generation)
 }
 
-/// SpaceRing's slot of driver `epoch`, wherever it is now.
+/// Houflow's slot of driver `epoch`, wherever it is now.
 fn srn_slot_mut(state: &mut State, epoch: u64) -> Option<&mut Slot> {
     if state
         .slots
@@ -2458,7 +2458,7 @@ fn close_tunnels(state: &mut State, code: u16, bye: &str, which: impl Fn(&LiveTu
 
 /// Stops a slot's link and closes the tunnels that came through it (§10:
 /// the relay may be in its grace period and keep them otherwise). For
-/// SpaceRing's: every generation's, those a draining node kept too, and a
+/// Houflow's: every generation's, those a draining node kept too, and a
 /// region switch under way.
 fn remove_slot(state: &mut State, id: &str) {
     if let Some(mut slot) = state.slots.remove(id) {
@@ -2490,7 +2490,7 @@ fn stop_all_slots(state: &mut State) {
 }
 
 /// Which successors a stopped link holds up: those of its slot logging in
-/// to the same relays — for SpaceRing, the same region's nodes (another
+/// to the same relays — for Houflow, the same region's nodes (another
 /// region's are other relays).
 fn retire_key(slot_id: &str, region: Option<&str>) -> String {
     match region {
@@ -2526,7 +2526,7 @@ async fn wait_retired(retiring: Vec<watch::Receiver<bool>>) {
 }
 
 /// A pairing gate's expiry `exp` (this computer's clock) as the relays
-/// read it: by SpaceRing's clock (H3.13).
+/// read it: by Houflow's clock (H3.13).
 fn relay_exp(exp: i64) -> i64 {
     exp.saturating_add(clock_offset())
 }
@@ -2572,7 +2572,7 @@ fn arm_slot(state: &State, slot_id: &str) {
     }
 }
 
-/// The region part of the status (§5.1); there even while SpaceRing is
+/// The region part of the status (§5.1); there even while Houflow is
 /// off.
 fn srn_region_status(state: &State, snapshot: &RegionsSnapshot) -> RelaySrnRegionStatus {
     let config = &snapshot.config;
@@ -2724,8 +2724,8 @@ fn pairing_view(state: &State, host_name: &str) -> Option<RelayPairing> {
             Some((id, slot.url.clone()?, slot.shell()))
         })
         .collect();
-    // Only the node SpaceRing's link is on and the self-hosted relays online
-    // (§6); `pair.ok` brings the full list. SpaceRing's entry under the id
+    // Only the node Houflow's link is on and the self-hosted relays online
+    // (§6); `pair.ok` brings the full list. Houflow's entry under the id
     // the Devices' list gives it.
     let srn_node = state
         .slots
@@ -2743,7 +2743,7 @@ fn pairing_view(state: &State, host_name: &str) -> Option<RelayPairing> {
         .collect();
     let mut shells = online.iter().filter(|(_, _, shell)| *shell);
     let (first_id, first_url, _) = shells.next()?;
-    // SpaceRing's Shell opens on this computer's own page, where the
+    // Houflow's Shell opens on this computer's own page, where the
     // Device keeps its keys whichever node it reaches it through (§4).
     let first_origin = if first_id == SRN_LINK_ID {
         page_origin_of(state).unwrap_or_else(|| first_url.clone())
@@ -2760,7 +2760,7 @@ fn pairing_view(state: &State, host_name: &str) -> Option<RelayPairing> {
     );
     Some(RelayPairing {
         link: link.encode(&first_origin),
-        // Only self-hosted relays: SpaceRing's page is the one above.
+        // Only self-hosted relays: Houflow's page is the one above.
         alternatives: shells
             .filter(|(id, _, _)| id != SRN_LINK_ID)
             .map(|(id, url, _)| RelayPairingLink {
@@ -2868,7 +2868,7 @@ fn device_views(state: &State, push: &HashSet<i32>) -> Vec<RelayDevice> {
         .collect()
 }
 
-// ─── SpaceRing's node driver ───────────────────────────────────────────
+// ─── Houflow's node driver ───────────────────────────────────────────
 
 type TokenWait = Pin<Box<dyn Future<Output = Result<SrnConnection, LinkError>> + Send>>;
 
@@ -2882,13 +2882,13 @@ const TOKEN_RETRY_OFFLINE_MAX: Duration = Duration::from_secs(60);
 const TOKEN_REFRESH_FIRST: Duration = Duration::from_secs(15);
 const TOKEN_REFRESH_MAX: Duration = Duration::from_secs(300);
 
-/// Keeps SpaceRing's link on one node of a region (§5.3). Each round walks
+/// Keeps Houflow's link on one node of a region (§5.3). Each round walks
 /// this Host's order of the region's nodes from the top; a node that is
 /// not (back) online `Timing::node_ready` after it was dialed with a
 /// usable token fails for the round, a draining node is skipped for a
 /// while, a node gone from the config is left at once. A round where every
 /// node failed backs off before the next. Once online the link stays where
-/// it is: no move back to a node ranked higher. One per SpaceRing slot,
+/// it is: no move back to a node ranked higher. One per Houflow slot,
 /// including a region switch's new link; it ends with the slot.
 struct SrnDriver {
     me: Weak<RelayRuntime>,
@@ -3020,7 +3020,7 @@ impl SrnDriver {
     }
 
     /// Waits `wait`, or less when kicked (the account or the config
-    /// changed) — never less than `floor`, SpaceRing's `Retry-After`.
+    /// changed) — never less than `floor`, Houflow's `Retry-After`.
     /// `true`: kicked.
     async fn pause(&mut self, wait: Duration, floor: Option<Duration>) -> bool {
         let start = tokio::time::Instant::now();
@@ -3179,7 +3179,7 @@ impl SrnDriver {
         // After a drop: the token the link needs, before the time runs.
         let mut token: Option<TokenWait> = None;
         let mut refresh = Backoff::new(TOKEN_REFRESH_FIRST, TOKEN_REFRESH_MAX);
-        // Not before then: SpaceRing's `Retry-After`.
+        // Not before then: Houflow's `Retry-After`.
         let mut not_before: Option<tokio::time::Instant> = None;
         let mut config_open = true;
         let mut kick_open = true;
@@ -3265,7 +3265,7 @@ impl SrnDriver {
                         kick_open = false;
                         continue;
                     }
-                    // A retry waiting goes now (or once SpaceRing's
+                    // A retry waiting goes now (or once Houflow's
                     // `Retry-After` is over), its wait reset.
                     if token.is_some() {
                         refresh.reset();
@@ -3351,7 +3351,7 @@ impl SrnDriver {
             refresh_pairing_view(&mut state, &runtime.deps.host_name);
             handle
         };
-        tracing::info!(target: "houhub_lib::relay", "[RELAY] leaving SpaceRing node {} ({leave:?})", node.id);
+        tracing::info!(target: "houhub_lib::relay", "[RELAY] leaving Houflow node {} ({leave:?})", node.id);
         runtime.emit_status();
         runtime.emit_devices();
         drop(runtime);

@@ -1,9 +1,9 @@
-//! SpaceRing JWKS cache (SRN mode): fetched at start and every `ttl`,
+//! Houflow JWKS cache (SRN mode): fetched at start and every `ttl`,
 //! refetched early when a token names an unknown `kid` but never more than
 //! once per `min_refetch`. A failed fetch keeps the previous keys.
 //!
 //! The last good JWKS is also kept in `<data>/jwks.json` with the time it
-//! was fetched, so a relay restarted while SpaceRing is unreachable still
+//! was fetched, so a relay restarted while Houflow is unreachable still
 //! admits Hosts. Keys older than `max_stale` (counted from that fetch) no
 //! longer admit new logins; with no keys at all, new logins are refused too.
 //!
@@ -92,7 +92,7 @@ impl JwksCache {
                         target: "houhub_relay::jwks",
                         keys = stored.jwks.keys.len(),
                         age_secs = unix_now().saturating_sub(stored.fetched_at),
-                        "loaded the stored SpaceRing JWKS"
+                        "loaded the stored Houflow JWKS"
                     );
                     let jwks = Arc::new(stored.jwks);
                     if !jwks.keys.is_empty() {
@@ -209,7 +209,7 @@ impl JwksCache {
                 tracing::info!(
                     target: "houhub_relay::jwks",
                     keys = jwks.keys.len(),
-                    "fetched the SpaceRing JWKS"
+                    "fetched the Houflow JWKS"
                 );
                 metrics.inc(JWKS_FETCHES, &[("result", "ok")]);
                 let fetched_unix = unix_now();
@@ -235,7 +235,7 @@ impl JwksCache {
                     target: "houhub_relay::jwks",
                     url = %self.url,
                     %error,
-                    "cannot fetch the SpaceRing JWKS; keeping the cached keys"
+                    "cannot fetch the Houflow JWKS; keeping the cached keys"
                 );
             }
         }
@@ -262,7 +262,7 @@ impl JwksCache {
             tracing::warn!(
                 target: "houhub_relay::jwks",
                 %error,
-                "cannot store the SpaceRing JWKS"
+                "cannot store the Houflow JWKS"
             );
         }
     }

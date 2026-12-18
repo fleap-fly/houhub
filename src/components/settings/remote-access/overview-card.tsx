@@ -3,7 +3,7 @@
 // The status card at the top of the Remote access page: can anything reach
 // this computer right now, through what, and how many devices are using it
 // — with the one or two buttons that matter most next to it ("Add device",
-// or what fixes SpaceRing). It shares the list rows' grid, so its text
+// or what fixes Houflow). It shares the list rows' grid, so its text
 // column lines up with theirs. The devices in use are not listed here; the
 // list below has their dots.
 
@@ -64,7 +64,7 @@ export function StatusCard({
   srn: SrnSwitchController
   onAdd: () => void
   onUseDirect: () => void
-  /** Opens the SpaceRing row's region setting. */
+  /** Opens the Houflow row's region setting. */
   onChooseRegion: () => void
 }) {
   const t = useTranslations("RemoteAccessSettings.status")
@@ -78,12 +78,12 @@ export function StatusCard({
   const online = onlineRelayLinks(relayStatus)
   const issue = srnIssueOf(relayStatus)
   const anyOn = directOn || srnOn || ownOn
-  // SpaceRing's clock and this computer's far apart (set only past five
+  // Houflow's clock and this computer's far apart (set only past five
   // minutes): pairing codes and sign-in may fail until the clock is fixed.
   const skew = srnOn ? (relayStatus?.clockSkewSecs ?? null) : null
   const skewMinutes = skew !== null ? Math.round(Math.abs(skew) / 60) : null
 
-  /** SpaceRing on, signed in first when needed. */
+  /** Houflow on, signed in first when needed. */
   const turnOnSrn = () => {
     if (relayStatus?.srn.signedIn && !relayStatus.srn.needsScope) {
       void srn.setEnabled(true)
@@ -191,7 +191,7 @@ export function StatusCard({
         </Button>
       )
     } else if (issue.kind === "stopped" && issue.code === "srn_host_limit") {
-      // Room is made in SpaceRing's console: a computer removed there, or
+      // Room is made in Houflow's console: a computer removed there, or
       // the plan changed. Opened inside the click (a new tab on the web).
       fix = (
         <Button

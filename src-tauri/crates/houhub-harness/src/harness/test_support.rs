@@ -1,4 +1,4 @@
-//! A stand-in for the SpaceRing Harness catalog on loopback, and the
+//! A stand-in for the Houflow Harness catalog on loopback, and the
 //! package helpers its tests share (plan deltas D19). Built for this
 //! crate's tests and, with the `test-utils` feature, for other crates'
 //! (SRN source I1, the fixtures FX, root crate tests).

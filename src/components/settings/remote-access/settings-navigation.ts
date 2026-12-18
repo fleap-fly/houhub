@@ -3,7 +3,7 @@
 import { useCallback } from "react"
 import { useRouter } from "next/navigation"
 
-/** Where the SpaceRing account is managed: its card heads Settings →
+/** Where the Houflow account is managed: its card heads Settings →
  *  System. */
 export const SRN_ACCOUNT_SETTINGS_HREF = "/settings/system"
 

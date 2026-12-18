@@ -24,7 +24,7 @@ const COUNTERS: &[(&str, &str)] = &[
         RATE_LIMITED,
         "Sockets refused by a rate or concurrency limit, by scope.",
     ),
-    (JWKS_FETCHES, "SpaceRing JWKS fetches by result."),
+    (JWKS_FETCHES, "Houflow JWKS fetches by result."),
 ];
 
 pub(crate) const LOGINS: &str = "houhub_relay_host_logins_total";
@@ -196,7 +196,7 @@ impl Metrics {
             gauge(
                 &mut out,
                 "houhub_relay_jwks_keys",
-                "Keys in the cached SpaceRing JWKS.",
+                "Keys in the cached Houflow JWKS.",
                 keys,
             );
         }
@@ -204,7 +204,7 @@ impl Metrics {
             gauge(
                 &mut out,
                 "houhub_relay_jwks_age_seconds",
-                "Seconds since the cached SpaceRing JWKS was fetched.",
+                "Seconds since the cached Houflow JWKS was fetched.",
                 usize::try_from(age).unwrap_or(0),
             );
         }

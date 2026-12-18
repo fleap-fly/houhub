@@ -1,4 +1,4 @@
-//! The one way a request leaves for SpaceRing.
+//! The one way a request leaves for Houflow.
 //!
 //! The rules, all enforced here so that no caller can forget one:
 //!
@@ -78,7 +78,7 @@ pub const MAX_RETRY_AFTER_SECS: u64 = 60 * 60;
 /// request for the entry.
 const MAX_ETAG_BYTES: usize = 256;
 
-/// The image types SpaceRing serves (`/api/avatars/`, `/media/`). SVG is
+/// The image types Houflow serves (`/api/avatars/`, `/media/`). SVG is
 /// deliberately not among them: it is markup, not a picture.
 const IMAGE_TYPES: [&str; 4] = ["image/webp", "image/png", "image/jpeg", "image/gif"];
 
@@ -115,7 +115,7 @@ impl Default for Limits {
             readme_bytes: 8 * 1024 * 1024,
             // A prompt's body is at most 100 KiB (`/config`'s `textBytes`).
             prompt_bytes: 1024 * 1024,
-            // SpaceRing keeps no picture over 1 MB.
+            // Houflow keeps no picture over 1 MB.
             asset_bytes: 4 * 1024 * 1024,
             // The frontend's contract: a file copied as text (an assistant's
             // definition, a prompt's file) is at most 256 KiB, which is more
@@ -132,7 +132,7 @@ pub enum Expect {
     Html,
     Text,
     Image,
-    /// One file of a package, by its hash. SpaceRing serves every file as
+    /// One file of a package, by its hash. Houflow serves every file as
     /// `application/octet-stream`, whatever it holds, so its type says
     /// nothing: what shows an answer is the file asked for is that it hashes
     /// to its address, which the caller checks (`Harness::fetch_by_hash`).

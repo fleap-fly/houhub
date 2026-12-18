@@ -116,7 +116,7 @@ export function useOptionalHarnessView(): HarnessViewContextValue | null {
 interface HarnessViewProviderProps {
   children: ReactNode
   /**
-   * Whether the SpaceRing Harness catalog is offered. On unless the operator
+   * Whether the Houflow Harness catalog is offered. On unless the operator
    * turned it off on the workspace's host (`HOUHUB_HARNESS=off`); the layout's
    * `HarnessViewHost` passes the backend's answer (`harness_status`).
    */

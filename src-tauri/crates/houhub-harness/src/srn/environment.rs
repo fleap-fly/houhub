@@ -1,4 +1,4 @@
-//! Which SpaceRing client, origin and keychain entry this build signs in
+//! Which Houflow client, origin and keychain entry this build signs in
 //! with.
 //!
 //! Decided the way `harness::origin` decides the origin, which it reuses: a
@@ -9,11 +9,11 @@
 //! without `--release`, as `origin::is_release_build` tells) follows
 //! `HOUHUB_SRN_ORIGIN` for the origin and [`CLIENT_ID_ENV`] for its client.
 //! Unset, that is the release build's own `houhub-desktop`: a public client
-//! with a loopback redirect on any port, which every SpaceRing registers
+//! with a loopback redirect on any port, which every Houflow registers
 //! (houflow.com, and a local site after its migrations), so a build from
 //! source signs in without anything registered for it. A build that should
 //! be listed apart names its own `houhub-desktop-<1–24 lowercase letters or
-//! digits>`, registered on that SpaceRing.
+//! digits>`, registered on that Houflow.
 //!
 //! Every development build keeps its token under one entry,
 //! [`DEVELOPMENT_SECRET_NAME`], never the release build's, so a release and a
@@ -22,7 +22,7 @@
 //! (`store::kept_for`), so a development build pointed somewhere else does
 //! not take it for its own sign-in or send its token there.
 //!
-//! houhub-server signs in as SpaceRing's public client [`SERVER_CLIENT_ID`],
+//! houhub-server signs in as Houflow's public client [`SERVER_CLIENT_ID`],
 //! which needs no registration (its redirect is the page that started the
 //! sign-in, `<origin>/srn-callback/`), and keeps its token in its data
 //! directory's `tokens.json` under [`SERVER_RELEASE_SECRET_NAME`] — or, in a
@@ -128,7 +128,7 @@ impl Environment {
     }
 }
 
-/// `houhub-desktop-<1–24 lowercase letters or digits>`: SpaceRing's
+/// `houhub-desktop-<1–24 lowercase letters or digits>`: Houflow's
 /// `DESKTOP_ID` without the release client, which is the default anyway.
 fn is_development_client(value: &str) -> bool {
     value
@@ -167,7 +167,7 @@ mod tests {
 
     #[test]
     fn a_development_build_keeps_its_token_apart_from_the_release_builds() {
-        // the release build's client, which SpaceRing has registered, so a
+        // the release build's client, which Houflow has registered, so a
         // build from source signs in as it is
         let env = Environment::resolve(false, None, None);
         assert_eq!(env.origin.as_str(), "https://houflow.com");

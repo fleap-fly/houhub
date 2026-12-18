@@ -24,7 +24,7 @@ export interface HarnessStatusSnapshot {
    * vanish a moment after it was drawn.
    */
   enabled: boolean
-  /** The SpaceRing origin links are built on; `null` until the backend has
+  /** The Houflow origin links are built on; `null` until the backend has
    *  answered with one that can be linked. */
   origin: string | null
   /**

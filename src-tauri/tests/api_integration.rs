@@ -788,7 +788,7 @@ async fn assistants_are_listed_and_no_longer_changed_over_http() {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// Harness catalog (Discover) and the SpaceRing image proxy
+// Harness catalog (Discover) and the Houflow image proxy
 // ────────────────────────────────────────────────────────────────────────────
 //
 // Nothing here may reach houflow.com. The first test runs with the catalog

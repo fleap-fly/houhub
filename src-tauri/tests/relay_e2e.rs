@@ -5,7 +5,7 @@
 //! Device written here that speaks the protocol from the other end
 //! (`docs/relay-protocol.md` §5, §9, §10).
 //!
-//! What is not real: SpaceRing (a stand-in that is always signed out; these
+//! What is not real: Houflow (a stand-in that is always signed out; these
 //! tests only use self-hosted relays), the secret store (memory) and the
 //! database (SQLite in memory). The link factory and the relay check are thin
 //! wrappers over `RelayLink::spawn` and `probe_own_relay`, the same calls the
@@ -185,15 +185,15 @@ impl OwnRelayProbe for RealProbe {
     }
 }
 
-/// SpaceRing, never signed in: only self-hosted relays here.
-struct NoSpaceRing;
+/// Houflow, never signed in: only self-hosted relays here.
+struct NoHouflow;
 
 fn signed_out() -> LinkError {
-    LinkError::new(error_code::SRN_SIGNED_OUT, "not signed in to SpaceRing")
+    LinkError::new(error_code::SRN_SIGNED_OUT, "not signed in to Houflow")
 }
 
 #[async_trait]
-impl SrnPort for NoSpaceRing {
+impl SrnPort for NoHouflow {
     fn account(&self) -> RelaySrnAccount {
         RelaySrnAccount {
             signed_in: false,
@@ -298,7 +298,7 @@ impl Host {
             emitter: EventEmitter::test_web_only(broadcaster),
             links: Arc::new(RealLinks),
             identity,
-            srn: Arc::new(NoSpaceRing),
+            srn: Arc::new(NoHouflow),
             probe: Arc::new(RealProbe),
             app,
             host_name: HOST_NAME.to_string(),

@@ -1,6 +1,6 @@
 // Pure helpers for the Remote access page: which words describe a relay
 // link, a failed relay call or a device's per-relay quota, and what stands
-// in SpaceRing's way. Kept free of React so the rules are
+// in Houflow's way. Kept free of React so the rules are
 // tested on their own.
 
 import {
@@ -55,7 +55,7 @@ export function ownRelayProblemOf(error: unknown): OwnRelayProblem | null {
 }
 
 /** The `RelayErrorCode` a failed relay command carries in its detail (the
- *  SpaceRing switch reports `srn_*` this way), if it is one. */
+ *  Houflow switch reports `srn_*` this way), if it is one. */
 export function relayErrorCodeOf(error: unknown): RelayErrorCode | null {
   const detail = extractAppCommandError(error)?.detail?.trim()
   return detail && (RELAY_ERROR_CODES as readonly string[]).includes(detail)
@@ -115,7 +115,7 @@ export function knownRelayCommandErrorMessage(
   return null
 }
 
-/** Turning SpaceRing on failed: why, in words that say it did not turn on
+/** Turning Houflow on failed: why, in words that say it did not turn on
  *  (the link's own words are about a link that is on and retrying). */
 export function srnEnableErrorMessage(error: unknown, t: Translate): string {
   const code = relayErrorCodeOf(error)
@@ -175,7 +175,7 @@ export function linkStateText(link: RelayLinkStatus, t: Translate): string {
   return t(`relay.linkState.${link.state}`)
 }
 
-/** The display name of a relay: SpaceRing's in the user's language, a
+/** The display name of a relay: Houflow's in the user's language, a
  *  self-hosted one as the user named it. */
 export function relayDisplayName(link: RelayLinkStatus, t: Translate): string {
   return link.kind === "srn" ? t("relay.hosted.shortName") : link.name
@@ -208,7 +208,7 @@ export function deviceQuotaNote(
     : t("devices.paired.noRelayRoom", { excluded: excluded.join(separator) })
 }
 
-/** The SpaceRing account as the expanded SpaceRing row words it, e.g.
+/** The Houflow account as the expanded Houflow row words it, e.g.
  *  "xggz · Free · Up to 2 computers, 4 devices each" — the parts it has. */
 export function srnAccountText(
   status: RelayStatus,
@@ -239,12 +239,12 @@ export function srnAccountText(
 }
 
 /**
- * What stops SpaceRing, switched on, from carrying devices until the user
- * acts — and so what the status card and the SpaceRing row put first:
+ * What stops Houflow, switched on, from carrying devices until the user
+ * acts — and so what the status card and the Houflow row put first:
  * signed out, the sign-in lacking the relay scope, the region gone from the
- * service, or SpaceRing having stopped this computer's link (removed in the
+ * service, or Houflow having stopped this computer's link (removed in the
  * console, over the account's computers, registered elsewhere). `null` when
- * SpaceRing is off or merely connecting.
+ * Houflow is off or merely connecting.
  */
 export type SrnIssue =
   | { kind: "signIn" }

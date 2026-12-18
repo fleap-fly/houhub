@@ -1,4 +1,4 @@
-//! Installing from Harness end to end: a stand-in for SpaceRing on loopback
+//! Installing from Harness end to end: a stand-in for Houflow on loopback
 //! (started inside each test, answering what the test sets), and every
 //! agent's config file, the MCP write lock and the provenance record under
 //! one temp directory. Nothing here reaches houflow.com or the real home.
@@ -33,7 +33,7 @@ const ID: &str = "0199b0aa-0000-7000-8000-0000000000aa";
 const REF: &str = "acme.dev/notes";
 const PACKAGE: &str = "@acme/notes-mcp";
 
-// ─── The stand-in for SpaceRing ─────────────────────────────────────────
+// ─── The stand-in for Houflow ─────────────────────────────────────────
 
 #[derive(Default)]
 struct Catalog {
@@ -1665,7 +1665,7 @@ async fn the_plan_says_why_an_agent_cannot_be_written_and_who_owns_each_name() {
 
 /// QA finding: a site without `/resolve` answers it 404 — not "no item at
 /// this address", which the dialog said about an item whose detail had just
-/// loaded. Plan and install both say SpaceRing cannot confirm its state,
+/// loaded. Plan and install both say Houflow cannot confirm its state,
 /// and the install writes nothing.
 #[tokio::test]
 async fn a_resolve_the_site_does_not_serve_is_not_a_missing_item() {

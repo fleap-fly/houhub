@@ -3,7 +3,7 @@
  * (plan §7.7): what it last said, "check now", and the event that says it
  * changed.
  *
- * The host's HouHub asks SpaceRing (`POST /resolve`) once a day in the
+ * The host's HouHub asks Houflow (`POST /resolve`) once a day in the
  * background and keeps the answer; these commands only read it, or ask the
  * host to check — never this window. Nothing here installs, updates or
  * disables anything; "Update" opens the install dialog, where the user
@@ -250,7 +250,7 @@ export function normalizeUpdatesChanged(value: unknown): HarnessUpdatesChanged {
 // ─── The commands ─────────────────────────────────────────────────────
 
 /** What the host's last check says of what it has installed now. Asks
- *  SpaceRing nothing. */
+ *  Houflow nothing. */
 export async function harnessUpdates(): Promise<HarnessUpdates> {
   return normalizeHarnessUpdates(await getTransport().call("harness_updates"))
 }
@@ -365,7 +365,7 @@ async function land(
   }
 }
 
-/** Read again what the host's check says. No request to SpaceRing. */
+/** Read again what the host's check says. No request to Houflow. */
 export function reloadHarnessUpdates(slots: HarnessSlotStore): Promise<void> {
   const waiting = waitingReads.get(slots)
   if (waiting) return waiting

@@ -7,7 +7,7 @@ pub struct Migration;
 impl MigrationTrait for Migration {
     async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         // srn_web_logins: a HouHub Web sign-in waiting for the browser to come
-        // back from SpaceRing (`srn::web`). One row per sign-in started, kept
+        // back from Houflow (`srn::web`). One row per sign-in started, kept
         // ten minutes; the callback takes it with `DELETE … RETURNING`, so it
         // completes once at most. `state` and the flow cookie are kept only
         // as SHA-256 (hex); the PKCE verifier and the request ID are sealed
@@ -54,7 +54,7 @@ impl MigrationTrait for Migration {
         // grants nothing on the instance. The session cookie is kept only as
         // SHA-256 (hex); the SRN token is sealed. The identity (SRN number,
         // name, avatar path) is plain: it is what the status bar shows. A
-        // session ends after 30 days without use, as SpaceRing's connection
+        // session ends after 30 days without use, as Houflow's connection
         // does.
         manager
             .create_table(
@@ -98,7 +98,7 @@ impl MigrationTrait for Migration {
                             .timestamp_with_time_zone()
                             .not_null(),
                     )
-                    // When SpaceRing last confirmed the account (`/me`).
+                    // When Houflow last confirmed the account (`/me`).
                     .col(
                         ColumnDef::new(SrnWebSessions::LastConfirmedAt)
                             .timestamp_with_time_zone()

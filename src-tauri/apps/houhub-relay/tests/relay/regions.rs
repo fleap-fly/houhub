@@ -1,4 +1,4 @@
-//! `GET /__relay/regions`: the SpaceRing region catalog, fetched from
+//! `GET /__relay/regions`: the Houflow region catalog, fetched from
 //! `RELAY_REGIONS_URL` by a local stand-in and served verbatim.
 
 use std::net::SocketAddr;
@@ -76,7 +76,7 @@ async fn catalog_server(status: StatusCode, body: String) -> CatalogServer {
     CatalogServer { addr, state }
 }
 
-/// A catalog valid under the production rules, as SpaceRing serves it.
+/// A catalog valid under the production rules, as Houflow serves it.
 fn catalog(rev: u64) -> String {
     serde_json::json!({
         "v": 1,
@@ -265,7 +265,7 @@ async fn the_last_good_catalog_survives_a_restart_while_the_source_is_down() {
     }
     relay.shutdown().await.expect("shutdown");
 
-    // Restarted with SpaceRing unreachable: served from the stored copy at
+    // Restarted with Houflow unreachable: served from the stored copy at
     // once, before any fetch could have succeeded.
     let mut config = regions_config(dead_url().await);
     config.data_dir = Some(dir.path().to_owned());

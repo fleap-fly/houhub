@@ -1,4 +1,4 @@
-//! The one SpaceRing account of this process, wherever it is needed.
+//! The one Houflow account of this process, wherever it is needed.
 //!
 //! The desktop app and houhub-server each have exactly one
 //! [`AccountService`]. It is made once — by the desktop at startup
@@ -36,7 +36,7 @@ pub fn install_account_service(make: impl FnOnce() -> Arc<AccountService>) -> Ar
     SERVICE.get_or_init(make).clone()
 }
 
-/// houhub-server's account: this build's SpaceRing as the `houhub-server`
+/// houhub-server's account: this build's Houflow as the `houhub-server`
 /// client, its token in the data directory's token store, its changes on the
 /// web event stream.
 pub fn server_account_service(emitter: EventEmitter) -> Arc<AccountService> {

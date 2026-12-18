@@ -47,7 +47,7 @@ pub use houhub_core::folder_links;
 pub use houhub_work::forge;
 pub use houhub_core::git_credential;
 pub use houhub_core::git_repo;
-/// The SpaceRing Harness catalog: the one client, cache and set of rules
+/// The Houflow Harness catalog: the one client, cache and set of rules
 /// every request to it goes through (both runtimes).
 pub use houhub_harness::harness;
 pub use houhub_protocol::intern;
@@ -77,7 +77,7 @@ mod secure_input;
 /// The skills engine: every skill link, copy, status and store write
 /// (both runtimes).
 pub use houhub_harness::skills;
-/// Signing in to SpaceRing (SRN): the account API client (both runtimes)
+/// Signing in to Houflow (SRN): the account API client (both runtimes)
 /// and the desktop's account (desktop only).
 pub mod srn;
 pub mod supervise;
@@ -1115,7 +1115,7 @@ mod tauri_app {
                     tauri::async_runtime::spawn(crate::acp::codex_catalog_refresh::run(scheduler));
                 }
 
-                // The Harness update check: asks SpaceRing daily what became of
+                // The Harness update check: asks Houflow daily what became of
                 // the items installed from Harness, keeps the answer in the
                 // cache and announces changes; it only tells, except that it
                 // switches off a plugin's autorun parts SRN no longer vouches

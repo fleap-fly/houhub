@@ -32,8 +32,8 @@ export function formatCountdown(seconds: number): string {
 }
 
 /**
- * Asks Settings → Remote access to open SpaceRing's region dialog as it
- * comes up: the status bar's "turn on with SpaceRing" when no region was
+ * Asks Settings → Remote access to open Houflow's region dialog as it
+ * comes up: the status bar's "turn on with Houflow" when no region was
  * chosen yet. Settings opens in another window (whose address the backend
  * makes), so the ask goes through storage shared by every window of the app:
  * the moment it was made, in Unix ms. A page already open hears it as a
@@ -44,7 +44,7 @@ export const CHOOSE_SRN_REGION_KEY = "houhub:relay-choose-srn-region"
 const CHOOSE_SRN_REGION_TTL_MS = 60_000
 
 /** Settings → Remote access, in the settings window (desktop) or a new
- *  window (web); `chooseRegion` opens SpaceRing's region dialog there. */
+ *  window (web); `chooseRegion` opens Houflow's region dialog there. */
 export function openRemoteAccessSettings(
   options: { chooseRegion?: boolean } = {}
 ): void {
@@ -60,7 +60,7 @@ export function openRemoteAccessSettings(
   })
 }
 
-/** Takes a pending ask for SpaceRing's region dialog: true once per ask,
+/** Takes a pending ask for Houflow's region dialog: true once per ask,
  *  and only while it is fresh. */
 export function takeChooseSrnRegionRequest(now = Date.now()): boolean {
   let raw: string | null
@@ -77,7 +77,7 @@ export function takeChooseSrnRegionRequest(now = Date.now()): boolean {
   )
 }
 
-/** Calls `onAsk` for every ask for SpaceRing's region dialog: one waiting
+/** Calls `onAsk` for every ask for Houflow's region dialog: one waiting
  *  when this mounts, and each made later in another window. */
 export function useChooseSrnRegionRequests(onAsk: () => void): void {
   const onAskRef = useRef(onAsk)

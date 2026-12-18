@@ -1,5 +1,5 @@
 /**
- * What the Skills section knows of skills installed from SpaceRing Harness
+ * What the Skills section knows of skills installed from Houflow Harness
  * beyond what the inventory says: one mark per store id, from the Harness
  * manifest as `harness_installed` reads it against the folders now — and the
  * actions on such a skill.

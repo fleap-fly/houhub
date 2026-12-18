@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 /// The thirteen things houhub draws an assistant as (`bot-shapes.ts`): the
-/// ring — the SpaceRing mark, the primary's — and twelve things a coder
+/// ring — the Houflow mark, the primary's — and twelve things a coder
 /// works with.
 pub const BOT_SHAPES: [&str; 13] = [
     "ring",

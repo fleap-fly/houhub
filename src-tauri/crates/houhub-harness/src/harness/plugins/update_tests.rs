@@ -1,5 +1,5 @@
 //! Updates, changes of mode, switching off and on, and repairs, end to end
-//! on the install tests' fixture (the stand-in SpaceRing, HouHub's skill
+//! on the install tests' fixture (the stand-in Houflow, HouHub's skill
 //! store, the plugin store, fake Claude Code and Codex wrappers, OpenCode by
 //! its config files). design §13: the mixed-mode update, consent again,
 //! HouHub's suspension lifted only by an update, the Experts links taken and

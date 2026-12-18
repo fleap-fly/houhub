@@ -1,5 +1,5 @@
 //! The runtime over doubles: links that report what they were told and
-//! come online on command, a SpaceRing account switched by hand, a region
+//! come online on command, a Houflow account switched by hand, a region
 //! config set by hand, a relay check with a set answer, secrets in memory
 //! and a real (in-memory) database.
 
@@ -704,13 +704,13 @@ impl Harness {
             .collect()
     }
 
-    /// SpaceRing's relay on in `region`, signed in; its first link
+    /// Houflow's relay on in `region`, signed in; its first link
     /// started, not online yet.
     async fn srn_on(&self, region: &str) -> Arc<FakeLink> {
         self.srn.sign_in(true);
         self.runtime.set_srn_region(region).await.unwrap();
         self.runtime.set_srn_enabled(true).await.unwrap();
-        wait_until("the SpaceRing link", || self.links.count(SRN_LINK_ID) >= 1).await;
+        wait_until("the Houflow link", || self.links.count(SRN_LINK_ID) >= 1).await;
         self.links.latest(SRN_LINK_ID)
     }
 
@@ -718,7 +718,7 @@ impl Harness {
     async fn srn_online(&self, region: &str) -> Arc<FakeLink> {
         let link = self.srn_on(region).await;
         link.online(3, true);
-        wait_until("SpaceRing online", || {
+        wait_until("Houflow online", || {
             self.link_state(SRN_LINK_ID) == RelayLinkState::Online
         })
         .await;
@@ -1674,7 +1674,7 @@ async fn resetting_the_identity_forgets_every_device() {
     assert_eq!(h.links.count(&id), 2);
 }
 
-// ─── SpaceRing ──────────────────────────────────────────────────────────
+// ─── Houflow ──────────────────────────────────────────────────────────
 
 #[tokio::test]
 async fn the_houflow_relay_needs_a_region_first() {
@@ -1713,18 +1713,18 @@ async fn the_houflow_relay_needs_a_sign_in_with_relay_access() {
     assert!(status.srn.signed_in);
     assert_eq!(h.srn.registered.load(Ordering::SeqCst), 1);
     assert!(relay_service::get_relay_srn_enabled(&h.db).await.unwrap());
-    wait_until("the SpaceRing link", || h.links.count(SRN_LINK_ID) == 1).await;
+    wait_until("the Houflow link", || h.links.count(SRN_LINK_ID) == 1).await;
     // The first node of this Host's order in the region.
     let first = h.node_order("cn")[0].clone();
     assert_eq!(h.links.latest(SRN_LINK_ID).origin, first.url);
     let srn = h.link(SRN_LINK_ID);
     assert_eq!(srn.kind, RelayKind::Srn);
-    assert_eq!(srn.name, "SpaceRing");
+    assert_eq!(srn.name, "Houflow");
     assert_eq!(srn.url.as_deref(), Some(first.url.as_str()));
     assert_eq!(srn.tier.as_deref(), Some("free"));
     assert_eq!(srn.region.as_deref(), Some("cn"));
     assert_eq!(h.region_status().node, Some(first.id));
-    // SpaceRing's relay requests go to the region's API first.
+    // Houflow's relay requests go to the region's API first.
     assert_eq!(
         h.srn.last_api().as_deref(),
         Some("https://api-cn.houflow.com")
@@ -1761,7 +1761,7 @@ async fn the_houflow_relay_follows_the_account() {
 
     h.srn.sign_in(true);
     h.runtime.account_changed();
-    wait_until("a new SpaceRing link", || h.links.count(SRN_LINK_ID) == 2).await;
+    wait_until("a new Houflow link", || h.links.count(SRN_LINK_ID) == 2).await;
     assert_eq!(h.link_state(SRN_LINK_ID), RelayLinkState::Connecting);
 
     // Another account event with nothing to change leaves the link alone.
@@ -1781,7 +1781,7 @@ async fn the_houflow_switch_alone_turns_relay_access_on_and_off() {
     let status = h.runtime.set_srn_enabled(true).await.unwrap();
     assert!(status.enabled);
     assert!(status.host_id.is_some());
-    wait_until("the SpaceRing link", || h.links.count(SRN_LINK_ID) == 1).await;
+    wait_until("the Houflow link", || h.links.count(SRN_LINK_ID) == 1).await;
     let link = h.links.latest(SRN_LINK_ID);
 
     let status = h.runtime.set_srn_enabled(false).await.unwrap();
@@ -2423,7 +2423,7 @@ async fn the_status_shows_the_regions_while_houflow_is_off() {
     assert_eq!(region.regions[0].reachable, Some(true));
     assert_eq!(region.regions[1].rtt_ms, None);
 
-    // Chosen with SpaceRing off: shown, nothing connects.
+    // Chosen with Houflow off: shown, nothing connects.
     let status = h.runtime.set_srn_region("cn").await.unwrap();
     assert_eq!(status.srn_region.selected.as_deref(), Some("cn"));
     assert_eq!(status.srn_region.selected_state, SrnRegionState::Ok);
@@ -2498,7 +2498,7 @@ async fn moving_to_another_node_reorders_the_devices_list() {
     let (_, tunnel) = h.ready_tunnel(&own, device.id);
     let first = h.srn_online("cn").await;
     let order = h.node_order("cn");
-    wait_until("the list with SpaceRing", || {
+    wait_until("the list with Houflow", || {
         tunnel.heard_list_led_by(&srn_id(&order[0]))
     })
     .await;
@@ -2538,7 +2538,7 @@ async fn the_qr_opens_this_computers_page_and_lists_the_node_and_the_own_relays(
             },
         ]
     );
-    // Only self-hosted relays as alternatives: SpaceRing's page is the QR's.
+    // Only self-hosted relays as alternatives: Houflow's page is the QR's.
     assert_eq!(pairing.alternatives.len(), 1);
     assert_eq!(pairing.alternatives[0].relay_id, own);
 

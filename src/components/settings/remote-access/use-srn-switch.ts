@@ -1,13 +1,13 @@
 "use client"
 
-// Turning SpaceRing's relay on and off, from its row and from the status
+// Turning Houflow's relay on and off, from its row and from the status
 // card alike — and, signed out, signing in right here first.
 //
 // Turning it on the first time asks for a region (the dialog in
 // `srn-region.tsx`, which then turns it on). Signing in is this HouHub's own
-// SpaceRing account (the one the relay uses, not HouHub Web's per-browser
+// Houflow account (the one the relay uses, not HouHub Web's per-browser
 // sign-in): the system browser on the desktop, a new tab on a houhub-server.
-// Once the relay status says the account is signed in, SpaceRing is turned
+// Once the relay status says the account is signed in, Houflow is turned
 // on if that is what the sign-in was for. A sign-in that ends without an
 // account (declined, expired) is said and forgotten.
 
@@ -51,11 +51,11 @@ export interface SrnSwitchController {
   /** The region dialog is wanted (the page mounts it). */
   choosingRegion: boolean
   setChoosingRegion: (open: boolean) => void
-  /** Turns SpaceRing on or off; on with no region chosen asks for one. */
+  /** Turns Houflow on or off; on with no region chosen asks for one. */
   setEnabled: (enabled: boolean) => Promise<void>
   /**
    * Signs in (again — which also grants a missing relay scope), then turns
-   * SpaceRing on unless `enable` is false. Call it straight from the click:
+   * Houflow on unless `enable` is false. Call it straight from the click:
    * on the web the sign-in tab is opened inside it.
    */
   signIn: (enable?: boolean) => void
@@ -75,7 +75,7 @@ export function useSrnSwitch(
   const [signingIn, setSigningIn] = useState(false)
   const tokenConfirm = useSharedTokenConfirm()
   const { run: confirmed } = tokenConfirm
-  /** Turn SpaceRing on once the sign-in under way lands. */
+  /** Turn Houflow on once the sign-in under way lands. */
   const enableAfterRef = useRef(false)
   /** The desktop's waiting sign-in, to open its page again on a second
    *  click rather than start another. */
@@ -186,7 +186,7 @@ export function useSrnSwitch(
     }
   }, [signingIn, refresh, endSignIn, say])
 
-  // Signed in: the wait is over, and SpaceRing goes on if it was wanted.
+  // Signed in: the wait is over, and Houflow goes on if it was wanted.
   const signedIn = Boolean(status?.srn.signedIn && !status.srn.needsScope)
   const linkEnabled = srnLinkOf(status)?.enabled ?? false
   useEffect(() => {

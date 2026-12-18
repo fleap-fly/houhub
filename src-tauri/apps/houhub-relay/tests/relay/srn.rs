@@ -1,4 +1,4 @@
-//! SpaceRing mode: relay tokens verified against a JWKS served by a local
+//! Houflow mode: relay tokens verified against a JWKS served by a local
 //! stand-in for houflow.com.
 
 use std::net::SocketAddr;
@@ -256,7 +256,7 @@ async fn unknown_kid_refetches_the_jwks() {
     let first_id = first.host_id();
     login_as(&relay, first, srn(token(&claims(&first_id, "5")))).await;
 
-    // SpaceRing starts signing with a new key.
+    // Houflow starts signing with a new key.
     server.set_keys(vec![jwk("k1", 1), jwk("k2", 2)]);
     let id = identity();
     let rotated = sign_relay_token(&claims(&id.host_id(), "5"), "k2", &signing_key(2));
@@ -588,7 +588,7 @@ async fn the_jwks_survives_a_restart_while_houflow_is_down() {
     }
     relay.shutdown().await.expect("shutdown");
 
-    // SpaceRing is down: the stored keys still admit Hosts.
+    // Houflow is down: the stored keys still admit Hosts.
     let mut config = srn_config(dead_jwks_url().await);
     config.data_dir = Some(dir.path().to_owned());
     let relay = start(config).await;
@@ -657,7 +657,7 @@ async fn withdrawn_signing_keys_disconnect_their_hosts() {
     let mut other = login_as(&relay, other, srn(signed_k2(&claims(&other_id, "3")))).await;
     wait_hosts_online(&relay, 2).await;
 
-    // SpaceRing withdraws k1 (a leaked key, say).
+    // Houflow withdraws k1 (a leaked key, say).
     server.set_keys(vec![jwk("k2", 2)]);
     expect_error(&mut live.ws, "bad_token", close::BAD_CREDENTIAL).await;
     for ws in [
@@ -684,7 +684,7 @@ async fn an_empty_jwks_disconnects_nobody_and_admits_nobody_new() {
     let host_id = id.host_id();
     let mut host = login_as(&relay, id, srn(token(&claims(&host_id, "1")))).await;
 
-    // A broken publish: SpaceRing serves no keys at all.
+    // A broken publish: Houflow serves no keys at all.
     server.set_keys(Vec::new());
     server.wait_fetch().await;
     // The Host stays online and its token refresh still verifies.

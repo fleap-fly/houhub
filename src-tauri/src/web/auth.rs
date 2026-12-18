@@ -81,7 +81,7 @@ pub(crate) fn token_eq(presented: &str, expected: &str) -> bool {
 /// Refuses a direct-access device (`cdt_`) where only the shared access
 /// token, or the person at this computer, may act: anything that would let
 /// the device keep a way in after its own removal (pairing or approving
-/// relay devices, the relays and SpaceRing account this computer uses, a
+/// relay devices, the relays and Houflow account this computer uses, a
 /// fresh host identity, command-line access). Every other caller passes; a
 /// request through a relay never gets this far (`relay_guard`).
 pub fn refuse_device(auth: &Option<axum::Extension<AuthKind>>) -> Result<(), AppCommandError> {

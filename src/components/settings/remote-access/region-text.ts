@@ -1,4 +1,4 @@
-// Pure helpers for the SpaceRing region picker: a region's name in the
+// Pure helpers for the Houflow region picker: a region's name in the
 // app's language, which regions the menu offers, which one the first-time
 // dialog suggests, and the one status line under the picker. Kept free of
 // React so the rules are tested on their own.
@@ -15,7 +15,7 @@ import type { StatusTone, Translate } from "./relay-text"
  *  same gap; this only keeps the button honest about it). */
 export const REGION_REFRESH_MIN_INTERVAL_MS = 10_000
 
-/** Turning SpaceRing on before any region was chosen fails with this
+/** Turning Houflow on before any region was chosen fails with this
  *  detail code; the page then asks for a region. */
 export const SRN_REGION_UNSET = "srn_region_unset"
 
@@ -92,7 +92,7 @@ export interface RegionStatusLine {
  * The one line under the picker, most pressing first: a switch under way,
  * a switch that failed, the selected region retiring or gone, the region
  * list not refreshed. `null` when all is well — the connection state stays
- * on the SpaceRing row, and the node is never shown. `pendingTo` is a
+ * on the Houflow row, and the node is never shown. `pendingTo` is a
  * switch this window asked for that the status does not show yet.
  */
 export function regionStatusLine(

@@ -1,4 +1,4 @@
-//! Which SpaceRing origin this build talks to, and the one way an address on
+//! Which Houflow origin this build talks to, and the one way an address on
 //! it is made.
 //!
 //! A release build talks to `https://houflow.com` and nothing else. A
@@ -21,7 +21,7 @@ pub const RELEASE_ORIGIN: &str = "https://houflow.com";
 /// which talks to the same site.
 pub const ORIGIN_ENV: &str = "HOUHUB_SRN_ORIGIN";
 
-/// A SpaceRing origin: scheme, host and port, with no trailing slash.
+/// A Houflow origin: scheme, host and port, with no trailing slash.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Origin {
     text: String,
@@ -182,7 +182,7 @@ mod tests {
         );
         // as people write it: a trailing slash, a default port, capitals
         assert_eq!(
-            resolve(false, Some(" HTTPS://Staging.SpaceRing.net:443/ ")).as_str(),
+            resolve(false, Some(" HTTPS://Staging.houflow.com:443/ ")).as_str(),
             "https://staging.houflow.com"
         );
         assert_eq!(

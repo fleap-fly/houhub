@@ -69,7 +69,7 @@ pub use houhub_core::commands::folders;
 pub use houhub_work::commands::forge;
 /// The `ui-render` skill and the agents it is enabled for (Skill Packs > UI).
 pub use houhub_harness::commands::generative_ui;
-/// The Harness browse commands (Discover) and the SpaceRing image proxy
+/// The Harness browse commands (Discover) and the Houflow image proxy
 /// (both runtimes).
 pub use houhub_harness::commands::harness;
 /// Installing MCP servers from Harness, and the record of what was installed

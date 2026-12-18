@@ -1,6 +1,6 @@
 //! Axum handlers mirroring `commands::harness`: the Harness browse commands,
-//! a package's file by its hash, and the SpaceRing image proxy, as a browser
-//! or a remote workspace window reaches them. The requests to SpaceRing are
+//! a package's file by its hash, and the Houflow image proxy, as a browser
+//! or a remote workspace window reaches them. The requests to Houflow are
 //! made by this server.
 
 use std::sync::Arc;

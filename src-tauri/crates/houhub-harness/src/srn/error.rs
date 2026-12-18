@@ -3,7 +3,7 @@
 //! Two layers. [`SrnError`] is what a request to the account API ended with
 //! (`client.rs`). [`Problem`] is what the account reports to the frontend: a
 //! failed sign-in, a check that could not confirm the account online, a
-//! keychain that would not open, a sign-out SpaceRing did not confirm. A
+//! keychain that would not open, a sign-out Houflow did not confirm. A
 //! problem travels as an [`AppCommandError`] — a command's rejection, or the
 //! `problem` of a state (`types.rs`) — with:
 //!
@@ -35,7 +35,7 @@ pub enum SrnError {
     /// HTTP 429, with the pause its `Retry-After` asked for.
     #[error("SRN asked for a pause of {seconds} s")]
     RateLimited { seconds: u64 },
-    /// HTTP 401 to a request that carried a token: SpaceRing no longer
+    /// HTTP 401 to a request that carried a token: Houflow no longer
     /// accepts it (revoked, expired, or never known).
     #[error("SRN no longer accepts this sign-in")]
     Unauthorized,
@@ -51,8 +51,8 @@ pub enum SrnError {
 }
 
 impl SrnError {
-    /// Whether SpaceRing answered at all. What the online check's throttle
-    /// counts: a check that reached SpaceRing waits its hour; one that did
+    /// Whether Houflow answered at all. What the online check's throttle
+    /// counts: a check that reached Houflow waits its hour; one that did
     /// not may try again sooner.
     pub fn is_answer(&self) -> bool {
         !matches!(self, Self::Network(_))
@@ -70,17 +70,17 @@ impl SrnError {
 /// table in `/tmp/houhub-briefs/b1-api.md` says when each occurs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Problem {
-    /// SpaceRing could not be reached.
+    /// Houflow could not be reached.
     Network { detail: String },
-    /// SpaceRing asked for a pause. Params: `seconds`.
+    /// Houflow asked for a pause. Params: `seconds`.
     RateLimited { seconds: u64 },
-    /// SpaceRing answered with an error. Params: `status`.
+    /// Houflow answered with an error. Params: `status`.
     Server { status: u16 },
-    /// SpaceRing's answer could not be used.
+    /// Houflow's answer could not be used.
     InvalidResponse { detail: String },
-    /// SpaceRing does not know this build's client (`invalid_client`).
+    /// Houflow does not know this build's client (`invalid_client`).
     ClientRejected,
-    /// SpaceRing refused the code (`invalid_grant`), or the exchange was
+    /// Houflow refused the code (`invalid_grant`), or the exchange was
     /// otherwise not completed: the sign-in has to start again.
     ExchangeFailed,
     /// The browser came back with `error=access_denied`: the person declined.
@@ -97,15 +97,15 @@ pub enum Problem {
     /// The keychain would not remove the token: nothing was signed out.
     KeychainDelete { detail: String },
     /// A sign-in that ended after its token was kept (cancelled, replaced,
-    /// refused, or ended by SpaceRing) could not be removed from the
+    /// refused, or ended by Houflow) could not be removed from the
     /// keychain. Signed out all the same; signing out removes it.
     KeychainCleanup { detail: String },
     /// What the keychain holds is not a sign-in this HouHub can read.
     CredentialInvalid,
-    /// SpaceRing answered 401: the connection has ended (removed on the
+    /// Houflow answered 401: the connection has ended (removed on the
     /// website, expired, or revoked). The sign-in here is cleared.
     Revoked,
-    /// Signed out on this computer, but SpaceRing did not confirm the
+    /// Signed out on this computer, but Houflow did not confirm the
     /// connection ended. Params: `url` (where to remove it), `reason` (the
     /// code of why it was not confirmed).
     SignedOutLocally { url: String, reason: Box<Problem> },
@@ -438,7 +438,7 @@ mod tests {
             let message = sent["message"].as_str().unwrap();
             assert!(!message.is_empty());
             // the product a person reads about is SRN
-            assert!(!message.contains("SpaceRing"), "{message}");
+            assert!(!message.contains("Houflow"), "{message}");
             keys.insert(key);
             codes.insert(problem.code());
         }

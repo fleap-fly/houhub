@@ -14,7 +14,7 @@ const api = vi.hoisted(() => ({
 }))
 vi.mock("@/lib/api", () => api)
 
-// Whether SpaceRing's relay is on, which decides if signing out asks first.
+// Whether Houflow's relay is on, which decides if signing out asks first.
 const relayApi = vi.hoisted(() => ({ getLocalRelayStatus: vi.fn() }))
 vi.mock("@/lib/remote-access/api", () => relayApi)
 
@@ -106,7 +106,7 @@ describe("SrnAccountCard", () => {
 
     expect(
       await screen.findByText(
-        "Sign in so this computer can use SpaceRing's services."
+        "Sign in so this computer can use Houflow's services."
       )
     ).toBeInTheDocument()
     expect(screen.getByText("Hosted relay")).toBeInTheDocument()
@@ -114,7 +114,7 @@ describe("SrnAccountCard", () => {
     expect(screen.getByText("Multiple regions")).toBeInTheDocument()
 
     await userEvent.click(
-      screen.getByRole("button", { name: "Sign in to SpaceRing" })
+      screen.getByRole("button", { name: "Sign in to Houflow" })
     )
     expect(instance.startInstanceSignIn).toHaveBeenCalledTimes(1)
     expect(
@@ -146,7 +146,7 @@ describe("SrnAccountCard", () => {
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }))
     expect(api.cancelSrnInstanceSignIn).toHaveBeenCalledTimes(1)
     expect(
-      await screen.findByRole("button", { name: "Sign in to SpaceRing" })
+      await screen.findByRole("button", { name: "Sign in to Houflow" })
     ).toBeInTheDocument()
   })
 
@@ -160,7 +160,7 @@ describe("SrnAccountCard", () => {
     })
     renderCard()
     expect(
-      await screen.findByText("Finish signing in in the SpaceRing tab")
+      await screen.findByText("Finish signing in in the Houflow tab")
     ).toBeInTheDocument()
   })
 
@@ -214,7 +214,7 @@ describe("SrnAccountCard", () => {
 
     await user.click(more)
     await user.click(
-      await screen.findByRole("menuitem", { name: "SpaceRing console" })
+      await screen.findByRole("menuitem", { name: "Houflow console" })
     )
     expect(pages.desktopConsole).toHaveBeenCalledTimes(1)
 
@@ -232,7 +232,7 @@ describe("SrnAccountCard", () => {
       expect(api.signOutSrnInstance).toHaveBeenCalledWith(10086)
     )
     expect(
-      await screen.findByRole("button", { name: "Sign in to SpaceRing" })
+      await screen.findByRole("button", { name: "Sign in to Houflow" })
     ).toBeInTheDocument()
   })
 
@@ -245,7 +245,7 @@ describe("SrnAccountCard", () => {
       await screen.findByRole("button", { name: "Account actions" })
     )
     await user.click(
-      await screen.findByRole("menuitem", { name: "SpaceRing console" })
+      await screen.findByRole("menuitem", { name: "Houflow console" })
     )
     expect(pages.webConsole).toHaveBeenCalledTimes(1)
     expect(pages.desktopConsole).not.toHaveBeenCalled()
@@ -260,7 +260,7 @@ describe("SrnAccountCard", () => {
     })
     renderCard()
     await userEvent.click(
-      await screen.findByRole("button", { name: "Sign in to SpaceRing" })
+      await screen.findByRole("button", { name: "Sign in to Houflow" })
     )
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith("SRN could not be reached.")
@@ -292,9 +292,9 @@ describe("SrnAccountCard", () => {
     )
   })
 
-  /** This account is the one SpaceRing's relay uses: signing it out drops
+  /** This account is the one Houflow's relay uses: signing it out drops
    *  the devices connected through it, so that is asked first. */
-  it("asks before signing out while SpaceRing's relay is on", async () => {
+  it("asks before signing out while Houflow's relay is on", async () => {
     relayApi.getLocalRelayStatus.mockResolvedValue({
       links: [{ id: "srn", kind: "srn", enabled: true }],
     })
@@ -310,7 +310,7 @@ describe("SrnAccountCard", () => {
     await user.click(more)
     await user.click(await screen.findByRole("menuitem", { name: "Sign out" }))
     const dialog = await screen.findByRole("alertdialog")
-    expect(dialog).toHaveTextContent("Sign out of SpaceRing?")
+    expect(dialog).toHaveTextContent("Sign out of Houflow?")
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }))
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
     expect(api.signOutSrnInstance).not.toHaveBeenCalled()
@@ -331,7 +331,7 @@ describe("SrnAccountCard", () => {
     instance.way = "elsewhere"
     renderCard()
     expect(
-      await screen.findByText("Manage the SpaceRing account on the computer")
+      await screen.findByText("Manage the Houflow account on the computer")
     ).toBeInTheDocument()
     expect(api.getSrnInstanceAccount).not.toHaveBeenCalled()
   })

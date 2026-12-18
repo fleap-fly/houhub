@@ -252,7 +252,7 @@
   "SystemSettings": {
     "loading": "載入中...",
     "sectionTitle": "系統管理",
-    "sectionDescription": "管理 SpaceRing 帳號、應用程式升級、開機自動啟動、網路代理與語言偏好。",
+    "sectionDescription": "管理 Houflow 帳號、應用程式升級、開機自動啟動、網路代理與語言偏好。",
     "autostartTitle": "開機自動啟動",
     "autostartDescription": "登入這台電腦後自動啟動，不必每次手動開啟。",
     "autostartSaveFailed": "開機自動啟動設定儲存失敗：{message}",
@@ -2794,14 +2794,14 @@
         "offHint": "開啟後可以在手機上看進度、回覆智能體、核准權限請求。",
         "attention": "{name}需要處理",
         "connecting": "正在連線…",
-        "spaceRing": "SpaceRing",
-        "srnWithRegion": "SpaceRing（{region}）",
-        "srnRelay": "SpaceRing 中繼",
+        "spaceRing": "Houflow",
+        "srnWithRegion": "Houflow（{region}）",
+        "srnRelay": "Houflow 中繼",
         "relays": "中繼",
         "recommended": "推薦",
         "problem": {
-          "srnSignedOut": "SpaceRing 未登入，經 SpaceRing 的裝置連不上。",
-          "srnScope": "SpaceRing 需要重新授權，經 SpaceRing 的裝置連不上。",
+          "srnSignedOut": "Houflow 未登入，經 Houflow 的裝置連不上。",
+          "srnScope": "Houflow 需要重新授權，經 Houflow 的裝置連不上。",
           "relay": "{name}：{reason}",
           "noRelay": "沒有能連上的中繼，經中繼的裝置連不上。",
           "portInUse": "連接埠 {port} 被佔用，直接存取沒有啟動。",
@@ -2824,7 +2824,7 @@
         "onlineIn": "線上 · {region}",
         "signIn": "登入",
         "addDevice": "新增裝置",
-        "enableWithSrn": "用 SpaceRing 中繼開啟"
+        "enableWithSrn": "用 Houflow 中繼開啟"
       },
       "webService": {
         "title": "Web 服務",
@@ -4868,11 +4868,11 @@
         "draining": "中繼即將停機，正在切換…"
       },
       "linkError": {
-        "srn_signed_out": "需要登入 SpaceRing 帳號",
-        "srn_needs_scope": "需要重新授權 SpaceRing 才能使用中繼",
-        "srn_host_removed": "這台電腦已在 SpaceRing 主控台被移除；關閉後重新開啟即可再次登記",
-        "srn_host_limit": "SpaceRing 帳號的電腦數量已達上限",
-        "srn_host_taken": "這台電腦已登記在另一個 SpaceRing 帳號下",
+        "srn_signed_out": "需要登入 Houflow 帳號",
+        "srn_needs_scope": "需要重新授權 Houflow 才能使用中繼",
+        "srn_host_removed": "這台電腦已在 Houflow 主控台被移除；關閉後重新開啟即可再次登記",
+        "srn_host_limit": "Houflow 帳號的電腦數量已達上限",
+        "srn_host_taken": "這台電腦已登記在另一個 Houflow 帳號下",
         "key_rejected": "存取金鑰被拒絕，請重新貼上中繼連結",
         "not_a_relay": "不是 houhub-relay，或版本不相容",
         "unreachable": "連不上中繼，正在重試…",
@@ -4909,18 +4909,18 @@
         "linkHint": "貼上中繼首次啟動時印出的連結。"
       },
       "hosted": {
-        "shortName": "SpaceRing 中繼",
+        "shortName": "Houflow 中繼",
         "recommended": "推薦",
-        "switchLabel": "SpaceRing 中繼",
+        "switchLabel": "Houflow 中繼",
         "needsScope": "已登入 {name}，但還沒授權使用中繼",
         "needsScopeAnonymous": "已登入，但還沒授權使用中繼",
         "reauthorize": "重新授權",
         "off": "已關閉",
         "tierFree": "免費版",
         "tierPaid": "付費版",
-        "name": "SpaceRing 中繼",
+        "name": "Houflow 中繼",
         "unavailable": "讀不到中繼狀態。",
-        "signInToUse": "登入 SpaceRing 後即可使用",
+        "signInToUse": "登入 Houflow 後即可使用",
         "signingIn": "請在瀏覽器中完成登入",
         "signInAndTurnOn": "登入並開啟",
         "signInExpired": "登入已失效",
@@ -4928,11 +4928,11 @@
         "limits": "最多 {hosts} 台電腦，每台最多 {devices} 個裝置",
         "account": "帳號",
         "manageAccount": "在系統設定中管理",
-        "details": "SpaceRing 中繼設定"
+        "details": "Houflow 中繼設定"
       },
       "region": {
         "label": "地區",
-        "selectLabel": "SpaceRing 地區",
+        "selectLabel": "Houflow 地區",
         "placeholder": "選擇地區",
         "rtt": "{ms} ms",
         "unreachable": "無法連線",
@@ -4957,33 +4957,33 @@
         "refreshHint": "重新測量這台電腦到各地區的延遲"
       },
       "commandError": {
-        "srn_signed_out": "請先登入 SpaceRing。",
-        "srn_needs_scope": "需要重新授權 SpaceRing 才能使用中繼。",
-        "srn_host_removed": "這台電腦已在 SpaceRing 主控台被移除。",
-        "srn_host_limit": "SpaceRing 帳號的電腦數量已達上限。",
-        "srn_host_taken": "這台電腦已登記在另一個 SpaceRing 帳號下。",
+        "srn_signed_out": "請先登入 Houflow。",
+        "srn_needs_scope": "需要重新授權 Houflow 才能使用中繼。",
+        "srn_host_removed": "這台電腦已在 Houflow 主控台被移除。",
+        "srn_host_limit": "Houflow 帳號的電腦數量已達上限。",
+        "srn_host_taken": "這台電腦已登記在另一個 Houflow 帳號下。",
         "key_rejected": "存取金鑰被拒絕，請重新貼上中繼連結。",
         "not_a_relay": "不是 houhub-relay，或版本不相容。",
         "unreachable": "連不上中繼，請檢查網路後重試。",
         "other": "中繼暫時無法完成這項操作，請重試。",
-        "srn_region_unknown": "這個 SpaceRing 地區已不再提供，請選擇其他地區。",
-        "srn_region_retired": "這個 SpaceRing 地區即將下線，不能再選，請選擇其他地區。",
+        "srn_region_unknown": "這個 Houflow 地區已不再提供，請選擇其他地區。",
+        "srn_region_retired": "這個 Houflow 地區即將下線，不能再選，請選擇其他地區。",
         "relay_unavailable": "中繼功能還在啟動，請稍後再試。",
         "shared_token_required": "這個瀏覽器是以已加入的裝置身分登入的，不能變更誰可以連線。這需要存取權杖本身，或在執行 HouHub 的電腦上操作。",
         "not_found": "它已經不在了，可能剛在別處被移除。",
         "identity_unavailable": "無法讀取這台電腦的中繼身分（鑰匙圈是否已鎖定？）。解鎖後重試。"
       },
       "enableError": {
-        "srn_signed_out": "未能開啟 SpaceRing 中繼：請先登入 SpaceRing。",
-        "srn_needs_scope": "未能開啟 SpaceRing 中繼：需要重新授權 SpaceRing 才能使用中繼。",
-        "srn_host_removed": "未能開啟 SpaceRing 中繼：這台電腦已在 SpaceRing 主控台被移除。",
-        "srn_host_limit": "未能開啟 SpaceRing 中繼：帳號的電腦數量已達上限。",
-        "srn_host_taken": "未能開啟 SpaceRing 中繼：這台電腦已登記在另一個 SpaceRing 帳號下。",
-        "key_rejected": "未能開啟 SpaceRing 中繼：中繼拒絕了這台電腦的金鑰。",
-        "not_a_relay": "未能開啟 SpaceRing 中繼：中繼版本不相容。",
-        "unreachable": "未能開啟 SpaceRing 中繼：連不上 SpaceRing，請檢查網路後重試。",
-        "other": "未能開啟 SpaceRing 中繼，請稍後重試。",
-        "identity_unavailable": "未能開啟 SpaceRing 中繼：無法讀取這台電腦的中繼身分（鑰匙圈是否已鎖定？）。"
+        "srn_signed_out": "未能開啟 Houflow 中繼：請先登入 Houflow。",
+        "srn_needs_scope": "未能開啟 Houflow 中繼：需要重新授權 Houflow 才能使用中繼。",
+        "srn_host_removed": "未能開啟 Houflow 中繼：這台電腦已在 Houflow 主控台被移除。",
+        "srn_host_limit": "未能開啟 Houflow 中繼：帳號的電腦數量已達上限。",
+        "srn_host_taken": "未能開啟 Houflow 中繼：這台電腦已登記在另一個 Houflow 帳號下。",
+        "key_rejected": "未能開啟 Houflow 中繼：中繼拒絕了這台電腦的金鑰。",
+        "not_a_relay": "未能開啟 Houflow 中繼：中繼版本不相容。",
+        "unreachable": "未能開啟 Houflow 中繼：連不上 Houflow，請檢查網路後重試。",
+        "other": "未能開啟 Houflow 中繼，請稍後重試。",
+        "identity_unavailable": "未能開啟 Houflow 中繼：無法讀取這台電腦的中繼身分（鑰匙圈是否已鎖定？）。"
       }
     },
     "advanced": {
@@ -5085,37 +5085,37 @@
       "label": "遠端存取狀態",
       "add": "新增裝置",
       "offTitle": "還沒有開啟遠端存取",
-      "offDescription": "開啟後，可以在手機或其他電腦上繼續使用這台電腦上的 HouHub。推薦 SpaceRing 中繼：任何網路都能用，端對端加密，不用開放連接埠。",
-      "turnOnSrn": "用 SpaceRing 中繼開啟",
+      "offDescription": "開啟後，可以在手機或其他電腦上繼續使用這台電腦上的 HouHub。推薦 Houflow 中繼：任何網路都能用，端對端加密，不用開放連接埠。",
+      "turnOnSrn": "用 Houflow 中繼開啟",
       "useDirect": "使用直接存取",
-      "turnOnSrnShort": "開啟 SpaceRing 中繼",
+      "turnOnSrnShort": "開啟 Houflow 中繼",
       "inUse": "{count} 台裝置正在使用",
       "noneInUse": "現在沒有裝置在用",
       "noneAdded": "還沒有新增裝置",
       "anyNetworkTitle": "任何網路都能存取這台電腦",
       "via": "經 {methods}",
-      "viaSrnRegion": "SpaceRing 中繼（{region}）",
+      "viaSrnRegion": "Houflow 中繼（{region}）",
       "directOnlyTitle": "只能透過直接存取連線",
       "directOnly": "離開這個網路（且沒有設定自己的網域）就連不上",
       "unreachableTitle": "其他裝置現在無法存取這台電腦",
       "connecting": "已開啟的中繼還沒有連通",
       "issue": {
-        "signInTitle": "SpaceRing 中繼需要重新登入",
-        "signIn": "SpaceRing 登入已失效，經它的裝置現在連不上",
-        "scopeTitle": "SpaceRing 中繼需要重新授權",
+        "signInTitle": "Houflow 中繼需要重新登入",
+        "signIn": "Houflow 登入已失效，經它的裝置現在連不上",
+        "scopeTitle": "Houflow 中繼需要重新授權",
         "scope": "登入還沒有授權使用中繼，經它的裝置現在連不上",
-        "regionTitle": "SpaceRing 中繼需要更換地區",
-        "stoppedTitle": "SpaceRing 中繼已停止"
+        "regionTitle": "Houflow 中繼需要更換地區",
+        "stoppedTitle": "Houflow 中繼已停止"
       },
       "signInAgain": "重新登入",
       "reauthorize": "重新授權",
       "chooseRegion": "選擇地區",
-      "openConsole": "開啟 SpaceRing 主控台",
-      "clockSkew": "這台電腦的時鐘與 SpaceRing 相差約 {minutes} 分鐘，配對和登入可能失敗。請在系統設定中開啟自動設定時間。"
+      "openConsole": "開啟 Houflow 主控台",
+      "clockSkew": "這台電腦的時鐘與 Houflow 相差約 {minutes} 分鐘，配對和登入可能失敗。請在系統設定中開啟自動設定時間。"
     }
   },
   "RemoteAccess": {
-    "spaceRing": "SpaceRing",
+    "spaceRing": "Houflow",
     "connect": {
       "title": "新增裝置",
       "description": "用手機掃碼，或在其他電腦的瀏覽器開啟，就能在那台裝置上使用這台電腦上的 HouHub。",
@@ -5137,7 +5137,7 @@
       "directLoopback": "直接存取現在只監聽本機（{address}），其他裝置連不上。請在設定裡把監聽位址改為所有網路介面。",
       "tokenOnComputer": "存取權杖請在這台電腦上檢視",
       "relayOffTitle": "經中繼存取沒有開啟",
-      "relayOffDetail": "在設定裡開啟 SpaceRing 或自架中繼後，就能在任何網路掃碼新增裝置。",
+      "relayOffDetail": "在設定裡開啟 Houflow 或自架中繼後，就能在任何網路掃碼新增裝置。",
       "relayNoneOnlineTitle": "現在沒有在線的中繼",
       "relayNoneOnlineDetail": "已開啟的中繼還沒連上，連上後這裡會顯示 QR 碼。",
       "relaySteps": {
@@ -5204,8 +5204,8 @@
       "answerFailed": "未能送出你的選擇，請重試。"
     },
     "srnSignOut": {
-      "title": "要登出 SpaceRing 嗎？",
-      "description": "這台電腦開著 SpaceRing 中繼。登出後，經 SpaceRing 連線的裝置會中斷，重新登入前都連不上。",
+      "title": "要登出 Houflow 嗎？",
+      "description": "這台電腦開著 Houflow 中繼。登出後，經 Houflow 連線的裝置會中斷，重新登入前都連不上。",
       "confirm": "登出",
       "cancel": "取消"
     },
@@ -14247,10 +14247,10 @@
     }
   },
   "SrnInstanceAccount": {
-    "title": "SpaceRing 帳號",
+    "title": "Houflow 帳號",
     "loading": "正在讀取登入資訊…",
     "unreadable": "無法讀取已儲存的登入",
-    "signedOutText": "登入後，這台電腦可以使用 SpaceRing 提供的服務。",
+    "signedOutText": "登入後，這台電腦可以使用 Houflow 提供的服務。",
     "srn": "SRN {srn}",
     "online": {
       "confirmed": "已線上確認",
@@ -14261,11 +14261,11 @@
     "pending": {
       "desktop": {
         "title": "請在瀏覽器中完成登入",
-        "text": "已在系統瀏覽器開啟 SpaceRing 登入頁，完成後會自動回到這裡。"
+        "text": "已在系統瀏覽器開啟 Houflow 登入頁，完成後會自動回到這裡。"
       },
       "browser": {
-        "title": "請在 SpaceRing 分頁中完成登入",
-        "text": "已在新分頁開啟 SpaceRing 登入頁，完成後這裡會自動更新。"
+        "title": "請在 Houflow 分頁中完成登入",
+        "text": "已在新分頁開啟 Houflow 登入頁，完成後這裡會自動更新。"
       },
       "completing": "正在完成登入…",
       "waiting": "等待中"
@@ -14285,22 +14285,22 @@
       }
     },
     "actions": {
-      "signIn": "登入 SpaceRing",
+      "signIn": "登入 Houflow",
       "openAgain": "重新開啟登入頁",
       "cancel": "取消",
       "checkAgain": "重新確認",
       "signOut": "登出",
       "tryAgain": "重試",
-      "console": "SpaceRing 主控台",
+      "console": "Houflow 主控台",
       "more": "帳號操作"
     },
     "manageOnComputer": {
-      "title": "SpaceRing 帳號請在電腦上管理",
-      "text": "登入、登出 SpaceRing 只能在直接開啟的 HouHub 裡操作（在執行它的電腦上，或透過直接存取），經中繼或遠端視窗存取時無法使用。"
+      "title": "Houflow 帳號請在電腦上管理",
+      "text": "登入、登出 Houflow 只能在直接開啟的 HouHub 裡操作（在執行它的電腦上，或透過直接存取），經中繼或遠端視窗存取時無法使用。"
     }
   },
   "SrnCallback": {
-    "documentTitle": "SpaceRing 登入",
+    "documentTitle": "Houflow 登入",
     "working": "正在完成登入…",
     "success": "已登入為 {name}",
     "successHint": "可以關閉這個分頁了。",

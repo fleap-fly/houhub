@@ -1,5 +1,5 @@
 //! The runtime's ports over the app's real parts: `RelayLink`s, the
-//! SpaceRing account and region config, the self-hosted relay check, the
+//! Houflow account and region config, the self-hosted relay check, the
 //! shared web runtime and the desktop's system notifications.
 
 use std::path::Path;
@@ -122,10 +122,10 @@ impl OwnRelayProbe for RelayProbe {
     }
 }
 
-// ─── SpaceRing ──────────────────────────────────────────────────────────
+// ─── Houflow ──────────────────────────────────────────────────────────
 
-/// The process's SpaceRing account (`srn::account_service()`), with the one
-/// token source every SpaceRing link of this identity shares: a node move
+/// The process's Houflow account (`srn::account_service()`), with the one
+/// token source every Houflow link of this identity shares: a node move
 /// never starts a second token request, it waits for the one in flight.
 pub struct SrnAccount {
     regions: Arc<SrnRegions>,

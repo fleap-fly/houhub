@@ -94,9 +94,9 @@ pub(crate) fn wants(events_json: &str, kind: PushKind) -> bool {
 }
 
 /// The request token's `sub`: the origin of the relay the pages come from.
-/// SpaceRing's page origin (`page_origin`) only while SpaceRing is on;
+/// Houflow's page origin (`page_origin`) only while Houflow is on;
 /// otherwise the first enabled self-hosted relay with an `https` origin, so
-/// a Host that only uses its own relay never names SpaceRing to push
+/// a Host that only uses its own relay never names Houflow to push
 /// services.
 pub(crate) fn subject_of(
     page_origin: Option<String>,
@@ -439,13 +439,13 @@ mod tests {
             subject_of(page(), true, &own),
             "https://h.kr.relay.houhub.app"
         );
-        // SpaceRing off: the first enabled self-hosted relay on https.
+        // Houflow off: the first enabled self-hosted relay on https.
         assert_eq!(
             subject_of(page(), false, &own),
             "https://relay.example.com"
         );
         assert_eq!(subject_of(None, true, &own), "https://relay.example.com");
-        // Nothing on https: never SpaceRing.
+        // Nothing on https: never Houflow.
         assert_eq!(subject_of(page(), false, &own[..2]), "https://houhub.app");
         assert_eq!(subject_of(None, false, &[]), "https://houhub.app");
         assert!(!FALLBACK_SUBJECT.contains("houflow"));

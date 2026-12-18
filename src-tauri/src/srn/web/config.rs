@@ -5,7 +5,7 @@
 //!
 //! - [`PUBLIC_URL_ENV`] — the address browsers use for this instance: an
 //!   exclusive HTTPS host name on the root path and the standard port, the
-//!   rule SpaceRing's registration script (`scripts/register-houhub-client.mjs`)
+//!   rule Houflow's registration script (`scripts/register-houhub-client.mjs`)
 //!   applies. It is what a browser's `Origin` must equal, and the only source
 //!   of the redirect address, `<public URL>/auth/srn/callback` — never `Host`,
 //!   `X-Forwarded-*` or a request parameter.
@@ -37,7 +37,7 @@ pub use crate::appimage_env::{
     SRN_CLIENT_SECRET_FILE_ENV as CLIENT_SECRET_FILE_ENV, SRN_PUBLIC_URL_ENV as PUBLIC_URL_ENV,
 };
 
-/// Where SpaceRing sends the browser back: the registered redirect is the
+/// Where Houflow sends the browser back: the registered redirect is the
 /// public URL plus this path, exactly.
 pub const CALLBACK_PATH: &str = "/auth/srn/callback";
 
@@ -77,7 +77,7 @@ pub struct WebConfig {
     pub redirect_uri: String,
     pub client_id: String,
     pub client_secret: ClientSecret,
-    /// The SpaceRing this build talks to (`harness::origin`): always
+    /// The Houflow this build talks to (`harness::origin`): always
     /// `https://houflow.com` in a release build.
     pub srn_origin: Origin,
 }
@@ -146,7 +146,7 @@ impl Settings {
         )
     }
 
-    /// From `var` (a variable's value, or none), for SpaceRing at
+    /// From `var` (a variable's value, or none), for Houflow at
     /// `srn_origin`.
     pub fn read(var: impl Fn(&str) -> Option<String>, srn_origin: Origin) -> Self {
         let value = |name: &str| var(name).filter(|value| !value.trim().is_empty());
@@ -197,7 +197,7 @@ impl Settings {
         match self {
             Self::Enabled(config) => {
                 tracing::info!(
-                    "[srn-web] SRN sign-in is on for {} (client {}, SpaceRing {})",
+                    "[srn-web] SRN sign-in is on for {} (client {}, Houflow {})",
                     config.public_origin,
                     config.client_id,
                     config.srn_origin
@@ -260,7 +260,7 @@ pub fn public_origin(raw: &str) -> Result<String, &'static str> {
     }
 }
 
-/// `houhub-web-<16–128 of A–Z a–z 0–9 _ ->`: SpaceRing's `WEB_ID`.
+/// `houhub-web-<16–128 of A–Z a–z 0–9 _ ->`: Houflow's `WEB_ID`.
 pub fn is_web_client_id(value: &str) -> bool {
     value
         .strip_prefix(WEB_CLIENT_PREFIX)
@@ -274,7 +274,7 @@ fn is_url_safe(value: &str) -> bool {
 }
 
 /// The secret, from its file: one line, 43–128 URL-safe characters (what
-/// SpaceRing's `opaque(secret, 43, 128)` accepts), white space around it
+/// Houflow's `opaque(secret, 43, 128)` accepts), white space around it
 /// ignored. Nothing of the file's content goes into an error.
 fn read_secret_file(path: &Path) -> Result<ClientSecret, Disabled> {
     let file =

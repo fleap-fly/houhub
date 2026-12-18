@@ -15,10 +15,10 @@ pub struct Model {
     /// The display name as shown (cleaned); may be empty.
     #[sea_orm(column_type = "Text")]
     pub display_name: String,
-    /// `/api/avatars/<id>/<file>` on SpaceRing, or none.
+    /// `/api/avatars/<id>/<file>` on Houflow, or none.
     #[sea_orm(column_type = "Text", nullable)]
     pub avatar_path: Option<String>,
-    /// SpaceRing's ID of the connection the token belongs to.
+    /// Houflow's ID of the connection the token belongs to.
     #[sea_orm(column_type = "Text", nullable)]
     pub connection_id: Option<String>,
     /// The SRN token (`profile:read`), sealed.

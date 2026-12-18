@@ -3,7 +3,7 @@
  * stand in for them: jsdom navigates nowhere.
  */
 
-/** This tab to `url`: SpaceRing's page, and back to `/workspace?srn=…`. */
+/** This tab to `url`: Houflow's page, and back to `/workspace?srn=…`. */
 export function sendTabTo(url: string): void {
   window.location.assign(url)
 }

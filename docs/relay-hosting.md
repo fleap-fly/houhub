@@ -6,8 +6,8 @@ and the browser (the *device*) both connect out to the relay, and the relay
 joins the two connections. Everything between device and Host is end-to-end
 encrypted; the relay only ever sees ciphertext and how many bytes pass.
 
-You can use the relay SpaceRing runs (Settings → Remote access → Relay access
-→ SpaceRing relay, signed in to SpaceRing), host your own, or both. This page
+You can use the relay Houflow runs (Settings → Remote access → Relay access
+→ Houflow relay, signed in to Houflow), host your own, or both. This page
 is about hosting your own. The wire protocol is in
 [relay-protocol.md](relay-protocol.md).
 
@@ -21,8 +21,8 @@ is about hosting your own. The wire protocol is in
 - [Options](#options)
 - [Limits](#limits)
 - [Health and metrics](#health-and-metrics)
-- [SpaceRing hosted relay (operators)](#houflow-hosted-relay-operators)
-- [Runbook (SpaceRing nodes)](#runbook-houflow-nodes)
+- [Houflow hosted relay (operators)](#houflow-hosted-relay-operators)
+- [Runbook (Houflow nodes)](#runbook-houflow-nodes)
 
 ## What you need
 
@@ -226,7 +226,7 @@ the relay's status under Remote access shows whether it signed in. An entry
 that is not a relay link, or uses plain `http://` to another computer, is
 skipped with a warning in the log. The desktop app reads the variable too.
 
-HouHub can use several relays at the same time (SpaceRing's and up to five of
+HouHub can use several relays at the same time (Houflow's and up to five of
 your own enabled at once). A device tries all of them and uses whichever connects first, so
 one relay going down does not interrupt it.
 
@@ -250,7 +250,7 @@ reaches one computer:
   each computer its own relay, on its own domain name, or use a separate
   browser profile per computer.
 
-The SpaceRing relay does not have this limit: there every computer gets its
+The Houflow relay does not have this limit: there every computer gets its
 own page address, so one browser can keep any number of them.
 
 ## What you are trusting
@@ -262,11 +262,11 @@ you type into it. So:
 
 - **Trust the operator of the relay you pair through.** For your own relay
   that is you (and whoever can change the machine or the image you run); for
-  the SpaceRing relay it is SpaceRing.
+  the Houflow relay it is Houflow.
 - **The computer's HouHub runs on the Shell's site.** The HouHub interface
   loaded through a relay runs on the same site as the Shell and its stored
   device key. Each site keeps a single computer ([one computer per relay
-  address](#one-computer-per-relay-address); on SpaceRing each computer has
+  address](#one-computer-per-relay-address); on Houflow each computer has
   its own site), so one computer's HouHub cannot reach the keys of another.
   Pairing someone else's computer still runs their HouHub in your browser:
   prefer a separate browser profile for that.
@@ -345,18 +345,18 @@ standard error; set the level with `RUST_LOG` (default `info`).
 |---|---|
 | `--listen` | Address and port for plain HTTP. Default `127.0.0.1:8080` (behind a proxy on the same machine); containers pass `0.0.0.0:8080` (the image's default command and the Compose file do). |
 | `--public-url` | The `https://` address devices and Hosts use. It is in the access-key link and must match the address users paste into HouHub. |
-| `--data-dir` | Where `relay.json` lives (created owner-only, mode 0600). Required in `access-key` mode unless `HOUHUB_RELAY_ACCESS_KEY` is set. In `srn` mode it keeps the last good SpaceRing keys and region list (`jwks.json`, `regions.json`, also 0600), loaded at start so a restart while SpaceRing is unreachable still admits Hosts. |
-| `--auth` | `access-key` (default, self-hosting) or `srn` (SpaceRing's hosted relay; see below). |
-| `--jwks-url`, `--issuer` | `srn` mode only: where SpaceRing publishes its signing keys (default `<issuer>/.well-known/houhub-relay/jwks.json`) and the issuer its tokens carry (default `https://houflow.com`). While the relay has no signing keys, or only keys last fetched more than 7 days ago, it refuses new Host logins (close code 1013); see [JWKS](#jwks). |
+| `--data-dir` | Where `relay.json` lives (created owner-only, mode 0600). Required in `access-key` mode unless `HOUHUB_RELAY_ACCESS_KEY` is set. In `srn` mode it keeps the last good Houflow keys and region list (`jwks.json`, `regions.json`, also 0600), loaded at start so a restart while Houflow is unreachable still admits Hosts. |
+| `--auth` | `access-key` (default, self-hosting) or `srn` (Houflow's hosted relay; see below). |
+| `--jwks-url`, `--issuer` | `srn` mode only: where Houflow publishes its signing keys (default `<issuer>/.well-known/houhub-relay/jwks.json`) and the issuer its tokens carry (default `https://houflow.com`). While the relay has no signing keys, or only keys last fetched more than 7 days ago, it refuses new Host logins (close code 1013); see [JWKS](#jwks). |
 | `--trust-proxy` | Take the client address from `X-Forwarded-For`. Use it only when the relay is reachable through your proxy alone (as in the Compose file); otherwise clients could pick their own address and dodge the per-address limits. |
-| `--max-devices`, `--max-conns`, `--max-bps` | Per-Host caps: paired devices (default 64), concurrent device connections (default 64), bytes per second over both directions (default 0). 0 means no limit, in both modes; in `srn` mode they cap what SpaceRing's tokens allow. |
+| `--max-devices`, `--max-conns`, `--max-bps` | Per-Host caps: paired devices (default 64), concurrent device connections (default 64), bytes per second over both directions (default 0). 0 means no limit, in both modes; in `srn` mode they cap what Houflow's tokens allow. |
 | `--max-sockets` | WebSocket connections the relay holds open at once, all kinds together (default 4096). Past it new connections get HTTP 503 before the upgrade. Size it to memory and the open-file limit (see [Limits](#limits)). |
 | `--max-preauth` | Of those, connections that have not authenticated yet, from all addresses together (default 1024). Past it: HTTP 503. |
 | `--metrics-listen` | Serve `/metrics` on this separate address (e.g. `127.0.0.1:9090`). Without it there is no `/metrics` at all; the public address answers 404. |
-| `--page-domain` | SpaceRing nodes only: the parent domain of the Hosts' page addresses (`relay.houhub.app`). The Shell's documents (`/`, other HTML pages, `/__relay/sw.js`, `/__relay/manifest.webmanifest`) are then served only for `<hostId>.<region>.<domain>` and answer 404 under any other name (the node's own, the region entry, a bare IP). Leave it unset when self-hosting. |
+| `--page-domain` | Houflow nodes only: the parent domain of the Hosts' page addresses (`relay.houhub.app`). The Shell's documents (`/`, other HTML pages, `/__relay/sw.js`, `/__relay/manifest.webmanifest`) are then served only for `<hostId>.<region>.<domain>` and answer 404 under any other name (the node's own, the region entry, a bare IP). Leave it unset when self-hosting. |
 | `healthcheck --url` | Fetches the URL (default `http://127.0.0.1:8080/healthz`, `HOUHUB_RELAY_HEALTHCHECK_URL`) and exits 0 on a 2xx answer, 1 otherwise. For container health checks: the image has no curl. |
 | `HOUHUB_RELAY_ACCESS_KEY` | Environment variable: use this access key instead of the generated one. |
-| `RELAY_REGIONS_URL` (`--regions-url`) | Environment variable or flag, SpaceRing nodes only: where to fetch the region list the relay serves at `/__relay/regions` (see [Deploying a node](#deploying-a-node)). Leave it unset when self-hosting; that path then answers 404. |
+| `RELAY_REGIONS_URL` (`--regions-url`) | Environment variable or flag, Houflow nodes only: where to fetch the region list the relay serves at `/__relay/regions` (see [Deploying a node](#deploying-a-node)). Leave it unset when self-hosting; that path then answers 404. |
 
 ## Limits
 
@@ -408,13 +408,13 @@ only as many of its devices as fit, most recently used first.
 The relay logs to standard error; Host ids in logs are shortened the same
 way.
 
-## SpaceRing hosted relay (operators)
+## Houflow hosted relay (operators)
 
-SpaceRing runs this same program in `srn` mode on several machines, the
-*nodes*, grouped into *regions*. Hosts sign in with tokens that SpaceRing
+Houflow runs this same program in `srn` mode on several machines, the
+*nodes*, grouped into *regions*. Hosts sign in with tokens that Houflow
 signs (Ed25519, JWS, valid for 6 hours) instead of an access key, and the
 token carries the account's limits (devices, concurrent connections,
-bandwidth, Hosts per account), so tiers are configured on SpaceRing, not on
+bandwidth, Hosts per account), so tiers are configured on Houflow, not on
 the relay.
 
 Users pick a region in HouHub and never see nodes. Each Host connects to one
@@ -427,7 +427,7 @@ its own API entry (`api` other than `https://houflow.com`); those parts
 use a region `cn` with `cn.houflow.com`.
 
 Everything a browser loads lives under `houhub.app`, a domain that carries no
-login and no cookies; SpaceRing's own site and API stay on `houflow.com`.
+login and no cookies; Houflow's own site and API stay on `houflow.com`.
 **Never put a site with cookies or a login on `houhub.app` or any name under
 it**: every Host's page would share a site with it.
 
@@ -445,7 +445,7 @@ it**: every Host's page would share a site with it.
 
 ### Region configuration
 
-The list of regions and nodes lives on the SpaceRing website (`RELAY_REGIONS`
+The list of regions and nodes lives on the Houflow website (`RELAY_REGIONS`
 in its `wrangler.jsonc`), which serves it at
 `https://houflow.com/api/client/v1/relay/regions`. Its format and
 validation rules are in
@@ -455,7 +455,7 @@ check them, and each rejects an invalid list whole and keeps the one it had.
 
 - **Increase `rev` on every change.** HouHub never takes a list whose `rev`
   is lower than the one it has.
-- **HouHub learns of a change** at its next start (once its SpaceRing link is
+- **HouHub learns of a change** at its next start (once its Houflow link is
   up) and, while running, at its next token (every token answer carries the
   current `regionsRev`; tokens are refreshed about every 5 hours). Nodes
   reload the list every 10 minutes.
@@ -572,7 +572,7 @@ comes through the HTTP challenge; no `tls` block):
 
 ```caddyfile
 # The region's API entry: forwards the relay API, nothing else, to the
-# main site. Requests here carry SpaceRing sign-in tokens in
+# main site. Requests here carry Houflow sign-in tokens in
 # Authorization: never add a `log` directive.
 cn.houflow.com {
 	header Strict-Transport-Security "max-age=31536000"
@@ -673,9 +673,9 @@ requests (`relay/hosts`, `relay/token`, `relay/regions`) there first, and to
 
 - **Only `/api/client/v1/relay/*`** goes to `https://houflow.com`, with
   `Host: houflow.com`; every other path answers 404. Sign-in pages and
-  every other SpaceRing request stay on the main site.
+  every other Houflow request stay on the main site.
 - **No logging of bodies or `Authorization`.** These requests carry the
-  user's SpaceRing sign-in token, and the node terminates TLS, so it sees it.
+  user's Houflow sign-in token, and the node terminates TLS, so it sees it.
   Caddy keeps no access log unless a site asks for one; do not add one, and
   do not put anything in front of it that records requests.
 - The website then sees the node's address, not the user's. It limits these
@@ -699,8 +699,8 @@ requests (`relay/hosts`, `relay/token`, `relay/regions`) there first, and to
 
 ### Adding and retiring nodes and regions
 
-Names you stop using stay SpaceRing's: never point them at a machine
-SpaceRing does not run.
+Names you stop using stay Houflow's: never point them at a machine
+Houflow does not run.
 
 **Adding a node**
 
@@ -729,7 +729,7 @@ SpaceRing does not run.
    HouHub asks users still on it to pick another region and keeps working
    meanwhile. Devices follow their computer to the new region by themselves.
 2. Some weeks later, remove it from the configuration and increase `rev`.
-   HouHub still on it stops using SpaceRing until its user picks a region.
+   HouHub still on it stops using Houflow until its user picks a region.
 3. Keep the region's entry and page addresses **for good**:
    `<region>.relay.houhub.app` and `*.<region>.relay.houhub.app`
    point at any node still running, whose certificate (Caddy site) includes
@@ -740,7 +740,7 @@ SpaceRing does not run.
 ### Before a HouHub release
 
 HouHub ships a copy of the region configuration, used until it fetches a
-newer one (and the only one it has if it never reaches SpaceRing). Before
+newer one (and the only one it has if it never reaches Houflow). Before
 every release, replace it with production's:
 
 ```bash
@@ -760,15 +760,15 @@ that HouHub ignore every production list until production's `rev` passed it.
 - Each good copy is kept in `<data>/jwks.json` with the time it was
   fetched, and loaded at start. If a fetch fails the relay keeps using the
   keys it has, from this process or from that file, so a node restarted
-  while SpaceRing is unreachable still admits Hosts.
+  while Houflow is unreachable still admits Hosts.
 - **Keys go stale after 7 days.** When the last successful fetch is more
   than 7 days old, or the relay has no keys at all, it refuses new Host
   sign-ins (close code 1013, "try again later") until a fetch succeeds;
   Hosts already online and their token refreshes are not affected. The
   gauge `houhub_relay_jwks_age_seconds` shows the age; alert well before
   7 days.
-- **Rotating the signing key** (on SpaceRing): publish the new public key in
-  the JWKS as the next key at least 1 hour before SpaceRing starts signing
+- **Rotating the signing key** (on Houflow): publish the new public key in
+  the JWKS as the next key at least 1 hour before Houflow starts signing
   with it, and keep a retired key in the JWKS until the last token it signed
   has expired, plus 5 minutes. Tokens live at most 6 hours, so a key can
   be dropped about 6 hours 5 minutes after it stopped signing.
@@ -780,11 +780,11 @@ that HouHub ignore every production list until production's `rev` passed it.
   taken for a broken publish, not a withdrawal of every key: it stops new
   sign-ins but disconnects nobody, and Hosts online keep refreshing their
   tokens against the last keys that were not empty.
-- A Host removed in the SpaceRing console stops getting tokens; it is cut off
+- A Host removed in the Houflow console stops getting tokens; it is cut off
   when its current token expires (at most 6 hours later). Plan changes take
   effect at the Host's next token, also at most 6 hours later; turning the
-  SpaceRing relay off and on again in HouHub fetches one at once.
-- **Cutting a Host off at once** (abuse only): remove it on SpaceRing, start
+  Houflow relay off and on again in HouHub fetches one at once.
+- **Cutting a Host off at once** (abuse only): remove it on Houflow, start
   signing with a new key and drop the old key from the JWKS right away.
   Within 10 minutes every node disconnects the Hosts whose token the old key
   signed; Hosts in good standing fetch a new token by themselves, the
@@ -819,7 +819,7 @@ names answer 404 for it. Alert on:
 - `houhub_relay_sockets` approaching `houhub_relay_sockets_max`, and
   `houhub_relay_rate_limited_total{scope="max_sockets"}` or
   `{scope="max_preauth"}` rising (the node turns connections away);
-- `houhub_relay_jwks_age_seconds` above a day (SpaceRing's JWKS unreachable
+- `houhub_relay_jwks_age_seconds` above a day (Houflow's JWKS unreachable
   from the node; new sign-ins stop after 7 days);
 - the container's health (`docker inspect --format '{{.State.Health.Status}}'`)
   and restarts (memory limit reached).
@@ -827,10 +827,10 @@ names answer 404 for it. Alert on:
 In `srn` mode the relay keeps nothing that needs a backup: everything it
 knows about Hosts, they send again when they reconnect. `relay-data` only
 holds the last JWKS and region list, which let a restart admit Hosts while
-SpaceRing is unreachable; keep the volume, but a fresh one is fetched again
+Houflow is unreachable; keep the volume, but a fresh one is fetched again
 at start.
 
-## Runbook (SpaceRing nodes)
+## Runbook (Houflow nodes)
 
 Every region currently has two nodes (`kr-1`/`kr-2`, `jp-1`/`jp-2`,
 `us-1`/`us-2`). A node that goes down moves its Hosts to the other node of
@@ -884,7 +884,7 @@ Then pair a real device through the region and open HouHub on it.
    first, then remove it.
 3. **`relay-data`:** copying it is optional (it holds the last JWKS and
    region list); without it the node fetches both at start, which needs
-   SpaceRing up.
+   Houflow up.
 4. **DNS:** point the node's own record (`kr-1.relay.houhub.app`), and its
    address in the region entry, the page wildcard and the API entry if any,
    at the new machine. With a 300 s TTL, clients follow within minutes.
@@ -894,7 +894,7 @@ Then pair a real device through the region and open HouHub on it.
    reissue the token if the old machine is not under your control).
 
 Hosts reconnect by themselves; nothing has to be done in HouHub or on
-SpaceRing. The node's `url` is unchanged, so the region configuration stays
+Houflow. The node's `url` is unchanged, so the region configuration stays
 as it is.
 
 ### A signing key leaked
@@ -902,7 +902,7 @@ as it is.
 The leaked key can sign tokens for any Host with any limits until relays
 stop trusting it.
 
-1. On SpaceRing: generate a new key, publish it in the JWKS, start signing
+1. On Houflow: generate a new key, publish it in the JWKS, start signing
    with it, and **remove the leaked key from the JWKS at once** (skip the
    usual 1 hour overlap).
 2. Within 10 minutes (the JWKS refresh) every node refuses tokens from the
@@ -931,22 +931,22 @@ stop trusting it.
 4. One node at a time; in a single-node region its devices are away for the
    drain plus the restart, so prefer a quiet hour.
 
-### SpaceRing is down
+### Houflow is down
 
-- **Do not restart nodes while SpaceRing is unreachable** unless you have
+- **Do not restart nodes while Houflow is unreachable** unless you have
   to. Hosts online stay online; Hosts reconnecting are admitted with the
   keys the node holds.
 - From relay 0.1.2 a restart is survivable: the node loads the last JWKS
   and region list from `relay-data` and admits Hosts with keys up to 7 days
   old. Never `docker compose down -v` (it deletes that volume) and never
-  start a node on a fresh volume while SpaceRing is down: with no keys it
-  refuses every sign-in (1013) until SpaceRing is back.
+  start a node on a fresh volume while Houflow is down: with no keys it
+  refuses every sign-in (1013) until Houflow is back.
 - HouHub itself cannot fetch new tokens meanwhile; tokens last 6 hours, so a
   longer outage takes Hosts offline one by one regardless of the relays.
 
 ### Capacity
 
-Measured on a SpaceRing node (1 vCPU, 1 GB RAM with swap, relay 0.1.3
+Measured on a Houflow node (1 vCPU, 1 GB RAM with swap, relay 0.1.3
 behind Caddy 2.11.9) with synthetic Hosts and devices over the real TLS
 path. A device connection holds two relay sockets and two WebSockets
 proxied by Caddy.
@@ -964,7 +964,7 @@ proxied by Caddy.
   Established tunnels kept working.
 - A Host's own limits refuse cleanly (close code 4413).
 
-So every SpaceRing node runs with:
+So every Houflow node runs with:
 
 ```bash
 # conntrack: the module at boot, then the larger table

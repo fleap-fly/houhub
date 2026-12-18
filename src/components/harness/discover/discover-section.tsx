@@ -88,7 +88,7 @@ function pendingDetail(itemRef: string): DiscoverDetailState {
 }
 
 /**
- * The Discover section: the SpaceRing Harness catalog, browsed from inside
+ * The Discover section: the Houflow Harness catalog, browsed from inside
  * HouHub.
  *
  * It is one of two screens at a time — the list, or one item's detail in its

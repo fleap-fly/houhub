@@ -128,7 +128,7 @@ describe("relay-text", () => {
   })
 
   /** A failed turn-on is not a link that is retrying. */
-  it("says a failed turn-on of SpaceRing as such", () => {
+  it("says a failed turn-on of Houflow as such", () => {
     const unreachable = {
       code: "network_error",
       message: "m",
@@ -193,7 +193,7 @@ describe("relay-text", () => {
       excludedFrom: [{ relayId: "srn", reason: "over_limit" }],
       push: false,
     }
-    const srn = link({ id: "srn", kind: "srn", name: "SpaceRing" })
+    const srn = link({ id: "srn", kind: "srn", name: "Houflow" })
     expect(deviceQuotaNote(device, status([srn, link()]), t)).toBe(
       'devices.paired.onlyVia:{"relays":"Home","excluded":"relay.hosted.shortName"}'
     )
@@ -222,9 +222,9 @@ describe("relay-text", () => {
     )
   })
 
-  it("puts first what stops SpaceRing until the user acts", () => {
+  it("puts first what stops Houflow until the user acts", () => {
     const srn = (overrides: Partial<RelayLinkStatus> = {}) =>
-      link({ id: "srn", kind: "srn", name: "SpaceRing", ...overrides })
+      link({ id: "srn", kind: "srn", name: "Houflow", ...overrides })
     const off = status([srn({ enabled: false })])
     expect(srnIssueOf({ ...off, srn: { ...off.srn, signedIn: false } })).toBe(
       null

@@ -1,20 +1,20 @@
-//! SpaceRing's relay regions: which regions exist, the entry each one's
-//! SpaceRing requests may go through, and the relay nodes in each.
+//! Houflow's relay regions: which regions exist, the entry each one's
+//! Houflow requests may go through, and the relay nodes in each.
 //!
 //! The config ships with HouHub (`srn_regions.json`, refreshed from
-//! SpaceRing before each release) and is fetched again from SpaceRing while
+//! Houflow before each release) and is fetched again from Houflow while
 //! HouHub runs; the last one fetched is kept in the database. The one in
 //! effect is whichever of the built-in and the kept one has the higher
 //! `rev`, so a newer release's config replaces an older kept one.
 //!
 //! A fetched config is used only when it is valid as a whole
-//! (`houhub_relay_proto::validate_regions`: every node is under SpaceRing's
+//! (`houhub_relay_proto::validate_regions`: every node is under Houflow's
 //! domain, so relay tokens only ever go there) and its `rev` is not lower
 //! than the one in effect. Anything else keeps the config in effect.
 //!
-//! When it is fetched: the first time the SpaceRing link is ready in this
+//! When it is fetched: the first time the Houflow link is ready in this
 //! process, when a relay token names a newer `regionsRev`, and when the
-//! person asks (refresh, opening the region picker, turning SpaceRing's
+//! person asks (refresh, opening the region picker, turning Houflow's
 //! relay on) — those last ones merged, and at most one per
 //! [`MANUAL_REFRESH_MIN_GAP`].
 
@@ -62,12 +62,12 @@ pub const PING_PARALLEL: usize = 4;
 /// Why the region config is being fetched.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RefreshTrigger {
-    /// The SpaceRing link became ready; acts once per process.
+    /// The Houflow link became ready; acts once per process.
     FirstReady,
     /// A relay token named this config revision; acts only when it is newer
     /// than the one in effect.
     RegionsRev(u64),
-    /// The person asked (refresh, the region picker, turning SpaceRing's
+    /// The person asked (refresh, the region picker, turning Houflow's
     /// relay on).
     Manual,
 }
@@ -111,7 +111,7 @@ pub trait RegionsBackend: Send + Sync + 'static {
 /// The relay region config in effect, and its refreshes.
 pub struct SrnRegions {
     rules: RegionRules,
-    /// The SpaceRing origin asked after the selected region's entry.
+    /// The Houflow origin asked after the selected region's entry.
     main_api: String,
     backend: Arc<dyn RegionsBackend>,
     config: watch::Sender<Arc<RegionsConfig>>,
@@ -135,7 +135,7 @@ struct State {
 }
 
 impl SrnRegions {
-    /// The store over the app's database and SpaceRing: the built-in or the
+    /// The store over the app's database and Houflow: the built-in or the
     /// kept config, whichever has the higher `rev`, under
     /// [`configured_rules`].
     pub async fn load(db: DatabaseConnection) -> Arc<Self> {
@@ -148,7 +148,7 @@ impl SrnRegions {
     }
 
     /// [`Self::load`] over any backend and rules; `main_api` is the
-    /// SpaceRing origin asked after the selected region's entry.
+    /// Houflow origin asked after the selected region's entry.
     pub async fn load_with(
         backend: Arc<dyn RegionsBackend>,
         rules: RegionRules,
@@ -222,7 +222,7 @@ impl SrnRegions {
         self.config.subscribe()
     }
 
-    /// Fetches the config from SpaceRing — the `selected` region's entry
+    /// Fetches the config from Houflow — the `selected` region's entry
     /// first, then the main site, then the other regions' entries — and puts
     /// it in effect when it is valid and its `rev` is not lower than the one
     /// in effect. Returns when done, or at once when `trigger` does not call
@@ -276,7 +276,7 @@ impl SrnRegions {
         let fetched = self.backend.fetch(origins).await.and_then(|body| {
             parse_regions(&body, &self.rules).map_err(|error| {
                 format!(
-                    "the relay region config SpaceRing sent is not valid: {}",
+                    "the relay region config Houflow sent is not valid: {}",
                     error.0
                 )
             })
@@ -298,7 +298,7 @@ impl SrnRegions {
         let in_effect = self.current().rev;
         if rev < in_effect {
             tracing::info!(
-                "[relay] SpaceRing sent relay region config rev {rev}, older than rev {in_effect}; kept"
+                "[relay] Houflow sent relay region config rev {rev}, older than rev {in_effect}; kept"
             );
             return;
         }
@@ -393,11 +393,11 @@ impl SrnRegions {
     }
 }
 
-/// The rules a config is checked against: SpaceRing's production rules, or
+/// The rules a config is checked against: Houflow's production rules, or
 /// — only in a debug build with `HOUHUB_SRN_RELAY_SUFFIX` set, as for the
 /// relay token's own rule — that suffix for the nodes and `shellDomain`
-/// (the regional APIs stay under SpaceRing's API domain), the build's
-/// SpaceRing origin as the main site, and plain HTTP to loopback allowed.
+/// (the regional APIs stay under Houflow's API domain), the build's
+/// Houflow origin as the main site, and plain HTTP to loopback allowed.
 pub fn configured_rules() -> RegionRules {
     match relay_suffix_override() {
         Some(relay_suffix) => RegionRules {
@@ -431,7 +431,7 @@ fn fetch_order(config: &RegionsConfig, selected: Option<&str>, main_api: &str) -
         .collect()
 }
 
-/// The app's database and SpaceRing.
+/// The app's database and Houflow.
 struct LiveBackend {
     db: DatabaseConnection,
 }
@@ -453,7 +453,7 @@ impl RegionsBackend for LiveBackend {
                 .await
                 .map_err(|error| match error {
                     SrnError::Network(detail) => {
-                        format!("SpaceRing could not be reached: {detail}")
+                        format!("Houflow could not be reached: {detail}")
                     }
                     other => other.to_string(),
                 })
@@ -484,7 +484,7 @@ impl RegionsBackend for LiveBackend {
 
     fn ping(&self, url: String, timeout: Duration) -> BoxFuture<'_, Option<Duration>> {
         Box::pin(async move {
-            // The SpaceRing API's client: the user's proxy, HTTPS only, no
+            // The Houflow API's client: the user's proxy, HTTPS only, no
             // redirect followed, no cookies, nothing sent twice.
             let client = crate::harness::client::account_api_client(true).ok()?;
             let started = std::time::Instant::now();
@@ -748,7 +748,7 @@ mod tests {
         let regions = store(&backend).await;
         let changes = regions.subscribe();
         for answer in [
-            // a node outside SpaceRing's domain
+            // a node outside Houflow's domain
             config_json(9, &[("jp", "https://evil.example.com")]),
             "not json".to_string(),
             json!({ "v": 2, "rev": 9, "regions": [] }).to_string(),
@@ -758,11 +758,11 @@ mod tests {
             assert_eq!(*regions.current(), builtin_config());
             assert!(regions.snapshot().refresh_error.is_some());
         }
-        backend.push_answer(Err("SpaceRing could not be reached".into()));
+        backend.push_answer(Err("Houflow could not be reached".into()));
         regions.refresh(RefreshTrigger::RegionsRev(9), None).await;
         assert_eq!(
             regions.snapshot().refresh_error.as_deref(),
-            Some("SpaceRing could not be reached")
+            Some("Houflow could not be reached")
         );
         assert!(!changes.has_changed().unwrap());
         assert!(backend.saved().is_empty());

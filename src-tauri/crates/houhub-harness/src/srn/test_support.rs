@@ -1,4 +1,4 @@
-//! A stand-in for SpaceRing's account API, for tests: an HTTP server on
+//! A stand-in for Houflow's account API, for tests: an HTTP server on
 //! loopback, started inside each test, that behaves like `api/clients/` — it
 //! issues request IDs, codes and tokens, checks PKCE and the redirect, revokes
 //! on logout and on a code presented twice — and answers whatever a test
@@ -33,10 +33,10 @@ use super::client::{CodeExchange, CreatedLogin, Grant, LoginRequest, SrnApi};
 use super::pkce::{AuthCode, FlowSecret};
 use crate::harness::origin::Origin;
 
-/// What the stand-in answers a request with, instead of what SpaceRing would.
+/// What the stand-in answers a request with, instead of what Houflow would.
 #[derive(Debug, Clone)]
 pub enum Reply {
-    /// As SpaceRing would.
+    /// As Houflow would.
     Normal,
     /// 200 with this JSON.
     Json(Value),
@@ -48,7 +48,7 @@ pub enum Reply {
     Redirect(String),
     /// This status, media type and body.
     Text(u16, &'static str, String),
-    /// As SpaceRing would, after this long.
+    /// As Houflow would, after this long.
     Slow(Duration),
     /// This reply, after this long.
     Late(Duration, Box<Reply>),
@@ -128,7 +128,7 @@ pub const USER_SRN: u64 = 10_000;
 /// The region config revision the stand-in serves, and names in its tokens.
 pub const RELAY_REGIONS_REV: u64 = 2;
 
-/// The region config the stand-in serves, in SpaceRing's shape.
+/// The region config the stand-in serves, in Houflow's shape.
 pub fn relay_regions_json() -> Value {
     json!({
         "v": 1,
@@ -368,7 +368,7 @@ impl MockSrn {
         callback(&state.logins[index].body, &[("error", "access_denied")])
     }
 
-    /// Approving the `index`-th login request of a web sign-in: SpaceRing
+    /// Approving the `index`-th login request of a web sign-in: Houflow
     /// sends the browser to `<redirect>#code=…&state=…`. The code and the
     /// state, as that page reads them from the fragment.
     pub fn approve_web_nth(&self, index: usize) -> (String, String) {
@@ -448,7 +448,7 @@ impl MockSrn {
         .expect("the exchange")
     }
 
-    /// A token SpaceRing issued outside any flow, as if signed in before
+    /// A token Houflow issued outside any flow, as if signed in before
     /// the relay's scope existed.
     pub fn issue_token(&self) -> String {
         self.issue_token_scoped("profile:read")
@@ -674,7 +674,7 @@ fn as_houflow(state: &Arc<Mutex<State>>, seen: &Seen) -> Response {
                 .get(&token)
                 .copied()
                 .filter(|(_, works)| *works);
-            // The scope the connection holds, as SpaceRing answers it.
+            // The scope the connection holds, as Houflow answers it.
             let scope = state
                 .token_scopes
                 .get(&token)

@@ -37,7 +37,7 @@ const IMMEDIATE_SPACING: Duration = Duration::from_secs(30);
 const MIN_REFRESH_SPACING: Duration = Duration::from_secs(10);
 /// A failed token fetch for `auth.refresh` is tried again after a
 /// full-jitter wait whose window starts here and doubles up to
-/// [`REFRESH_RETRY_MAX`] (at least SpaceRing's `Retry-After`).
+/// [`REFRESH_RETRY_MAX`] (at least Houflow's `Retry-After`).
 const REFRESH_RETRY_FIRST: Duration = Duration::from_secs(15);
 const REFRESH_RETRY_MAX: Duration = Duration::from_secs(300);
 /// A replaced session that had been online for less than this most likely
@@ -172,7 +172,7 @@ impl Runner {
             }
             let retry_after = ending.error.as_ref().and_then(|error| error.retry_after);
             let delay = if ending.retry == Retry::Draining {
-                // Refused because it drains: SpaceRing's driver hears it as
+                // Refused because it drains: Houflow's driver hears it as
                 // a drain and moves on; a self-hosted relay is retried.
                 if let Some(error) = &ending.error {
                     tracing::info!(link = %self.id, %error, attempt, "[relay] the relay drains; retrying later");
@@ -245,8 +245,8 @@ impl Runner {
                 Ok((Credential::AccessKey { key: key.clone() }, None))
             }
             LinkCredential::Srn(source) => {
-                // Checked before SpaceRing is even asked: a token never goes
-                // to a relay outside SpaceRing's own domain.
+                // Checked before Houflow is even asked: a token never goes
+                // to a relay outside Houflow's own domain.
                 if !source.relay_allowed(&self.origin) {
                     return Err(not_houflow());
                 }
@@ -515,7 +515,7 @@ impl Runner {
                             }
                         }
                         Err(error) if error.is_terminal() => {
-                            tracing::warn!(link = %self.id, %error, "[relay] SpaceRing refused a new relay token");
+                            tracing::warn!(link = %self.id, %error, "[relay] Houflow refused a new relay token");
                             close_politely(socket, NORMAL_CLOSE, "signed out").await;
                             return Ending::failed(error, Retry::Stop);
                         }
@@ -536,7 +536,7 @@ impl Runner {
 fn not_houflow() -> LinkError {
     LinkError::new(
         error_code::OTHER,
-        "this relay is not under SpaceRing's domain; no token is sent to it",
+        "this relay is not under Houflow's domain; no token is sent to it",
     )
 }
 

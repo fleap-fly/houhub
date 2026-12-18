@@ -1,5 +1,5 @@
 //! SRN relay tokens: compact JWS signed with EdDSA (Ed25519), verified
-//! against the SpaceRing JWKS.
+//! against the Houflow JWKS.
 //!
 //! Only what the protocol needs is implemented, on purpose: `alg` must be
 //! exactly `EdDSA`, `kid` is required, any `crit` is rejected, and `typ`,
@@ -154,7 +154,7 @@ pub enum Audience {
 pub struct RelayClaims {
     pub iss: String,
     pub aud: Audience,
-    /// The SpaceRing account, as a canonical decimal `u64` (no sign, no
+    /// The Houflow account, as a canonical decimal `u64` (no sign, no
     /// leading zeros).
     pub sub: String,
     /// The `hostId` the token was issued for; must be a well-formed `hostId`.
@@ -210,7 +210,7 @@ pub fn token_kid(token: &str) -> Option<String> {
     parts.header.get("kid")?.as_str().map(str::to_owned)
 }
 
-/// Whether `sub` is a SpaceRing number in canonical decimal form.
+/// Whether `sub` is a Houflow number in canonical decimal form.
 fn is_valid_subject(sub: &str) -> bool {
     sub.parse::<u64>()
         .is_ok_and(|number| number.to_string() == sub)
@@ -304,7 +304,7 @@ pub fn sign_compact(header: &Value, payload: &[u8], key: &ed25519_dalek::Signing
     format!("{signing_input}.{}", b64u_encode(signature.to_bytes()))
 }
 
-/// Mints a relay token the way SpaceRing does (`{"alg":"EdDSA","kid","typ":"JWT"}`).
+/// Mints a relay token the way Houflow does (`{"alg":"EdDSA","kid","typ":"JWT"}`).
 #[cfg(any(test, feature = "test-utils"))]
 pub fn sign_relay_token(
     claims: &RelayClaims,
@@ -406,7 +406,7 @@ mod tests {
         long.exp = long.iat + TOKEN_MAX_LIFETIME_SECS + 1;
         let token = sign_relay_token(&long, "k1", &key());
         assert_eq!(verify(&token), Err(TokenError::LifetimeTooLong));
-        // A 6-hour token (what SpaceRing issues) is the longest accepted.
+        // A 6-hour token (what Houflow issues) is the longest accepted.
         assert_eq!(TOKEN_MAX_LIFETIME_SECS, 21_600);
         long.exp = long.iat + TOKEN_MAX_LIFETIME_SECS;
         let token = sign_relay_token(&long, "k1", &key());

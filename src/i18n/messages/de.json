@@ -252,7 +252,7 @@
   "SystemSettings": {
     "loading": "Wird geladen...",
     "sectionTitle": "Systemverwaltung",
-    "sectionDescription": "Verwalte dein SpaceRing-Konto, App-Updates, den Autostart beim Anmelden, den Netzwerk-Proxy und die Spracheinstellungen.",
+    "sectionDescription": "Verwalte dein Houflow-Konto, App-Updates, den Autostart beim Anmelden, den Netzwerk-Proxy und die Spracheinstellungen.",
     "autostartTitle": "Beim Anmelden starten",
     "autostartDescription": "Startet automatisch, nachdem Sie sich an diesem Computer angemeldet haben.",
     "autostartSaveFailed": "Autostart-Einstellungen konnten nicht gespeichert werden: {message}",
@@ -2794,14 +2794,14 @@
         "offHint": "Schalte ihn ein, um vom Handy aus den Fortschritt zu verfolgen, Agenten zu antworten und Berechtigungsanfragen zu genehmigen.",
         "attention": "{name} braucht Aufmerksamkeit",
         "connecting": "Verbinde…",
-        "spaceRing": "SpaceRing",
-        "srnWithRegion": "SpaceRing ({region})",
-        "srnRelay": "SpaceRing-Relay",
+        "spaceRing": "Houflow",
+        "srnWithRegion": "Houflow ({region})",
+        "srnRelay": "Houflow-Relay",
         "relays": "Relays",
         "recommended": "Empfohlen",
         "problem": {
-          "srnSignedOut": "Du bist bei SpaceRing abgemeldet, daher können sich Geräte nicht darüber verbinden.",
-          "srnScope": "SpaceRing muss erneut autorisiert werden, damit sich Geräte darüber verbinden können.",
+          "srnSignedOut": "Du bist bei Houflow abgemeldet, daher können sich Geräte nicht darüber verbinden.",
+          "srnScope": "Houflow muss erneut autorisiert werden, damit sich Geräte darüber verbinden können.",
           "relay": "{name}: {reason}",
           "noRelay": "Kein Relay ist erreichbar, daher können sich Geräte nicht über eines verbinden.",
           "portInUse": "Port {port} ist belegt, daher wurde der Direktzugriff nicht gestartet.",
@@ -2824,7 +2824,7 @@
         "onlineIn": "Online · {region}",
         "signIn": "Anmelden",
         "addDevice": "Gerät hinzufügen",
-        "enableWithSrn": "Mit SpaceRing-Relay einschalten"
+        "enableWithSrn": "Mit Houflow-Relay einschalten"
       },
       "webService": {
         "title": "Webdienst",
@@ -4868,11 +4868,11 @@
         "draining": "Relay fährt herunter, wechsle…"
       },
       "linkError": {
-        "srn_signed_out": "Anmeldung bei SpaceRing nötig",
-        "srn_needs_scope": "SpaceRing muss für das Relay erneut autorisiert werden",
-        "srn_host_removed": "Dieser Computer wurde in der SpaceRing-Konsole entfernt; aus- und wieder einschalten, um ihn erneut zu registrieren",
-        "srn_host_limit": "Dein SpaceRing-Tarif hat keinen Platz für einen weiteren Computer",
-        "srn_host_taken": "Dieser Computer ist bei einem anderen SpaceRing-Konto registriert",
+        "srn_signed_out": "Anmeldung bei Houflow nötig",
+        "srn_needs_scope": "Houflow muss für das Relay erneut autorisiert werden",
+        "srn_host_removed": "Dieser Computer wurde in der Houflow-Konsole entfernt; aus- und wieder einschalten, um ihn erneut zu registrieren",
+        "srn_host_limit": "Dein Houflow-Tarif hat keinen Platz für einen weiteren Computer",
+        "srn_host_taken": "Dieser Computer ist bei einem anderen Houflow-Konto registriert",
         "key_rejected": "Zugriffsschlüssel abgelehnt; füge den Relay-Link erneut ein",
         "not_a_relay": "Kein houhub-relay oder eine inkompatible Version",
         "unreachable": "Relay nicht erreichbar; neuer Versuch…",
@@ -4909,18 +4909,18 @@
         "linkHint": "Füge den Link ein, den das Relay beim ersten Start ausgegeben hat."
       },
       "hosted": {
-        "shortName": "SpaceRing-Relay",
+        "shortName": "Houflow-Relay",
         "recommended": "Empfohlen",
-        "switchLabel": "SpaceRing-Relay",
+        "switchLabel": "Houflow-Relay",
         "needsScope": "Angemeldet als {name}, aber noch nicht für das Relay autorisiert",
         "needsScopeAnonymous": "Angemeldet, aber noch nicht für das Relay autorisiert",
         "reauthorize": "Erneut autorisieren",
         "off": "Aus",
         "tierFree": "Kostenlos",
         "tierPaid": "Bezahlt",
-        "name": "SpaceRing-Relay",
+        "name": "Houflow-Relay",
         "unavailable": "Der Relay-Status konnte nicht gelesen werden.",
-        "signInToUse": "Melde dich bei SpaceRing an, um es zu nutzen",
+        "signInToUse": "Melde dich bei Houflow an, um es zu nutzen",
         "signingIn": "Schließe die Anmeldung im Browser ab",
         "signInAndTurnOn": "Anmelden und einschalten",
         "signInExpired": "Anmeldung nicht mehr gültig",
@@ -4928,11 +4928,11 @@
         "limits": "Bis zu {hosts, plural, one {# Computer} other {# Computer}}, je {devices, plural, one {# Gerät} other {# Geräte}}",
         "account": "Konto",
         "manageAccount": "In den Systemeinstellungen verwalten",
-        "details": "Einstellungen des SpaceRing-Relays"
+        "details": "Einstellungen des Houflow-Relays"
       },
       "region": {
         "label": "Region",
-        "selectLabel": "SpaceRing-Region",
+        "selectLabel": "Houflow-Region",
         "placeholder": "Region auswählen",
         "rtt": "{ms} ms",
         "unreachable": "Nicht erreichbar",
@@ -4957,33 +4957,33 @@
         "refreshHint": "Latenz dieses Computers zu jeder Region neu messen"
       },
       "commandError": {
-        "srn_signed_out": "Melde dich zuerst bei SpaceRing an.",
-        "srn_needs_scope": "SpaceRing muss für das Relay erneut autorisiert werden.",
-        "srn_host_removed": "Dieser Computer wurde in der SpaceRing-Konsole entfernt.",
-        "srn_host_limit": "Dein SpaceRing-Tarif hat keinen Platz für einen weiteren Computer.",
-        "srn_host_taken": "Dieser Computer ist bei einem anderen SpaceRing-Konto registriert.",
+        "srn_signed_out": "Melde dich zuerst bei Houflow an.",
+        "srn_needs_scope": "Houflow muss für das Relay erneut autorisiert werden.",
+        "srn_host_removed": "Dieser Computer wurde in der Houflow-Konsole entfernt.",
+        "srn_host_limit": "Dein Houflow-Tarif hat keinen Platz für einen weiteren Computer.",
+        "srn_host_taken": "Dieser Computer ist bei einem anderen Houflow-Konto registriert.",
         "key_rejected": "Zugriffsschlüssel abgelehnt; füge den Relay-Link erneut ein.",
         "not_a_relay": "Kein houhub-relay oder eine inkompatible Version.",
         "unreachable": "Das Relay war nicht erreichbar. Prüfe das Netzwerk und versuche es erneut.",
         "other": "Das Relay konnte das gerade nicht ausführen. Versuche es erneut.",
-        "srn_region_unknown": "Diese SpaceRing-Region wird nicht mehr angeboten. Wähle eine andere.",
-        "srn_region_retired": "Diese SpaceRing-Region wird eingestellt und kann nicht gewählt werden. Wähle eine andere.",
+        "srn_region_unknown": "Diese Houflow-Region wird nicht mehr angeboten. Wähle eine andere.",
+        "srn_region_retired": "Diese Houflow-Region wird eingestellt und kann nicht gewählt werden. Wähle eine andere.",
         "relay_unavailable": "Der Relay-Zugriff startet noch. Versuche es gleich noch einmal.",
         "shared_token_required": "Dieser Browser ist als eines der Geräte angemeldet und kann daher nicht ändern, wer sich verbinden darf. Dafür braucht es das Zugriffstoken selbst oder HouHub auf dem Computer, auf dem es läuft.",
         "not_found": "Das gibt es nicht mehr; es wurde wohl gerade woanders entfernt.",
         "identity_unavailable": "Die Relay-Identität dieses Computers kann nicht gelesen werden (Schlüsselbund gesperrt?). Entsperre ihn und versuche es erneut."
       },
       "enableError": {
-        "srn_signed_out": "SpaceRing-Relay konnte nicht eingeschaltet werden: Melde dich zuerst bei SpaceRing an.",
-        "srn_needs_scope": "SpaceRing-Relay konnte nicht eingeschaltet werden: SpaceRing muss für das Relay erneut autorisiert werden.",
-        "srn_host_removed": "SpaceRing-Relay konnte nicht eingeschaltet werden: Dieser Computer wurde in der SpaceRing-Konsole entfernt.",
-        "srn_host_limit": "SpaceRing-Relay konnte nicht eingeschaltet werden: Dein Tarif hat keinen Platz für einen weiteren Computer.",
-        "srn_host_taken": "SpaceRing-Relay konnte nicht eingeschaltet werden: Dieser Computer ist bei einem anderen SpaceRing-Konto registriert.",
-        "key_rejected": "SpaceRing-Relay konnte nicht eingeschaltet werden: Das Relay hat den Schlüssel dieses Computers abgelehnt.",
-        "not_a_relay": "SpaceRing-Relay konnte nicht eingeschaltet werden: Die Version des Relays ist nicht kompatibel.",
-        "unreachable": "SpaceRing-Relay konnte nicht eingeschaltet werden: SpaceRing ist nicht erreichbar. Prüfe das Netzwerk und versuche es erneut.",
-        "other": "SpaceRing-Relay konnte nicht eingeschaltet werden. Versuche es gleich noch einmal.",
-        "identity_unavailable": "SpaceRing-Relay konnte nicht eingeschaltet werden: Die Relay-Identität dieses Computers kann nicht gelesen werden (Schlüsselbund gesperrt?)."
+        "srn_signed_out": "Houflow-Relay konnte nicht eingeschaltet werden: Melde dich zuerst bei Houflow an.",
+        "srn_needs_scope": "Houflow-Relay konnte nicht eingeschaltet werden: Houflow muss für das Relay erneut autorisiert werden.",
+        "srn_host_removed": "Houflow-Relay konnte nicht eingeschaltet werden: Dieser Computer wurde in der Houflow-Konsole entfernt.",
+        "srn_host_limit": "Houflow-Relay konnte nicht eingeschaltet werden: Dein Tarif hat keinen Platz für einen weiteren Computer.",
+        "srn_host_taken": "Houflow-Relay konnte nicht eingeschaltet werden: Dieser Computer ist bei einem anderen Houflow-Konto registriert.",
+        "key_rejected": "Houflow-Relay konnte nicht eingeschaltet werden: Das Relay hat den Schlüssel dieses Computers abgelehnt.",
+        "not_a_relay": "Houflow-Relay konnte nicht eingeschaltet werden: Die Version des Relays ist nicht kompatibel.",
+        "unreachable": "Houflow-Relay konnte nicht eingeschaltet werden: Houflow ist nicht erreichbar. Prüfe das Netzwerk und versuche es erneut.",
+        "other": "Houflow-Relay konnte nicht eingeschaltet werden. Versuche es gleich noch einmal.",
+        "identity_unavailable": "Houflow-Relay konnte nicht eingeschaltet werden: Die Relay-Identität dieses Computers kann nicht gelesen werden (Schlüsselbund gesperrt?)."
       }
     },
     "advanced": {
@@ -5085,37 +5085,37 @@
       "label": "Status des Fernzugriffs",
       "add": "Gerät hinzufügen",
       "offTitle": "Fernzugriff ist noch nicht eingeschaltet",
-      "offDescription": "Schalte ihn ein, um das HouHub auf diesem Computer vom Handy oder einem anderen Computer aus weiterzunutzen. Empfohlen ist das SpaceRing-Relay: Es funktioniert in jedem Netz, ist Ende-zu-Ende-verschlüsselt und braucht keine offenen Ports.",
-      "turnOnSrn": "Mit SpaceRing-Relay einschalten",
+      "offDescription": "Schalte ihn ein, um das HouHub auf diesem Computer vom Handy oder einem anderen Computer aus weiterzunutzen. Empfohlen ist das Houflow-Relay: Es funktioniert in jedem Netz, ist Ende-zu-Ende-verschlüsselt und braucht keine offenen Ports.",
+      "turnOnSrn": "Mit Houflow-Relay einschalten",
       "useDirect": "Direktzugriff verwenden",
-      "turnOnSrnShort": "SpaceRing-Relay einschalten",
+      "turnOnSrnShort": "Houflow-Relay einschalten",
       "inUse": "{count, plural, one {# Gerät} other {# Geräte}} in Benutzung",
       "noneInUse": "Gerade ist kein Gerät in Benutzung",
       "noneAdded": "Noch keine Geräte",
       "anyNetworkTitle": "Aus jedem Netz erreichbar",
       "via": "Über {methods}",
-      "viaSrnRegion": "SpaceRing-Relay ({region})",
+      "viaSrnRegion": "Houflow-Relay ({region})",
       "directOnlyTitle": "Nur über Direktzugriff erreichbar",
       "directOnly": "Außerhalb dieses Netzes (ohne eigene Domain) nicht erreichbar",
       "unreachableTitle": "Andere Geräte erreichen diesen Computer gerade nicht",
       "connecting": "Die eingeschalteten Relays sind noch nicht verbunden",
       "issue": {
-        "signInTitle": "Für das SpaceRing-Relay musst du dich erneut anmelden",
-        "signIn": "Die SpaceRing-Anmeldung ist nicht mehr gültig, Geräte darüber können sich nicht verbinden",
-        "scopeTitle": "Das SpaceRing-Relay muss neu autorisiert werden",
+        "signInTitle": "Für das Houflow-Relay musst du dich erneut anmelden",
+        "signIn": "Die Houflow-Anmeldung ist nicht mehr gültig, Geräte darüber können sich nicht verbinden",
+        "scopeTitle": "Das Houflow-Relay muss neu autorisiert werden",
         "scope": "Die Anmeldung umfasst das Relay noch nicht, Geräte darüber können sich nicht verbinden",
-        "regionTitle": "Das SpaceRing-Relay braucht eine andere Region",
-        "stoppedTitle": "Das SpaceRing-Relay wurde gestoppt"
+        "regionTitle": "Das Houflow-Relay braucht eine andere Region",
+        "stoppedTitle": "Das Houflow-Relay wurde gestoppt"
       },
       "signInAgain": "Erneut anmelden",
       "reauthorize": "Neu autorisieren",
       "chooseRegion": "Region wählen",
-      "openConsole": "SpaceRing-Konsole öffnen",
-      "clockSkew": "Die Uhr dieses Computers weicht um etwa {minutes} Min. von SpaceRing ab; Koppeln und Anmelden können fehlschlagen. Aktiviere die automatische Uhrzeit in den Systemeinstellungen."
+      "openConsole": "Houflow-Konsole öffnen",
+      "clockSkew": "Die Uhr dieses Computers weicht um etwa {minutes} Min. von Houflow ab; Koppeln und Anmelden können fehlschlagen. Aktiviere die automatische Uhrzeit in den Systemeinstellungen."
     }
   },
   "RemoteAccess": {
-    "spaceRing": "SpaceRing",
+    "spaceRing": "Houflow",
     "connect": {
       "title": "Gerät hinzufügen",
       "description": "Scanne mit dem Handy oder öffne es im Browser eines anderen Computers, um das HouHub dieses Computers auf dem Gerät zu nutzen.",
@@ -5137,7 +5137,7 @@
       "directLoopback": "Der Direktzugriff lauscht nur auf diesem Computer ({address}), andere Geräte erreichen ihn also nicht. Stelle die Lauschadresse in den Einstellungen auf alle Netzwerkschnittstellen um.",
       "tokenOnComputer": "Zugriffstoken auf diesem Computer ansehen",
       "relayOffTitle": "Relay-Zugriff ist aus",
-      "relayOffDetail": "Schalte in den Einstellungen SpaceRing oder ein eigenes Relay ein, um Geräte aus jedem Netzwerk hinzuzufügen.",
+      "relayOffDetail": "Schalte in den Einstellungen Houflow oder ein eigenes Relay ein, um Geräte aus jedem Netzwerk hinzuzufügen.",
       "relayNoneOnlineTitle": "Gerade ist kein Relay online",
       "relayNoneOnlineDetail": "Die eingeschalteten Relays sind noch nicht verbunden. Sobald eines verbunden ist, erscheint hier der QR-Code.",
       "relaySteps": {
@@ -5204,8 +5204,8 @@
       "answerFailed": "Deine Antwort konnte nicht übermittelt werden. Versuche es erneut."
     },
     "srnSignOut": {
-      "title": "Von SpaceRing abmelden?",
-      "description": "Auf diesem Computer ist das SpaceRing-Relay eingeschaltet. Nach dem Abmelden werden über SpaceRing verbundene Geräte getrennt und können sich erst wieder verbinden, wenn du dich erneut anmeldest.",
+      "title": "Von Houflow abmelden?",
+      "description": "Auf diesem Computer ist das Houflow-Relay eingeschaltet. Nach dem Abmelden werden über Houflow verbundene Geräte getrennt und können sich erst wieder verbinden, wenn du dich erneut anmeldest.",
       "confirm": "Abmelden",
       "cancel": "Abbrechen"
     },
@@ -14247,10 +14247,10 @@
     }
   },
   "SrnInstanceAccount": {
-    "title": "SpaceRing-Konto",
+    "title": "Houflow-Konto",
     "loading": "Anmeldung wird gelesen…",
     "unreadable": "Die gespeicherte Anmeldung kann nicht gelesen werden",
-    "signedOutText": "Melde dich an, damit dieser Computer die Dienste von SpaceRing nutzen kann.",
+    "signedOutText": "Melde dich an, damit dieser Computer die Dienste von Houflow nutzen kann.",
     "srn": "SRN {srn}",
     "online": {
       "confirmed": "Online bestätigt",
@@ -14261,11 +14261,11 @@
     "pending": {
       "desktop": {
         "title": "Schließe die Anmeldung im Browser ab",
-        "text": "Die SpaceRing-Anmeldeseite ist im Browser geöffnet; danach kehrst du automatisch hierher zurück."
+        "text": "Die Houflow-Anmeldeseite ist im Browser geöffnet; danach kehrst du automatisch hierher zurück."
       },
       "browser": {
-        "title": "Schließe die Anmeldung im SpaceRing-Tab ab",
-        "text": "Die SpaceRing-Anmeldeseite ist in einem neuen Tab geöffnet; danach aktualisiert sich diese Seite von selbst."
+        "title": "Schließe die Anmeldung im Houflow-Tab ab",
+        "text": "Die Houflow-Anmeldeseite ist in einem neuen Tab geöffnet; danach aktualisiert sich diese Seite von selbst."
       },
       "completing": "Anmeldung wird abgeschlossen…",
       "waiting": "Wartet"
@@ -14285,22 +14285,22 @@
       }
     },
     "actions": {
-      "signIn": "Bei SpaceRing anmelden",
+      "signIn": "Bei Houflow anmelden",
       "openAgain": "Anmeldeseite erneut öffnen",
       "cancel": "Abbrechen",
       "checkAgain": "Erneut prüfen",
       "signOut": "Abmelden",
       "tryAgain": "Erneut versuchen",
-      "console": "SpaceRing-Konsole",
+      "console": "Houflow-Konsole",
       "more": "Kontoaktionen"
     },
     "manageOnComputer": {
-      "title": "Verwalte das SpaceRing-Konto auf dem Computer",
-      "text": "An- und Abmelden bei SpaceRing geht nur in direkt geöffnetem HouHub (auf dem Computer, auf dem es läuft, oder per Direktzugriff) – nicht über ein Relay oder ein Remote-Fenster."
+      "title": "Verwalte das Houflow-Konto auf dem Computer",
+      "text": "An- und Abmelden bei Houflow geht nur in direkt geöffnetem HouHub (auf dem Computer, auf dem es läuft, oder per Direktzugriff) – nicht über ein Relay oder ein Remote-Fenster."
     }
   },
   "SrnCallback": {
-    "documentTitle": "SpaceRing-Anmeldung",
+    "documentTitle": "Houflow-Anmeldung",
     "working": "Anmeldung wird abgeschlossen…",
     "success": "Angemeldet als {name}",
     "successHint": "Du kannst diesen Tab schließen.",

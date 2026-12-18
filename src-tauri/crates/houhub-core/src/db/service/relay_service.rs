@@ -18,12 +18,12 @@ use crate::db::entities::{relay_device, relay_endpoint, relay_push_subscription}
 use crate::db::error::DbError;
 use crate::db::service::app_metadata_service;
 
-/// `app_metadata` key of the SpaceRing-hosted relay's switch.
+/// `app_metadata` key of the Houflow-hosted relay's switch.
 pub const RELAY_SRN_ENABLED_KEY: &str = "relay_srn_enabled";
-/// `app_metadata` key of the selected SpaceRing region's id. Independent of
-/// the SpaceRing account: signing out or in keeps it.
+/// `app_metadata` key of the selected Houflow region's id. Independent of
+/// the Houflow account: signing out or in keeps it.
 pub const RELAY_SRN_REGION_KEY: &str = "relay_srn_region";
-/// `app_metadata` key of the last region list fetched from SpaceRing (JSON).
+/// `app_metadata` key of the last region list fetched from Houflow (JSON).
 pub const RELAY_SRN_REGIONS_KEY: &str = "relay_srn_regions";
 /// A device that stayed away this many counted hours (90 days of this
 /// computer running with the access method on) is removed.
@@ -72,8 +72,8 @@ async fn set_switch(conn: &DatabaseConnection, key: &str, on: bool) -> Result<()
     app_metadata_service::upsert_value(conn, key, if on { "true" } else { "false" }).await
 }
 
-/// Whether the SpaceRing-hosted relay is on. Off until the user turns it
-/// on: this Host registers with SpaceRing only then.
+/// Whether the Houflow-hosted relay is on. Off until the user turns it
+/// on: this Host registers with Houflow only then.
 #[houhub_macros::boxed_async]
 pub async fn get_relay_srn_enabled(conn: &DatabaseConnection) -> Result<bool, DbError> {
     get_switch(conn, RELAY_SRN_ENABLED_KEY).await
@@ -87,7 +87,7 @@ pub async fn set_relay_srn_enabled(
     set_switch(conn, RELAY_SRN_ENABLED_KEY, enabled).await
 }
 
-/// The selected SpaceRing region; none until the person picks one.
+/// The selected Houflow region; none until the person picks one.
 #[houhub_macros::boxed_async]
 pub async fn get_relay_srn_region(conn: &DatabaseConnection) -> Result<Option<String>, DbError> {
     let value = app_metadata_service::get_value(conn, RELAY_SRN_REGION_KEY).await?;
@@ -96,7 +96,7 @@ pub async fn get_relay_srn_region(conn: &DatabaseConnection) -> Result<Option<St
         .filter(|v| !v.is_empty()))
 }
 
-/// Selects a SpaceRing region; `None` (or a blank id) clears the choice.
+/// Selects a Houflow region; `None` (or a blank id) clears the choice.
 #[houhub_macros::boxed_async]
 pub async fn set_relay_srn_region(
     conn: &DatabaseConnection,

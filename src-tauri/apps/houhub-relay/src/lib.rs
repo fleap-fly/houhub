@@ -213,7 +213,7 @@ pub struct Relay {
     draining: AtomicBool,
     live: Arc<AtomicUsize>,
     new_access_link: Mutex<Option<String>>,
-    /// The region catalog served at `/__relay/regions` (SpaceRing relays).
+    /// The region catalog served at `/__relay/regions` (Houflow relays).
     pub(crate) regions: Option<RegionsCatalog>,
 }
 

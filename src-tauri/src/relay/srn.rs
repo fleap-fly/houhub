@@ -1,19 +1,19 @@
-//! SpaceRing's hosted relay: registering this Host with the signed-in
-//! SpaceRing account and getting the relay tokens its relay logins carry
+//! Houflow's hosted relay: registering this Host with the signed-in
+//! Houflow account and getting the relay tokens its relay logins carry
 //! (protocol §8.2, §8.3).
 //!
-//! A token only ever goes to a relay whose host ends with SpaceRing's relay
+//! A token only ever goes to a relay whose host ends with Houflow's relay
 //! suffix (`houhub_relay_proto::SRN_RELAY_HOST_SUFFIX`, `.relay.houhub.app`;
 //! [`srn_relay_allowed`]; a debug build may change the suffix with
 //! `HOUHUB_SRN_RELAY_SUFFIX`) and that the relay region config lists
 //! (`srn_regions`): the link checks the first, the runtime only dials nodes
 //! of the second.
 //!
-//! The two SpaceRing requests go through the selected region's entry first
+//! The two Houflow requests go through the selected region's entry first
 //! ([`SrnTokenSource::set_region_api`]) and to the main site when that entry
 //! does not answer or answers 5xx (`srn::client`).
 //!
-//! Every token tells SpaceRing's time (its `iat`): this computer's clock
+//! Every token tells Houflow's time (its `iat`): this computer's clock
 //! is read against it ([`server_now`]), so a clock that is off neither
 //! refreshes tokens at the wrong moment nor arms pairing gates that a relay
 //! already finds expired, and the status says when it is far off
@@ -43,7 +43,7 @@ pub const TOKEN_REFRESH_LEAD_SECS: i64 = houhub_relay_proto::AUTH_REFRESH_LEAD_S
 /// Overrides the relay host suffix in debug builds (local relays).
 pub const RELAY_SUFFIX_ENV: &str = "HOUHUB_SRN_RELAY_SUFFIX";
 
-/// A clock this far from SpaceRing's (either way) is flagged in the status.
+/// A clock this far from Houflow's (either way) is flagged in the status.
 pub const CLOCK_SKEW_WARN_SECS: i64 = 300;
 /// Differences this small are the request's own latency, not the clock.
 const CLOCK_SKEW_IGNORED_SECS: i64 = 5;
@@ -59,7 +59,7 @@ pub struct SignIn {
     pub generation: u64,
 }
 
-/// What the token source needs of the SpaceRing account; implemented by
+/// What the token source needs of the Houflow account; implemented by
 /// [`AccountService`], and by stand-ins in tests. `region` is the selected
 /// relay region's entry, asked before the main site.
 pub trait RelayAccount: Send + Sync + 'static {
@@ -119,7 +119,7 @@ pub struct SrnToken {
     pub limits: Limits,
     /// `free` or `paid`.
     pub tier: String,
-    /// The relay region config revision SpaceRing serves now, when it said.
+    /// The relay region config revision Houflow serves now, when it said.
     pub regions_rev: Option<u64>,
     /// Unix seconds this Host got it.
     received_at: i64,
@@ -161,7 +161,7 @@ impl SrnToken {
     }
 
     /// When the link refreshes its login (`auth.refresh`), in Unix seconds
-    /// of SpaceRing's clock ([`server_now`]):
+    /// of Houflow's clock ([`server_now`]):
     /// [`TOKEN_REFRESH_LEAD_SECS`] plus this token's jitter before it
     /// expires, or halfway through its life when that comes later — a
     /// short-lived token would otherwise be due for refresh the moment it
@@ -187,7 +187,7 @@ struct CachedToken {
 /// What a request in flight ends with; `None` until it has.
 type Answer = Option<Result<SrnToken, LinkError>>;
 
-/// The SpaceRing request in flight, which every caller of the same sign-in
+/// The Houflow request in flight, which every caller of the same sign-in
 /// waits for.
 struct Inflight {
     id: u64,
@@ -195,7 +195,7 @@ struct Inflight {
     answer: watch::Receiver<Answer>,
 }
 
-/// SpaceRing relay tokens for one Host identity.
+/// Houflow relay tokens for one Host identity.
 pub struct SrnTokenSource {
     inner: Arc<Inner>,
     relay_suffix: String,
@@ -219,8 +219,8 @@ struct Inner {
 }
 
 impl SrnTokenSource {
-    /// `register_allowed`: the person turned SpaceRing's relay on, so a host
-    /// SpaceRing does not know (a new or reset identity) is registered under
+    /// `register_allowed`: the person turned Houflow's relay on, so a host
+    /// Houflow does not know (a new or reset identity) is registered under
     /// `host_name` instead of failing.
     pub fn new(
         account: Arc<AccountService>,
@@ -301,7 +301,7 @@ impl SrnTokenSource {
         srn_relay_allowed(origin, &self.relay_suffix)
     }
 
-    /// The last token SpaceRing gave the sign-in in effect now (it may have
+    /// The last token Houflow gave the sign-in in effect now (it may have
     /// expired since): tier and limits for the status.
     pub fn current(&self) -> Option<SrnToken> {
         let sign_in = self.inner.account.current_sign_in();
@@ -321,7 +321,7 @@ impl SrnTokenSource {
     }
 
     /// A token not yet due for refresh ([`SrnToken::refresh_at`]): the
-    /// cached one, or a new one from SpaceRing.
+    /// cached one, or a new one from Houflow.
     pub async fn token(&self) -> Result<SrnToken, LinkError> {
         self.token_where(None).await
     }
@@ -332,7 +332,7 @@ impl SrnTokenSource {
         self.token_where(Some(than)).await
     }
 
-    /// Callers asking at once share one SpaceRing request, which runs in a
+    /// Callers asking at once share one Houflow request, which runs in a
     /// task of its own: a caller that stops waiting (a link moving to
     /// another node) does not cancel it, and the next caller gets its
     /// answer.
@@ -368,7 +368,7 @@ impl SrnTokenSource {
     }
 
     /// Registers this Host with the signed-in account under `name` (when the
-    /// person turns SpaceRing's relay on). Registering a Host the account
+    /// person turns Houflow's relay on). Registering a Host the account
     /// already has is a success.
     pub async fn ensure_registered(&self, name: &str) -> Result<(), LinkError> {
         self.set_host_name(name);
@@ -423,7 +423,7 @@ impl Inner {
         answer
     }
 
-    /// Asks SpaceRing for a token for `sign_in` and caches it under it.
+    /// Asks Houflow for a token for `sign_in` and caches it under it.
     async fn fetch(&self, sign_in: SignIn) -> Result<SrnToken, LinkError> {
         let host_id = self.identity.host_id();
         let region = self.region_api();
@@ -497,7 +497,7 @@ impl Inner {
         if !self.account.relay_scope_granted() {
             return Err(relay_api_error(&RelayApiError::InsufficientScope));
         }
-        // SpaceRing accepts five minutes either way of its own clock.
+        // Houflow accepts five minutes either way of its own clock.
         let request = register_request(&self.identity, srn, name, server_now());
         let region = self.region_api();
         let response = self
@@ -508,7 +508,7 @@ impl Inner {
         tracing::info!(
             host_id = %response.host_id,
             status = ?response.status,
-            "[relay] registered this computer with SpaceRing"
+            "[relay] registered this computer with Houflow"
         );
         Ok(())
     }
@@ -517,7 +517,7 @@ impl Inner {
 fn account_changed() -> LinkError {
     LinkError::new(
         error_code::OTHER,
-        "the SpaceRing account changed while getting a relay token",
+        "the Houflow account changed while getting a relay token",
     )
 }
 
@@ -555,7 +555,7 @@ pub fn register_request(
     }
 }
 
-/// What a SpaceRing relay request's failure means for the link. The `srn_*`
+/// What a Houflow relay request's failure means for the link. The `srn_*`
 /// codes stop the link until the person acts.
 pub fn relay_api_error(error: &RelayApiError) -> LinkError {
     let code = match error {
@@ -649,7 +649,7 @@ pub(crate) fn unix_now() -> i64 {
         .unwrap_or(0)
 }
 
-/// SpaceRing's clock minus this computer's, in seconds, as the last token
+/// Houflow's clock minus this computer's, in seconds, as the last token
 /// told; 0 until one did, or while the two agree within the latency of a
 /// request.
 static CLOCK_OFFSET_SECS: AtomicI64 = AtomicI64::new(0);
@@ -659,13 +659,13 @@ pub fn clock_offset() -> i64 {
     CLOCK_OFFSET_SECS.load(Ordering::Relaxed)
 }
 
-/// Unix seconds by SpaceRing's clock (which the relays keep too): what token
+/// Unix seconds by Houflow's clock (which the relays keep too): what token
 /// expiries and pairing gate expiries are compared with.
 pub(crate) fn server_now() -> i64 {
     unix_now().saturating_add(clock_offset())
 }
 
-/// How far this computer's clock is off SpaceRing's (SpaceRing's minus
+/// How far this computer's clock is off Houflow's (Houflow's minus
 /// this one's, seconds), when it is off by more than
 /// [`CLOCK_SKEW_WARN_SECS`].
 pub fn clock_skew() -> Option<i64> {
@@ -673,7 +673,7 @@ pub fn clock_skew() -> Option<i64> {
     (offset.abs() > CLOCK_SKEW_WARN_SECS).then_some(offset)
 }
 
-/// Takes SpaceRing's time `server` (a token's `iat`) read at `local`.
+/// Takes Houflow's time `server` (a token's `iat`) read at `local`.
 fn note_server_time(server: Option<i64>, local: i64) {
     let Some(server) = server else {
         return;
@@ -683,7 +683,7 @@ fn note_server_time(server: Option<i64>, local: i64) {
     if (before.abs() > CLOCK_SKEW_WARN_SECS) != (offset.abs() > CLOCK_SKEW_WARN_SECS) {
         tracing::warn!(
             offset,
-            "[relay] this computer's clock differs from SpaceRing's by {offset} s"
+            "[relay] this computer's clock differs from Houflow's by {offset} s"
         );
     }
 }
@@ -700,7 +700,7 @@ fn skew_of(server: i64, local: i64) -> i64 {
 }
 
 /// The `iat` claim of a compact JWS (protocol §8.2), unverified: only used
-/// to read SpaceRing's clock.
+/// to read Houflow's clock.
 fn token_issued_at(token: &str) -> Option<i64> {
     let mut parts = token.split('.');
     let (_header, payload) = (parts.next()?, parts.next()?);
@@ -710,7 +710,7 @@ fn token_issued_at(token: &str) -> Option<i64> {
     claims.get("iat")?.as_i64()
 }
 
-/// A scripted SpaceRing account for the relay runtime's tests.
+/// A scripted Houflow account for the relay runtime's tests.
 #[cfg(any(test, feature = "test-utils"))]
 pub mod testing {
     use std::collections::VecDeque;
@@ -1223,7 +1223,7 @@ mod tests {
         assert_eq!(source.token().await.unwrap().token, "for-b");
         assert_eq!(account.token_calls(), 2);
 
-        // Signed out: nothing cached is used and SpaceRing is not asked.
+        // Signed out: nothing cached is used and Houflow is not asked.
         account.set_srn(None);
         let error = source.token().await.unwrap_err();
         assert_eq!(error.code, error_code::SRN_SIGNED_OUT);

@@ -112,7 +112,7 @@ export interface SrnAccountController {
   /** The command in flight from this window, if any. */
   busy: SrnAction | null
   failure: SrnActionFailure | null
-  /** A sign-out SpaceRing did not confirm: signed out here, connection
+  /** A sign-out Houflow did not confirm: signed out here, connection
    *  still listed on the website. Kept while signed out. */
   signOutNotice: SrnProblem | null
   /** HouHub Web: how the sign-in this page came back from ended, when it

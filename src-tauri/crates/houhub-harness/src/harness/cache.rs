@@ -1,4 +1,4 @@
-//! What SpaceRing answered, kept on disk so that an unchanged answer is not
+//! What Houflow answered, kept on disk so that an unchanged answer is not
 //! sent again.
 //!
 //! Under `<data dir>/cache/harness/http/`, one file per address: `/config`,
@@ -31,7 +31,7 @@
 //!
 //! **Display, and nothing else.** An item's or a version's `status` (`ok`,
 //! `yanked`, `blocked`), its `risk`, its `permissions` and its packages'
-//! `verified` are updated in place by SpaceRing after the version is
+//! `verified` are updated in place by Houflow after the version is
 //! published (an import, a rescan, a takedown), and both this cache and the
 //! site's own edge cache can be behind. An install must never be let through,
 //! and never be refused, on what is stored here: before installing, the

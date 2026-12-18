@@ -1,5 +1,5 @@
 /**
- * Compact JWS with EdDSA (Ed25519), as used by SpaceRing relay tokens
+ * Compact JWS with EdDSA (Ed25519), as used by Houflow relay tokens
  * (protocol §8.2). The Shell never verifies tokens; this exists so the test
  * vectors are produced and checked by the same rules the relay applies.
  */
@@ -46,7 +46,7 @@ export interface RelayLimits {
 export interface RelayClaims {
   iss: string
   aud: string
-  /** SpaceRing number as a canonical decimal u64 (no sign, no leading 0). */
+  /** Houflow number as a canonical decimal u64 (no sign, no leading 0). */
   sub: string
   /** A well-formed host id. */
   hid: string
@@ -108,7 +108,7 @@ function isU32(v: unknown): v is number {
 
 const U64_MAX = BigInt("18446744073709551615")
 
-/** A SpaceRing number: canonical decimal (no sign, no leading zeros), u64. */
+/** A Houflow number: canonical decimal (no sign, no leading zeros), u64. */
 function isSubject(v: unknown): v is string {
   return (
     typeof v === "string" && /^(0|[1-9][0-9]*)$/.test(v) && BigInt(v) <= U64_MAX
@@ -155,7 +155,7 @@ export function tokenKid(token: string): string | null {
   return header && typeof header.kid === "string" ? header.kid : null
 }
 
-/** Verifies a SpaceRing relay token at Unix time `now` (seconds). */
+/** Verifies a Houflow relay token at Unix time `now` (seconds). */
 export async function verifyRelayToken(
   token: string,
   jwks: Jwks,

@@ -16,7 +16,7 @@ export type DirectAccessState =
 
 /** Why relay access needs attention. */
 export type RelayProblem =
-  /** The SpaceRing relay is on but nobody is signed in. */
+  /** The Houflow relay is on but nobody is signed in. */
   | "srn_sign_in"
   /** Signed in, but the login predates the relay scope. */
   | "srn_scope"

@@ -1,12 +1,12 @@
-//! The SpaceRing region catalog served at `GET /__relay/regions`.
+//! The Houflow region catalog served at `GET /__relay/regions`.
 //!
-//! A SpaceRing relay fetches the catalog from `RELAY_REGIONS_URL` at start
+//! A Houflow relay fetches the catalog from `RELAY_REGIONS_URL` at start
 //! and then periodically, validates it with the same rules the Host applies,
 //! and keeps the last good copy in memory. The Shell reads it from its own
 //! origin as a last resort when none of the relays it knows finds the Host.
 //! A failed or invalid fetch keeps the previous copy; self-hosted relays
 //! have no catalog. The last good copy is also kept in `<data>/regions.json`
-//! and loaded (checked again) at start, so a relay restarted while SpaceRing
+//! and loaded (checked again) at start, so a relay restarted while Houflow
 //! is unreachable still serves it.
 
 use std::path::PathBuf;

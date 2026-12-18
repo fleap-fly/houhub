@@ -7,7 +7,7 @@
 //! **How the browser comes back** ([`ReturnMode`]). The desktop listens on
 //! loopback (`loopback.rs`). houhub-server has no browser of its own: the web
 //! page that starts the sign-in names its origin, the login request's
-//! redirect is `<origin>/srn-callback/`, SpaceRing sends the browser there
+//! redirect is `<origin>/srn-callback/`, Houflow sends the browser there
 //! with the code in the fragment, and that page hands code and state back
 //! ([`AccountService::complete_web_sign_in`]) over the instance's own
 //! authenticated API. Everything after the code — the exchange, the
@@ -32,12 +32,12 @@
 //!
 //! **The online check.** `/me` at startup, when a window comes to the front
 //! and when the network comes back ([`CheckTrigger`]): at most once an hour
-//! counted from the last check SpaceRing answered, and — after one that got
+//! counted from the last check Houflow answered, and — after one that got
 //! no answer — not again within a minute when the trigger is a window
 //! coming forward, or within ten seconds when it is the network coming back
 //! (every window hears that, and a network that comes and goes says it
 //! again and again). A check the person asks for is not throttled, but joins
-//! one under way and respects SpaceRing's `Retry-After`. Only a 401 clears
+//! one under way and respects Houflow's `Retry-After`. Only a 401 clears
 //! the sign-in; offline, 5xx and 429 keep the identity, marked unconfirmed
 //! with the reason.
 
@@ -69,7 +69,7 @@ use super::types::{
 };
 use crate::harness::origin::Origin;
 
-/// How long a sign-in waits for the browser: SpaceRing's login requests
+/// How long a sign-in waits for the browser: Houflow's login requests
 /// last ten minutes.
 pub const FLOW_TTL: Duration = Duration::from_secs(10 * 60);
 
@@ -86,15 +86,15 @@ pub const RETRY_FLOOR: Duration = Duration::from_secs(60);
 /// each would start its own.
 pub const ONLINE_FLOOR: Duration = Duration::from_secs(10);
 
-/// How long a sign-out waits for SpaceRing to confirm. The account's buttons
+/// How long a sign-out waits for Houflow to confirm. The account's buttons
 /// wait with it, and the sign-in here is already gone: no answer in time
 /// counts as no answer at all.
 pub const LOGOUT_DEADLINE: Duration = Duration::from_secs(5);
 
-/// SpaceRing limits a device name to 80 UTF-16 units.
+/// Houflow limits a device name to 80 UTF-16 units.
 const MAX_DEVICE_NAME_UNITS: usize = 80;
 
-/// The path SpaceRing sends a web sign-in back to, on the page's origin: a
+/// The path Houflow sends a web sign-in back to, on the page's origin: a
 /// page of the frontend's static export.
 pub const WEB_CALLBACK_PATH: &str = "/srn-callback/";
 
@@ -179,7 +179,7 @@ enum Account {
 struct Session {
     token: AccessToken,
     user: SrnUser,
-    /// The scope SpaceRing granted, when known (space-separated).
+    /// The scope Houflow granted, when known (space-separated).
     scope: Option<String>,
     online: Online,
 }
@@ -247,9 +247,9 @@ struct WebReturn {
 struct Checks {
     running: Option<RunningCheck>,
     last_attempt: Option<Instant>,
-    /// The last check SpaceRing answered (anything but no answer at all).
+    /// The last check Houflow answered (anything but no answer at all).
     last_answer: Option<Instant>,
-    /// SpaceRing's `Retry-After`.
+    /// Houflow's `Retry-After`.
     paused_until: Option<Instant>,
 }
 
@@ -273,10 +273,10 @@ struct Inner {
 }
 
 /// A sign-in that ended — cancelled, replaced, refused by `/me`, ended by
-/// SpaceRing — after its token was written, and whose removal from the
+/// Houflow — after its token was written, and whose removal from the
 /// keychain failed. Until it is removed, `signedOut` says so
 /// (`keychainCleanup`) and a restart would find it; signing out removes it
-/// (and tells SpaceRing, with its token), and a later sign-in writes over it.
+/// (and tells Houflow, with its token), and a later sign-in writes over it.
 struct Leftover {
     token: AccessToken,
     detail: String,
@@ -685,14 +685,14 @@ impl AccountService {
     /// Signing in again while signed in (to grant the relay's scope) writes
     /// over the sign-in there. If the new one does not happen after all, the
     /// one it wrote over is put back; if it does, the old connection is
-    /// ended on SpaceRing.
+    /// ended on Houflow.
     async fn commit_sign_in(self: &Arc<Self>, generation: u64, grant: Grant) {
         let _commit = self.commit.lock().await;
         if !self.flow_is(generation) {
             self.end_unused(grant.token);
             return;
         }
-        // SpaceRing grants what was asked or nothing; an answer that names no
+        // Houflow grants what was asked or nothing; an answer that names no
         // scope granted what was asked.
         let scope = grant
             .scope
@@ -724,7 +724,7 @@ impl AccountService {
             return;
         }
         // Written over: a sign-in left in the keychain before is gone, and its
-        // connection, if SpaceRing never heard it end, is ended now.
+        // connection, if Houflow never heard it end, is ended now.
         let replaced = self.lock().leftover.take();
         if let Some(replaced) = replaced {
             self.end_unused(replaced.token);
@@ -755,7 +755,7 @@ impl AccountService {
                 return;
             }
             Err(SrnError::Unauthorized) => {
-                tracing::warn!(target: "houhub_lib::srn::account", "[srn] SpaceRing ended the sign-in before it was confirmed");
+                tracing::warn!(target: "houhub_lib::srn::account", "[srn] Houflow ended the sign-in before it was confirmed");
                 self.forget_written(&grant.token).await;
                 self.restore_previous(previous.as_ref()).await;
                 self.lock().forget_unreadable();
@@ -884,14 +884,14 @@ impl AccountService {
         }
     }
 
-    /// Ends, on SpaceRing, a connection that will not be used. In the
+    /// Ends, on Houflow, a connection that will not be used. In the
     /// background: nothing waits for it, and nothing depends on it.
     fn end_unused(&self, token: AccessToken) {
         let api = self.api.clone();
         tokio::spawn(async move {
             if let Err(error) = api.logout(&token).await {
                 tracing::info!(target: "houhub_lib::srn::account", 
-                    "[srn] SpaceRing did not confirm the end of an unused connection: {}",
+                    "[srn] Houflow did not confirm the end of an unused connection: {}",
                     Problem::from_check(error).code()
                 );
             }
@@ -986,7 +986,7 @@ impl AccountService {
         let verifier = FlowSecret::generate().map_err(internal)?;
         let installation = FlowSecret::generate().map_err(internal)?;
         let challenge = verifier.challenge();
-        // SpaceRing requires a server to name itself: its consent page shows
+        // Houflow requires a server to name itself: its consent page shows
         // which computer is asking.
         let device = device_name().unwrap_or_else(|| SERVER_DEVICE_NAME.to_string());
         let created = self
@@ -1052,7 +1052,7 @@ impl AccountService {
         tracing::info!(target: "houhub_lib::srn::account", "[srn] the sign-in expired");
     }
 
-    /// The web page SpaceRing sent the browser back to hands over the code
+    /// The web page Houflow sent the browser back to hands over the code
     /// and state from its fragment. Accepted once, for the sign-in waiting
     /// and its state only — anything else is `invalidCallback` and leaves
     /// the sign-in waiting as it was. The code is exchanged once with the
@@ -1144,7 +1144,7 @@ impl AccountService {
 
     /// The online check, if `trigger` makes one due. Answers the account as
     /// it is afterwards. Fails only for a check the person asked for while
-    /// SpaceRing's `Retry-After` has not passed (`rateLimited`).
+    /// Houflow's `Retry-After` has not passed (`rateLimited`).
     #[houhub_macros::boxed_async]
     pub async fn check(
         self: &Arc<Self>,
@@ -1266,7 +1266,7 @@ impl AccountService {
                     inner.checks.last_answer = Some(now);
                     let session = inner.session_mut().expect("the account checked");
                     session.online = Online::confirmed(at);
-                    // SpaceRing names the scope the connection holds; an
+                    // Houflow names the scope the connection holds; an
                     // answer that names none leaves what is known.
                     let rescoped = scope.is_some() && session.scope != scope;
                     if rescoped {
@@ -1299,7 +1299,7 @@ impl AccountService {
             renamed
         };
         if let Some((token, user, scope)) = renamed {
-            // The name, the picture or the scope changed on SpaceRing: the
+            // The name, the picture or the scope changed on Houflow: the
             // keychain's copy follows, for the next start.
             let record = store::encode_scoped(&token, &user, scope.as_deref(), &self.env);
             let _commit = self.commit.lock().await;
@@ -1311,7 +1311,7 @@ impl AccountService {
         }
     }
 
-    /// SpaceRing answered 401: the connection has ended, so the sign-in
+    /// Houflow answered 401: the connection has ended, so the sign-in
     /// here ends too, and its token leaves the keychain. `id`: the online
     /// check that heard it, if one did (a relay request may have).
     async fn clear_revoked(&self, id: Option<u64>, generation: u64) {
@@ -1323,7 +1323,7 @@ impl AccountService {
                 return;
             }
         }
-        tracing::info!(target: "houhub_lib::srn::account", "[srn] SpaceRing ended the sign-in; signing out here");
+        tracing::info!(target: "houhub_lib::srn::account", "[srn] Houflow ended the sign-in; signing out here");
         let ended = self
             .lock()
             .session_mut()
@@ -1377,7 +1377,7 @@ impl AccountService {
     // ─── Signing out ────────────────────────────────────────────────────
 
     /// Signs out: the token leaves the keychain first — if it cannot,
-    /// nothing is signed out — and then SpaceRing is told. `expected_srn`,
+    /// nothing is signed out — and then Houflow is told. `expected_srn`,
     /// when given, is the account the person saw: another one signed in is
     /// `accountChanged`, and nothing happens.
     #[houhub_macros::boxed_async]
@@ -1439,7 +1439,7 @@ impl AccountService {
         let url = self.manage_connections_url(language);
         let unconfirmed = |reason: Problem| {
             tracing::info!(target: "houhub_lib::srn::account", 
-                "[srn] signed out here; SpaceRing did not confirm: {}",
+                "[srn] signed out here; Houflow did not confirm: {}",
                 reason.code()
             );
             SrnSignOutResult {
@@ -1469,7 +1469,7 @@ impl AccountService {
                     .await
                     .unwrap_or_else(|_| Err(SrnError::Network("SRN did not answer in time".into())))
                 {
-                    // A token SpaceRing does not accept is one whose connection
+                    // A token Houflow does not accept is one whose connection
                     // is over: what signing out asks for.
                     Ok(()) | Err(SrnError::Unauthorized) => {
                         tracing::info!(target: "houhub_lib::srn::account", "[srn] signed out");
@@ -1503,7 +1503,7 @@ impl AccountService {
         format!("{}{path}", self.env.origin.as_str())
     }
 
-    // ─── Hosting on SpaceRing's relay ───────────────────────────────────
+    // ─── Hosting on Houflow's relay ───────────────────────────────────
 
     /// Waits until the keychain has been read (startup reads it): before
     /// that, nobody is signed in as far as the methods below can tell.
@@ -1567,7 +1567,7 @@ impl AccountService {
         self.ensure_loaded().await;
         let inner = self.lock();
         let session = inner.session().ok_or(RelayApiError::SignedOut)?;
-        // SpaceRing would refuse it: no request for that.
+        // Houflow would refuse it: no request for that.
         if !grants_relay(session.scope.as_deref()) {
             return Err(RelayApiError::InsufficientScope);
         }
@@ -1710,7 +1710,7 @@ fn note_answer(checks: &mut Checks, error: &SrnError, now: Instant) {
     }
 }
 
-/// Whole seconds left of SpaceRing's pause, rounded up; `None` when there is
+/// Whole seconds left of Houflow's pause, rounded up; `None` when there is
 /// none.
 fn paused_for(checks: &Checks, now: Instant) -> Option<u64> {
     let left = checks.paused_until?.checked_duration_since(now)?;
@@ -1802,7 +1802,7 @@ fn web_redirect_uri(page_origin: &str) -> Option<String> {
     (plain && page_origin == origin).then(|| format!("{origin}{WEB_CALLBACK_PATH}"))
 }
 
-/// SpaceRing's Chinese authorization page for a Chinese interface. The page
+/// Houflow's Chinese authorization page for a Chinese interface. The page
 /// reads the request from the fragment wherever it is served, and
 /// `/zh/authorize/` is one of its two entries.
 fn localized_page(mut url: url::Url, language: PageLanguage) -> url::Url {
@@ -1812,10 +1812,10 @@ fn localized_page(mut url: url::Url, language: PageLanguage) -> url::Url {
     url
 }
 
-/// The computer's name, as SpaceRing's list of connections shows it — the
+/// The computer's name, as Houflow's list of connections shows it — the
 /// one way to tell this computer's connection from another's. The name
 /// config sync labels snapshots with, cleaned as a display name, without a
-/// `.local` suffix, within SpaceRing's 80 UTF-16 units; none if there is
+/// `.local` suffix, within Houflow's 80 UTF-16 units; none if there is
 /// none.
 /// What a houhub-server that cannot tell its computer's name calls itself.
 const SERVER_DEVICE_NAME: &str = "HouHub server";

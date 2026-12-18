@@ -7,7 +7,7 @@ pub struct Migration;
 impl MigrationTrait for Migration {
     async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         // relay_endpoint: the self-hosted relays this Host connects to, in
-        // list order. The SpaceRing-hosted relay is not a row (its switch is
+        // list order. The Houflow-hosted relay is not a row (its switch is
         // `relay_srn_enabled` in `app_metadata`), and a relay's access key is
         // kept in the system keyring, never here, so a database backup
         // carries no credential for it.

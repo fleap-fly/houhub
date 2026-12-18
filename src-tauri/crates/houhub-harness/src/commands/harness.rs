@@ -1,5 +1,5 @@
 //! The Harness browse commands (the Discover section), a package's file by
-//! its hash, and the SpaceRing image proxy.
+//! its hash, and the Houflow image proxy.
 //!
 //! Each command is a `_core` function over a [`Harness`] — what both runtimes
 //! and the tests call — and a thin Tauri command; the Web handlers are in
@@ -25,7 +25,7 @@ use crate::models::pet::PetSpriteAsset;
 pub struct HarnessStatus {
     /// `false` when the operator set `HOUHUB_HARNESS=off`.
     pub enabled: bool,
-    /// The SpaceRing origin this backend talks to, without a trailing slash:
+    /// The Houflow origin this backend talks to, without a trailing slash:
     /// what "view on the website" links are built on.
     pub origin: String,
 }
@@ -96,7 +96,7 @@ pub async fn harness_blob_core(harness: &Harness, sha256: &str) -> Result<String
     Ok(harness.blob(sha256).await?)
 }
 
-/// A picture kept on SpaceRing, in the shape the pet marketplace's image
+/// A picture kept on Houflow, in the shape the pet marketplace's image
 /// proxy answers (`pet_marketplace_asset`): `{ mime, dataBase64 }`, which the
 /// frontend turns into a blob URL.
 pub async fn srn_asset_core(

@@ -183,7 +183,7 @@ export interface ResumeOptions {
   signal?: AbortSignal
   onPhase?: (phase: TunnelPhase) => void
   /**
-   * The Shell page's origin (`location.origin`). On a SpaceRing per-host
+   * The Shell page's origin (`location.origin`). On a Houflow per-host
    * page (`https://<hostId>.<shellDomain>`) it enables the directory
    * lookup when none of the stored relays finds the Host.
    */
@@ -943,7 +943,7 @@ function originKey(url: string): string {
 }
 
 /**
- * The relays a SpaceRing directory (`GET /__relay/regions`) lists for the
+ * The relays a Houflow directory (`GET /__relay/regions`) lists for the
  * page `pageHost` (`<hostId>.<shellDomain>`): https nodes whose host name
  * ends with the page's parent domain (the page host without its first two
  * labels), at most 64, the nodes of the page's own region first.
@@ -1022,7 +1022,7 @@ async function fetchDirectory(
 /**
  * The stored relays are a short list: a Host pushed off it by repeated
  * failures, or nodes added while this device was away, leave every entry
- * answering "host offline". On a SpaceRing per-host page, ask the page's
+ * answering "host offline". On a Houflow per-host page, ask the page's
  * own origin for the whole directory and try the nodes not tried yet, in
  * batches, the page's region first. Once connected, the Host sends a fresh
  * `relays.update` as after any resume.

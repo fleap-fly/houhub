@@ -94,7 +94,7 @@ function link(overrides: Partial<RelayLinkStatus> = {}): RelayLinkStatus {
   return {
     id: "srn",
     kind: "srn",
-    name: "SpaceRing",
+    name: "Houflow",
     url: "https://relay.houhub.app",
     enabled: true,
     state: "online",
@@ -140,7 +140,7 @@ function approval(
     deviceName: `Phone ${id}`,
     userAgent: "Mozilla/5.0 (iPhone)",
     relayId: "srn",
-    relayName: "SpaceRing",
+    relayName: "Houflow",
     sas: "482913",
     expiresAt: Date.now() + 300_000,
     noCapacity: false,
@@ -419,7 +419,7 @@ describe("ConnectDeviceDialog", () => {
     const chooser = () =>
       screen.getByRole("combobox", { name: "Relay the QR code opens through" })
     await waitFor(() =>
-      expect(chooser()).toHaveTextContent("Via SpaceRing · Korea")
+      expect(chooser()).toHaveTextContent("Via Houflow · Korea")
     )
 
     await user.click(chooser())
@@ -431,7 +431,7 @@ describe("ConnectDeviceDialog", () => {
     await user.click(chooser())
     list = await screen.findByRole("listbox")
     await user.click(
-      within(list).getByRole("option", { name: "SpaceRing · Korea" })
+      within(list).getByRole("option", { name: "Houflow · Korea" })
     )
     expect(qrValue()).toBe(shown(LINK))
   })
@@ -601,7 +601,7 @@ describe("ConnectDeviceDialog", () => {
         "482 913"
       )
       expect(screen.getByText("Phone a")).toBeInTheDocument()
-      expect(screen.getByText("Via SpaceRing")).toBeInTheDocument()
+      expect(screen.getByText("Via Houflow")).toBeInTheDocument()
       expect(screen.getByText(/Denied automatically in/)).toBeInTheDocument()
       // Only an answer moves on.
       expect(screen.queryByRole("button", { name: "Close" })).toBeNull()

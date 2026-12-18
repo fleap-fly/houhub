@@ -1,5 +1,5 @@
 /**
- * The SpaceRing Harness catalog, as the Discover section sees it.
+ * The Houflow Harness catalog, as the Discover section sees it.
  *
  * The backend hands the API's JSON through unchanged, so these are the API's
  * own shapes — taken from the generated `./api-schema.ts`, under the names the
@@ -82,7 +82,7 @@ export type HarnessPermissionKey = (typeof HARNESS_PERMISSION_KEYS)[number]
 export interface HarnessStatus {
   /** False where the operator set `HOUHUB_HARNESS=off`. */
   enabled: boolean
-  /** The SpaceRing origin the backend talks to, without a trailing slash. */
+  /** The Houflow origin the backend talks to, without a trailing slash. */
   origin: string
 }
 

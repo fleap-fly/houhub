@@ -1,4 +1,4 @@
-//! Which SpaceRing node this Host logs in to, and which nodes a Device is
+//! Which Houflow node this Host logs in to, and which nodes a Device is
 //! told to try.
 //!
 //! Every Host ranks the nodes of a region with weighted rendezvous hashing
@@ -44,7 +44,7 @@ pub const DRAIN_SKIP_MIN: Duration = Duration::from_secs(120);
 pub const DRAIN_ALONE_RETRY: Duration = Duration::from_secs(5);
 pub const DRAIN_ALONE_JITTER: Duration = Duration::from_secs(10);
 
-/// Device relay ids of SpaceRing nodes are `srn-<nodeId>`.
+/// Device relay ids of Houflow nodes are `srn-<nodeId>`.
 const SRN_RELAY_ID_PREFIX: &str = "srn-";
 /// Entries of the selected region in a Device's relay list.
 const SELECTED_REGION_RELAYS: usize = 3;
@@ -270,7 +270,7 @@ fn push_node(list: &mut Vec<LinkRelay>, seen: &mut HashSet<String>, node: &Regio
     }
 }
 
-/// SpaceRing part of the Device relay list: the current node first (or the
+/// Houflow part of the Device relay list: the current node first (or the
 /// first in order when there is none), the selected region's order up to 3
 /// in total, then the top 2 of every other non-retired region in config
 /// order. Ids are `srn-<nodeId>`, urls the node urls. Deduplicated. Empty
@@ -317,9 +317,9 @@ pub fn srn_device_relays(
     list
 }
 
-/// Merges the SpaceRing and own relays in slot order (`srn_first` as the
+/// Merges the Houflow and own relays in slot order (`srn_first` as the
 /// slot order puts them) and cuts to `DEVICE_RELAYS_MAX`, dropping
-/// SpaceRing entries from the end first — the other regions, which come
+/// Houflow entries from the end first — the other regions, which come
 /// last in `srn` — and never the selected region's entries ahead of the
 /// own relays.
 pub fn cap_device_relays(

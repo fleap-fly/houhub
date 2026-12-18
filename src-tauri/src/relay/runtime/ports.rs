@@ -1,5 +1,5 @@
 //! What the relay runtime needs from the world, as traits: the relay links,
-//! the SpaceRing account, SpaceRing's region config, the check of a
+//! the Houflow account, Houflow's region config, the check of a
 //! self-hosted relay, the tunnels, and the app (router, system
 //! notification). The real implementations are in `adapters`; the runtime's
 //! tests use doubles. (The identity and the access keys come from
@@ -54,7 +54,7 @@ pub trait LinkFactory: Send + Sync {
     ) -> Arc<dyn LinkHandle>;
 }
 
-/// What a SpaceRing link logs in with, once a usable token is in hand. The
+/// What a Houflow link logs in with, once a usable token is in hand. The
 /// node it goes to is the runtime's choice (the selected region's order).
 pub struct SrnConnection {
     pub credential: LinkCredential,
@@ -64,7 +64,7 @@ pub struct SrnConnection {
     pub regions_rev: Option<u64>,
 }
 
-/// The SpaceRing account, as relay access uses it.
+/// The Houflow account, as relay access uses it.
 #[async_trait]
 pub trait SrnPort: Send + Sync {
     /// The account as the status shows it. Never waits.
@@ -73,10 +73,10 @@ pub trait SrnPort: Send + Sync {
     /// is `srn_signed_out` or `srn_needs_scope`.
     async fn check(&self) -> Result<(), LinkError>;
     /// Registers this host with the account (when the person turns the
-    /// SpaceRing relay on).
+    /// Houflow relay on).
     async fn register(&self, identity: Arc<HostIdentity>, name: &str) -> Result<(), LinkError>;
-    /// The credential of SpaceRing's links, with a usable token already in
-    /// hand. `may_register`: a host SpaceRing does not know (a reset
+    /// The credential of Houflow's links, with a usable token already in
+    /// hand. `may_register`: a host Houflow does not know (a reset
     /// identity) is registered on the way. Every caller shares one token
     /// source, so a request in flight is never started twice.
     async fn connect(
@@ -85,12 +85,12 @@ pub trait SrnPort: Send + Sync {
         name: &str,
         may_register: bool,
     ) -> Result<SrnConnection, LinkError>;
-    /// The selected region's `api` origin, tried first for SpaceRing's relay
+    /// The selected region's `api` origin, tried first for Houflow's relay
     /// requests; `None`: the main site only.
     fn set_region_api(&self, api: Option<String>);
 }
 
-/// SpaceRing's region config (`relay::srn_regions::SrnRegions` in the app).
+/// Houflow's region config (`relay::srn_regions::SrnRegions` in the app).
 #[async_trait]
 pub trait RegionsPort: Send + Sync {
     /// The config in effect.
@@ -161,7 +161,7 @@ pub trait AppPort: Send + Sync {
 
 /// A region config that never changes by itself: [`FixedRegions::set`]
 /// replaces it, refreshing only records the call. For tests without
-/// SpaceRing's servers.
+/// Houflow's servers.
 #[cfg(any(test, feature = "test-utils"))]
 pub struct FixedRegions {
     config: watch::Sender<Arc<RegionsConfig>>,

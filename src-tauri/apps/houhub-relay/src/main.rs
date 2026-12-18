@@ -48,7 +48,7 @@ enum KeyCommand {
 enum AuthArg {
     /// One shared access key (self-hosted relays).
     AccessKey,
-    /// SpaceRing relay tokens (the hosted relay).
+    /// Houflow relay tokens (the hosted relay).
     Srn,
 }
 
@@ -64,16 +64,16 @@ struct ServeArgs {
     #[arg(long, env = "HOUHUB_RELAY_PUBLIC_URL")]
     public_url: Option<String>,
     /// Directory for relay.json (the access key's hash) and, in srn mode, the
-    /// last good SpaceRing keys and region list (jwks.json, regions.json).
+    /// last good Houflow keys and region list (jwks.json, regions.json).
     #[arg(long, env = "HOUHUB_RELAY_DATA_DIR")]
     data_dir: Option<PathBuf>,
     /// How hosts are admitted.
     #[arg(long, env = "HOUHUB_RELAY_AUTH", value_enum, default_value_t = AuthArg::AccessKey)]
     auth: AuthArg,
-    /// SpaceRing JWKS URL (srn mode; default: <issuer>/.well-known/houhub-relay/jwks.json).
+    /// Houflow JWKS URL (srn mode; default: <issuer>/.well-known/houhub-relay/jwks.json).
     #[arg(long, env = "HOUHUB_RELAY_JWKS_URL")]
     jwks_url: Option<String>,
-    /// Expected SpaceRing token issuer (srn mode).
+    /// Expected Houflow token issuer (srn mode).
     #[arg(long, env = "HOUHUB_RELAY_ISSUER", default_value = houhub_relay_proto::SRN_ISSUER)]
     issuer: String,
     /// Take the client address from the rightmost X-Forwarded-For entry
@@ -105,7 +105,7 @@ struct ServeArgs {
     /// refused with HTTP 503. 0 = no limit.
     #[arg(long, env = "HOUHUB_RELAY_MAX_PREAUTH", default_value_t = houhub_relay::DEFAULT_MAX_PREAUTH)]
     max_preauth: u32,
-    /// Serve the relay page only on <hostId>.<region>.<domain> (SpaceRing
+    /// Serve the relay page only on <hostId>.<region>.<domain> (Houflow
     /// nodes: relay.houhub.app); other names get 404 for it.
     #[arg(long, env = "HOUHUB_RELAY_PAGE_DOMAIN")]
     page_domain: Option<String>,
@@ -113,8 +113,8 @@ struct ServeArgs {
     /// there is no /metrics.
     #[arg(long, env = "HOUHUB_RELAY_METRICS_LISTEN")]
     metrics_listen: Option<SocketAddr>,
-    /// SpaceRing region catalog to serve at /__relay/regions, fetched at
-    /// start and every 10 minutes (SpaceRing relays only).
+    /// Houflow region catalog to serve at /__relay/regions, fetched at
+    /// start and every 10 minutes (Houflow relays only).
     #[arg(long, env = "RELAY_REGIONS_URL")]
     regions_url: Option<String>,
 }

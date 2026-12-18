@@ -5,9 +5,9 @@
 //!
 //! - a `Host` of `127.0.0.1:<its port>`, and no other;
 //! - a query of exactly `code` and `state`, or exactly `error` and `state` with
-//!   an `error` SpaceRing sends back ([`ERRORS`]); each once;
+//!   an `error` Houflow sends back ([`ERRORS`]); each once;
 //! - a `state` equal, compared in constant time, to the flow's, and a code of
-//!   the shape SpaceRing makes.
+//!   the shape Houflow makes.
 //!
 //! That request gets the page that says to return to HouHub, and the listener
 //! closes at once: a second callback finds nothing listening. Every other
@@ -39,7 +39,7 @@ use crate::harness::origin;
 /// The redirect's path, as the registration names it.
 pub const CALLBACK_PATH: &str = "/auth/callback";
 
-/// The errors SpaceRing's authorization page sends back to a client
+/// The errors Houflow's authorization page sends back to a client
 /// (`decision` in `api/clients/routes.ts`): declining is the only one.
 pub const ERRORS: [&str; 1] = ["access_denied"];
 
@@ -88,7 +88,7 @@ pub async fn listen(
 ) -> std::io::Result<Listener> {
     let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
     let port = listener.local_addr()?.port();
-    // SpaceRing accepts loopback ports 1024–65535; a system that hands out
+    // Houflow accepts loopback ports 1024–65535; a system that hands out
     // a privileged one has given something the redirect cannot name.
     if port < 1024 {
         return Err(std::io::Error::other("the system gave a port below 1024"));

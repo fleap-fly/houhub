@@ -120,7 +120,7 @@ const signedIn = (
   },
 })
 
-/** Signed in, but SpaceRing could not be reached to confirm it. */
+/** Signed in, but Houflow could not be reached to confirm it. */
 const UNCONFIRMED = () =>
   signedIn(
     {},
@@ -252,7 +252,7 @@ describe("StatusBarSrn — what each state shows", () => {
     ])
     // Nothing is wrong: no note.
     expect(within(menu).queryByRole("alert")).toBeNull()
-    expect(menu).not.toHaveTextContent(/SpaceRing account|without signing in/)
+    expect(menu).not.toHaveTextContent(/Houflow account|without signing in/)
   })
 
   it("no group titles: the head, then rows", async () => {
@@ -388,7 +388,7 @@ describe("StatusBarSrn — what each state shows", () => {
     expect(
       within(menu).getAllByRole("menuitem", { name: /SRN console/ })
     ).toEqual([consoleHead()])
-    // The connections page is for a sign-out SpaceRing did not hear, not
+    // The connections page is for a sign-out Houflow did not hear, not
     // for an account that is simply signed in.
     expect(
       within(menu).queryByRole("menuitem", { name: /Manage connections/ })
@@ -557,7 +557,7 @@ describe("StatusBarSrn — what each state shows", () => {
     expect(layout()).toEqual(["head", "—", "QUICK-ACTIONS", "—", "Sign out"])
   })
 
-  it("says SRN, not SpaceRing, in every language", async () => {
+  it("says SRN, not Houflow, in every language", async () => {
     const locales = [
       "en",
       "zh-CN",
@@ -582,7 +582,7 @@ describe("StatusBarSrn — what each state shows", () => {
         const said = strings(messages[namespace])
         expect(said.length, `${locale} ${namespace}`).toBeGreaterThan(0)
         expect(
-          said.filter((text) => text.includes("SpaceRing")),
+          said.filter((text) => text.includes("Houflow")),
           `${locale} ${namespace}`
         ).toEqual([])
       }
@@ -815,7 +815,7 @@ describe("StatusBarSrn — commands", () => {
     expect(calls("srn_cancel_sign_in")).toHaveLength(1)
   })
 
-  it("check again while SpaceRing asks for a pause says how long", async () => {
+  it("check again while Houflow asks for a pause says how long", async () => {
     account(UNCONFIRMED())
     runtime.backend.srn_check_online = () => {
       throw problem("rateLimited", "rate_limited", { seconds: "30" })
@@ -983,7 +983,7 @@ describe("StatusBarSrn — commands", () => {
     ])
   })
 
-  it("a sign-out SpaceRing did not confirm: a short note, why under Details, and the way to the website", async () => {
+  it("a sign-out Houflow did not confirm: a short note, why under Details, and the way to the website", async () => {
     const url = "https://houflow.com/zh/console/clients/"
     account(signedIn())
     runtime.backend.srn_sign_out = () => ({
@@ -1035,9 +1035,9 @@ describe("StatusBarSrn — commands", () => {
     expect(screen.queryByRole("menu")).toBeNull()
   })
 
-  /** The desktop's account is the one SpaceRing's relay uses: signing it
+  /** The desktop's account is the one Houflow's relay uses: signing it
    *  out drops the devices connected through it, so that is asked first. */
-  it("asks before signing out while SpaceRing's relay is on", async () => {
+  it("asks before signing out while Houflow's relay is on", async () => {
     account(signedIn())
     runtime.backend.relay_get_status = () => ({
       links: [{ id: "srn", kind: "srn", enabled: true }],
@@ -1053,9 +1053,9 @@ describe("StatusBarSrn — commands", () => {
     await settle()
     expect(calls("srn_sign_out")).toEqual([])
     const dialog = await screen.findByRole("alertdialog")
-    expect(dialog).toHaveTextContent("Sign out of SpaceRing?")
+    expect(dialog).toHaveTextContent("Sign out of Houflow?")
     expect(dialog).toHaveTextContent(
-      "Devices connected through SpaceRing will be disconnected"
+      "Devices connected through Houflow will be disconnected"
     )
 
     // Kept signed in.
@@ -1080,7 +1080,7 @@ describe("StatusBarSrn — commands", () => {
     expect(trigger()).toHaveAttribute("data-srn-status", "signedOut")
   })
 
-  it("signs out without asking while SpaceRing's relay is off", async () => {
+  it("signs out without asking while Houflow's relay is off", async () => {
     account(signedIn())
     runtime.backend.relay_get_status = () => ({
       links: [{ id: "srn", kind: "srn", enabled: false }],
@@ -1238,7 +1238,7 @@ describe("StatusBarSrn — following the account", () => {
   // Opening the console answers no state: a re-read in flight while it
   // runs still lands.
   it.each([
-    ["a sign-in SpaceRing ended", { status: "signedOut" }, "signedOut"],
+    ["a sign-in Houflow ended", { status: "signedOut" }, "signedOut"],
     ["a check that finished", signedIn({ name: "Grace" }), "signedIn"],
   ] as const)(
     "opening the console leaves %s in flight to land",

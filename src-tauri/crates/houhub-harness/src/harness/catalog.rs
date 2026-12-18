@@ -24,7 +24,7 @@ use super::Harness;
 /// The API's own prefix on the origin.
 pub const API_PREFIX: &str = "/api/harness/v1";
 
-/// The two places on SpaceRing a picture is fetched from: publishers'
+/// The two places on Houflow a picture is fetched from: publishers'
 /// avatars, and the catalog's own media (a prompt's cover).
 const ASSET_PREFIXES: [&str; 2] = ["/api/avatars/", "/api/harness/v1/media/"];
 
@@ -92,7 +92,7 @@ impl std::fmt::Display for ItemRef {
     }
 }
 
-/// A picture's path on SpaceRing, checked: under one of the two prefixes,
+/// A picture's path on Houflow, checked: under one of the two prefixes,
 /// made of plain segments (letters, digits, `.`, `-`, `_`), none of them
 /// empty or starting with a dot. That leaves no `..`, no query, no fragment,
 /// no escape and no second host to slip through.
@@ -114,7 +114,7 @@ pub fn validate_asset_path(path: &str) -> Result<&str, HarnessError> {
     Ok(path)
 }
 
-/// A file's address on SpaceRing: its SHA-256, as exactly 64 lowercase
+/// A file's address on Houflow: its SHA-256, as exactly 64 lowercase
 /// hexadecimal digits — which is also all that may reach the URL.
 pub fn validate_sha256(sha256: &str) -> Result<&str, HarnessError> {
     let hex = |byte: u8| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte);
@@ -241,7 +241,7 @@ impl Harness {
     /// such item, and this cannot tell them apart: both are `None`. A missing
     /// item is [`Harness::item`]'s to report.
     ///
-    /// Sanitized by SpaceRing or not, the fragment is third-party markup: the
+    /// Sanitized by Houflow or not, the fragment is third-party markup: the
     /// frontend never inserts it as HTML.
     pub async fn readme(&self, item_ref: &str) -> Result<Option<String>, HarnessError> {
         self.ensure_enabled()?;
@@ -285,7 +285,7 @@ impl Harness {
         text(body, "a file")
     }
 
-    /// A picture kept on SpaceRing — a publisher's avatar, a prompt's cover —
+    /// A picture kept on Houflow — a publisher's avatar, a prompt's cover —
     /// by the site-relative path the catalog gave for it.
     pub async fn asset(&self, path: &str) -> Result<Asset, HarnessError> {
         self.ensure_enabled()?;

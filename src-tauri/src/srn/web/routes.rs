@@ -10,7 +10,7 @@
 //! | `POST /api/account/srn/logout` | yes | `Origin`, JSON, the session cookie |
 //!
 //! The callback is the one exception to instance access: it is a top-level
-//! navigation from SpaceRing, which carries neither the token (kept in the
+//! navigation from Houflow, which carries neither the token (kept in the
 //! page's storage) nor gets past proxy-jwt's refusal of cross-site requests.
 //! It can only complete a sign-in an admitted page started in the same
 //! browser (the flow cookie), and what it yields — the session cookie —

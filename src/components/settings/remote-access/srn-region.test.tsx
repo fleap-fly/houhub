@@ -64,7 +64,7 @@ function srnLink(overrides: Partial<RelayLinkStatus> = {}): RelayLinkStatus {
   return {
     id: "srn",
     kind: "srn",
-    name: "SpaceRing",
+    name: "Houflow",
     url: "https://cn-2.relay.houhub.app",
     enabled: true,
     state: "online",
@@ -102,7 +102,7 @@ function relay(
 
 const refresh = vi.fn(async () => {})
 
-/** The SpaceRing row as the page wires it, expanded: its switch, and the
+/** The Houflow row as the page wires it, expanded: its switch, and the
  *  region dialog the page mounts when it is asked for. */
 function Row({ status }: { status: RelayStatus }) {
   const srn = useSrnSwitch(status, refresh)
@@ -140,7 +140,7 @@ function mount(status: RelayStatus) {
 }
 
 function regionTrigger() {
-  return screen.getByRole("combobox", { name: "SpaceRing region" })
+  return screen.getByRole("combobox", { name: "Houflow region" })
 }
 
 function openRegionMenu() {
@@ -167,7 +167,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe("SpaceRing region picker", () => {
+describe("Houflow region picker", () => {
   it("shows the region in use with its latency, never the node", () => {
     mount(relay())
     expect(regionTrigger()).toHaveTextContent("Mainland China · 35 ms")
@@ -328,7 +328,7 @@ describe("SpaceRing region picker", () => {
   })
 })
 
-/** Signed in, SpaceRing off, no region chosen and no list yet. */
+/** Signed in, Houflow off, no region chosen and no list yet. */
 function fresh(): RelayStatus {
   return relay(
     { selected: null, selectedState: "unset", node: null, regions: [] },
@@ -336,7 +336,7 @@ function fresh(): RelayStatus {
   )
 }
 
-describe("SpaceRing first turned on", () => {
+describe("Houflow first turned on", () => {
   it("shows each latency as soon as it is in", async () => {
     relayApi.refreshSrnRegions.mockReturnValue(new Promise(() => {}))
     mount(
@@ -351,7 +351,7 @@ describe("SpaceRing first turned on", () => {
       )
     )
 
-    fireEvent.click(screen.getByRole("switch", { name: "SpaceRing relay" }))
+    fireEvent.click(screen.getByRole("switch", { name: "Houflow relay" }))
     const dialog = await screen.findByRole("dialog")
     expect(within(dialog).getByText("35 ms")).toBeInTheDocument()
     expect(within(dialog).getAllByLabelText("Measuring latency…")).toHaveLength(
@@ -362,7 +362,7 @@ describe("SpaceRing first turned on", () => {
   it("asks for a region first, suggesting the fastest reachable one", async () => {
     mount(fresh())
 
-    fireEvent.click(screen.getByRole("switch", { name: "SpaceRing relay" }))
+    fireEvent.click(screen.getByRole("switch", { name: "Houflow relay" }))
     const dialog = await screen.findByRole("dialog")
     expect(within(dialog).getByText("Choose a region")).toBeInTheDocument()
     expect(
@@ -398,7 +398,7 @@ describe("SpaceRing first turned on", () => {
 
   it("lets the user pick another region, reachable or not", async () => {
     mount(fresh())
-    fireEvent.click(screen.getByRole("switch", { name: "SpaceRing relay" }))
+    fireEvent.click(screen.getByRole("switch", { name: "Houflow relay" }))
     const dialog = await screen.findByRole("dialog")
     const china = await within(dialog).findByRole("radio", {
       name: /Mainland China/,
@@ -422,7 +422,7 @@ describe("SpaceRing first turned on", () => {
     })
     mount(relay({}, { enabled: false, state: "off" }))
 
-    fireEvent.click(screen.getByRole("switch", { name: "SpaceRing relay" }))
+    fireEvent.click(screen.getByRole("switch", { name: "Houflow relay" }))
     await waitFor(() =>
       expect(relayApi.setRelaySrnEnabled).toHaveBeenCalledWith(true)
     )
@@ -435,18 +435,18 @@ describe("SpaceRing first turned on", () => {
   it("offers another region while off when the chosen one failed", async () => {
     const view = mount(fresh())
     expect(
-      screen.queryByRole("combobox", { name: "SpaceRing region" })
+      screen.queryByRole("combobox", { name: "Houflow region" })
     ).not.toBeInTheDocument()
     view.unmount()
 
     // Off with a region chosen and nothing wrong: only the switch.
     const quiet = mount(relay({}, { enabled: false, state: "off" }))
     expect(
-      screen.queryByRole("combobox", { name: "SpaceRing region" })
+      screen.queryByRole("combobox", { name: "Houflow region" })
     ).not.toBeInTheDocument()
     quiet.unmount()
 
-    // Turning on failed in the chosen region: SpaceRing stays off, and
+    // Turning on failed in the chosen region: Houflow stays off, and
     // another region can be chosen before trying again.
     mount(
       relay(
@@ -465,7 +465,7 @@ describe("SpaceRing first turned on", () => {
   it("keeps the dialog when the region could not be saved", async () => {
     relayApi.setSrnRegion.mockRejectedValue(new Error("boom"))
     mount(fresh())
-    fireEvent.click(screen.getByRole("switch", { name: "SpaceRing relay" }))
+    fireEvent.click(screen.getByRole("switch", { name: "Houflow relay" }))
     const dialog = await screen.findByRole("dialog")
     const china = await within(dialog).findByRole("radio", {
       name: /Mainland China/,

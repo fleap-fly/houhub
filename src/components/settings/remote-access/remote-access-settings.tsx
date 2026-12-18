@@ -1,7 +1,7 @@
 "use client"
 
 // Settings → Remote access: using this computer's HouHub from a phone or
-// another computer. A status card, then the connection methods — SpaceRing's
+// another computer. A status card, then the connection methods — Houflow's
 // hosted relay, self-hosted relays and direct access, each on its own switch
 // and usable together — then the devices that can reach it, and resetting
 // this computer's identity.
@@ -99,8 +99,8 @@ function RemoteAccessContent({ mode }: { mode: DirectAccessMode }) {
   const directToggle = useDirectToggle(direct)
   const { status: relayStatus, refresh: refreshRelay } = useRelayStatus()
   const srn = useSrnSwitch(relayStatus, refreshRelay)
-  // "Turn on with SpaceRing" in the status bar, with no region chosen yet,
-  // comes here for the region (the dialog turns SpaceRing on).
+  // "Turn on with Houflow" in the status bar, with no region chosen yet,
+  // comes here for the region (the dialog turns Houflow on).
   const { setChoosingRegion } = srn
   useChooseSrnRegionRequests(() => setChoosingRegion(true))
   const { devices, refresh: refreshDevices } = useRelayDevices()
@@ -121,7 +121,7 @@ function RemoteAccessContent({ mode }: { mode: DirectAccessMode }) {
   const srnOn = srnLinkOf(relayStatus)?.enabled ?? false
   const anyOn = directOn || srnOn || own.some((link) => link.enabled)
 
-  // With SpaceRing on, the region picker's latencies are measured as the
+  // With Houflow on, the region picker's latencies are measured as the
   // page opens, in the background, so they are there when it is opened.
   useEffect(() => {
     if (srnOn) void measureRegionsQuietly()

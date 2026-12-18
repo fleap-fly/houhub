@@ -50,7 +50,7 @@ pub async fn srn_cancel_sign_in(app: AppHandle) -> Result<SrnAccountState, AppCo
     Ok(desktop::service(&app).cancel())
 }
 
-/// Checks the account with SpaceRing, if `trigger` makes a check due
+/// Checks the account with Houflow, if `trigger` makes a check due
 /// (`foreground` when omitted; `user` for the person's "check again").
 #[tauri::command]
 pub async fn srn_check_online(
@@ -62,9 +62,9 @@ pub async fn srn_check_online(
         .await?)
 }
 
-/// Signs out: the keychain first, then SpaceRing. `expectedSrn` is the
+/// Signs out: the keychain first, then Houflow. `expectedSrn` is the
 /// account the popover showed; `locale` picks the website's page for a
-/// connection SpaceRing did not confirm ending.
+/// connection Houflow did not confirm ending.
 #[tauri::command]
 pub async fn srn_sign_out(
     app: AppHandle,
@@ -77,7 +77,7 @@ pub async fn srn_sign_out(
         .await?)
 }
 
-/// Which SpaceRing console page [`srn_open_manage_connections`] opens.
+/// Which Houflow console page [`srn_open_manage_connections`] opens.
 #[derive(Debug, Clone, Copy, Default, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum SrnConsolePage {

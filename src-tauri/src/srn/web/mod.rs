@@ -26,7 +26,7 @@
 //! - [`routes`] — the HTTP routes and cookies.
 //! - [`types`] — what the browser receives.
 //!
-//! Built on the desktop sign-in's pieces: its SpaceRing client (`client`),
+//! Built on the desktop sign-in's pieces: its Houflow client (`client`),
 //! secrets (`pkce`) and problems (`error`), and the origin rule (a release
 //! build talks to `https://houflow.com` only; a development build follows
 //! `HOUHUB_SRN_ORIGIN`). Nothing here logs a token, a code, a verifier, a

@@ -1,9 +1,9 @@
-//! What the browser shows when SpaceRing sends it back to HouHub.
+//! What the browser shows when Houflow sends it back to HouHub.
 //!
 //! One short page per outcome, in the language of HouHub's interface (English,
 //! or Chinese for a Chinese interface), telling the person to go back to
-//! HouHub. It is drawn as SpaceRing's authorization page draws its answer:
-//! SpaceRing's ring and HouHub's own icon joined by a line, a tick on the line
+//! HouHub. It is drawn as Houflow's authorization page draws its answer:
+//! Houflow's ring and HouHub's own icon joined by a line, a tick on the line
 //! once the answer is in, a cross when the person declined; light or dark as
 //! the system is.
 //!
@@ -48,7 +48,7 @@ impl PageLanguage {
         }
     }
 
-    /// Whether SpaceRing's Chinese pages (`/zh/…`) are the ones to open.
+    /// Whether Houflow's Chinese pages (`/zh/…`) are the ones to open.
     pub fn is_chinese(self) -> bool {
         !matches!(self, Self::English)
     }
@@ -63,7 +63,7 @@ pub enum Outcome {
     Declined,
 }
 
-/// The page's whole stylesheet: SpaceRing's palette (Void, Corona, Bead,
+/// The page's whole stylesheet: Houflow's palette (Void, Corona, Bead,
 /// Graphite) by night, ink on paper by day, in the system's own fonts.
 const STYLE: &str = r#"
 :root {
@@ -161,7 +161,7 @@ h1 {
 html:lang(zh) h1 { font-weight: 400; letter-spacing: 0.02em; line-height: 1.3; }
 .lede { max-width: 30em; margin: 13px auto 0; color: var(--muted); }
 .lede span, .phrases span { display: inline-block; }
-/* SpaceRing's primary button: a Corona pill that lights up with Bead */
+/* Houflow's primary button: a Corona pill that lights up with Bead */
 .open {
   display: flex;
   align-items: center;
@@ -226,7 +226,7 @@ pub static CONTENT_SECURITY_POLICY: LazyLock<String> = LazyLock::new(|| {
     )
 });
 
-/// SpaceRing's mark, as houflow.com's `favicon.svg` draws it, cropped to
+/// Houflow's mark, as houflow.com's `favicon.svg` draws it, cropped to
 /// the band.
 const RING: &str = r#"<svg viewBox="41 41 430 430"><path fill-rule="evenodd" d="M447.95 366.91A221.8 192.09 30 0 1 159.82 422.36A221.8 192.09 30 0 1 63.78 145.11A221.8 192.09 30 0 1 351.91 89.66A221.8 192.09 30 0 1 447.95 366.91ZM416.77 323.09A172.89 149.73 30 0 0 341.91 106.98A172.89 149.73 30 0 0 117.32 150.2A172.89 149.73 30 0 0 192.18 366.31A172.89 149.73 30 0 0 416.77 323.09ZM188.32 413A20 10 30 0 0 176 394.34A20 10 30 0 0 153.68 393A20 10 30 0 0 166 411.66A20 10 30 0 0 188.32 413Z"/><path d="M134.69 146.1A160.53 137.37 30 0 1 411.63 305.99A172.89 149.73 30 0 0 134.69 146.1Z"/></svg>"#;
 

@@ -83,7 +83,7 @@ describe("region-text", () => {
     expect(fastestRegion([{ ...JP, rttMs: 35 }, fast])).toBe("jp")
   })
 
-  it("recognizes the error of turning SpaceRing on before a region", () => {
+  it("recognizes the error of turning Houflow on before a region", () => {
     const unset = { code: "c", message: "m", detail: "srn_region_unset" }
     expect(isRegionUnsetError(unset)).toBe(true)
     expect(isRegionUnsetError(new Error("srn_region_unset"))).toBe(false)

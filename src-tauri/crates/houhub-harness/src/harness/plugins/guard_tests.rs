@@ -1,5 +1,5 @@
 //! The plugins guard end to end: the update check (`harness::updates`)
-//! over the install tests' fixture — the stand-in SpaceRing answering
+//! over the install tests' fixture — the stand-in Houflow answering
 //! `/resolve`, the plugin store and record, fake Claude Code — so that what
 //! a check's answer says is what switches a plugin off (design §7 「SRN 上已
 //! 没有的条目」, §13).

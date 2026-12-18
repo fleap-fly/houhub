@@ -101,7 +101,7 @@ function link(overrides: Partial<RelayLinkStatus> = {}): RelayLinkStatus {
   return {
     id: "srn",
     kind: "srn",
-    name: "SpaceRing",
+    name: "Houflow",
     url: "https://relay.houhub.app",
     enabled: true,
     state: "online",
@@ -125,7 +125,7 @@ function ownLink(overrides: Partial<RelayLinkStatus> = {}): RelayLinkStatus {
   })
 }
 
-/** A region chosen and SpaceRing switched off, signed in. */
+/** A region chosen and Houflow switched off, signed in. */
 function relayStatus(overrides: Partial<RelayStatus> = {}): RelayStatus {
   return {
     enabled: false,
@@ -274,7 +274,7 @@ describe("StatusBarRemoteAccess", () => {
     expect(screen.getByText("You're using it right now")).toBeInTheDocument()
     expect(screen.queryByRole("switch", { name: "Direct access" })).toBeNull()
     expect(
-      screen.getByRole("switch", { name: "SpaceRing relay" })
+      screen.getByRole("switch", { name: "Houflow relay" })
     ).toBeInTheDocument()
     expect(api.getWebServerStatus).not.toHaveBeenCalled()
   })
@@ -290,7 +290,7 @@ describe("StatusBarRemoteAccess", () => {
     expect(trigger()).toHaveAttribute("data-tone", "idle")
     await openPopover()
     expect(
-      screen.getByRole("button", { name: /Turn on with SpaceRing relay/ })
+      screen.getByRole("button", { name: /Turn on with Houflow relay/ })
     ).toBeInTheDocument()
     expect(screen.queryByText("In use")).toBeNull()
 
@@ -306,12 +306,12 @@ describe("StatusBarRemoteAccess", () => {
     expect(screen.getByText("192.168.1.5:3080")).toBeInTheDocument()
   })
 
-  it("turns SpaceRing on from the off state", async () => {
+  it("turns Houflow on from the off state", async () => {
     mount()
     await waitFor(() => expect(relayApi.getRelayStatus).toHaveBeenCalled())
     await openPopover()
     fireEvent.click(
-      screen.getByRole("button", { name: /Turn on with SpaceRing relay/ })
+      screen.getByRole("button", { name: /Turn on with Houflow relay/ })
     )
     await waitFor(() =>
       expect(relayApi.setRelaySrnEnabled).toHaveBeenCalledWith(true)
@@ -327,7 +327,7 @@ describe("StatusBarRemoteAccess", () => {
     await waitFor(() => expect(relayApi.getRelayStatus).toHaveBeenCalled())
     await openPopover()
     fireEvent.click(
-      screen.getByRole("button", { name: /Turn on with SpaceRing relay/ })
+      screen.getByRole("button", { name: /Turn on with Houflow relay/ })
     )
     expect(api.openSettingsWindow).toHaveBeenCalledWith("remote-access")
     // Settings opens with the region dialog up.
@@ -338,7 +338,7 @@ describe("StatusBarRemoteAccess", () => {
   })
 
   /** A failed turn-on is said as one: not the link's "retrying". */
-  it("says a failed turn-on of SpaceRing as a failure", async () => {
+  it("says a failed turn-on of Houflow as a failure", async () => {
     relayApi.setRelaySrnEnabled.mockRejectedValue({
       code: "network_error",
       message: "unreachable",
@@ -348,7 +348,7 @@ describe("StatusBarRemoteAccess", () => {
     await waitFor(() => expect(relayApi.getRelayStatus).toHaveBeenCalled())
     await openPopover()
     fireEvent.click(
-      screen.getByRole("button", { name: /Turn on with SpaceRing relay/ })
+      screen.getByRole("button", { name: /Turn on with Houflow relay/ })
     )
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
@@ -360,7 +360,7 @@ describe("StatusBarRemoteAccess", () => {
     )
   })
 
-  it("signs in to SpaceRing in place when signed out", async () => {
+  it("signs in to Houflow in place when signed out", async () => {
     relayApi.getRelayStatus.mockResolvedValue(
       relayStatus({
         srn: { signedIn: false, needsScope: false, displayName: null },
@@ -370,13 +370,13 @@ describe("StatusBarRemoteAccess", () => {
     await waitFor(() => expect(relayApi.getRelayStatus).toHaveBeenCalled())
     await openPopover()
     // Signed out and off: the row offers a sign-in instead of its switch.
-    expect(screen.queryByRole("switch", { name: "SpaceRing relay" })).toBeNull()
+    expect(screen.queryByRole("switch", { name: "Houflow relay" })).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }))
     expect(instance.startInstanceSignIn).toHaveBeenCalledTimes(1)
     expect(api.openSettingsWindow).not.toHaveBeenCalled()
   })
 
-  it("turns amber and offers a sign-in when SpaceRing is signed out", async () => {
+  it("turns amber and offers a sign-in when Houflow is signed out", async () => {
     api.getWebServerStatus.mockResolvedValue(info())
     relayApi.getRelayStatus.mockResolvedValue(
       relayStatus({
@@ -405,15 +405,13 @@ describe("StatusBarRemoteAccess", () => {
       screen.getByText("Reachable only through direct access")
     ).toBeInTheDocument()
     expect(
-      screen.getByText("SpaceRing relay needs attention")
+      screen.getByText("Houflow relay needs attention")
     ).toBeInTheDocument()
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "You're signed out of SpaceRing"
+      "You're signed out of Houflow"
     )
     // Switched on, it can still be switched off from here.
-    expect(
-      screen.getByRole("switch", { name: "SpaceRing relay" })
-    ).toBeChecked()
+    expect(screen.getByRole("switch", { name: "Houflow relay" })).toBeChecked()
 
     fireEvent.click(screen.getByRole("button", { name: "Sign in again" }))
     expect(instance.startInstanceSignIn).toHaveBeenCalledTimes(1)
@@ -443,10 +441,10 @@ describe("StatusBarRemoteAccess", () => {
     await openPopover()
     expect(screen.getByText("Reachable from any network")).toBeInTheDocument()
     expect(
-      screen.getByText("SpaceRing (Korea) · home-relay · Direct access")
+      screen.getByText("Houflow (Korea) · home-relay · Direct access")
     ).toBeInTheDocument()
     expect(await screen.findByText("iPhone · Safari")).toBeInTheDocument()
-    expect(screen.getByText("via SpaceRing · now")).toBeInTheDocument()
+    expect(screen.getByText("via Houflow · now")).toBeInTheDocument()
     expect(await screen.findByText("MacBook Air · Safari")).toBeInTheDocument()
     expect(
       screen.getByText("Direct access · 5 minutes ago")
@@ -470,7 +468,7 @@ describe("StatusBarRemoteAccess", () => {
     expect(screen.getByText("In use")).toBeInTheDocument()
   })
 
-  it("switches SpaceRing and each self-hosted relay on its own", async () => {
+  it("switches Houflow and each self-hosted relay on its own", async () => {
     relayApi.getRelayStatus.mockResolvedValue(
       relayStatus({ enabled: true, links: [link(), ownLink()] })
     )
@@ -479,7 +477,7 @@ describe("StatusBarRemoteAccess", () => {
     await waitFor(() => expect(relayApi.getRelayStatus).toHaveBeenCalled())
     await openPopover()
 
-    fireEvent.click(screen.getByRole("switch", { name: "SpaceRing relay" }))
+    fireEvent.click(screen.getByRole("switch", { name: "Houflow relay" }))
     await waitFor(() =>
       expect(relayApi.setRelaySrnEnabled).toHaveBeenCalledWith(false)
     )

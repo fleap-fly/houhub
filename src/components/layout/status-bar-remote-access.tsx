@@ -5,14 +5,14 @@
  * reach this HouHub right now, by direct access (the web service) or through
  * a relay, and how many are using it. A passive signal first — the glyph is
  * green while some method is up, amber (with a dot) while one is switched on
- * but needs attention (its port taken, SpaceRing wanting a sign-in, a relay
+ * but needs attention (its port taken, Houflow wanting a sign-in, a relay
  * refusing its key, no relay reachable), and the number beside it counts the
  * devices in remote use.
  *
  * The popover says in one line how far this HouHub reaches, offers the fix
- * for a problem right where it is said (signing in to SpaceRing happens in
+ * for a problem right where it is said (signing in to Houflow happens in
  * place), lists the devices in use, and switches each method on its own —
- * SpaceRing, every self-hosted relay and direct access, as Settings does.
+ * Houflow, every self-hosted relay and direct access, as Settings does.
  *
  * Shown in the desktop's own windows and, since houhub-server has relays and
  * devices too, to a browser on houhub-server's direct access (which cannot
@@ -172,7 +172,7 @@ function directState(
   return { kind: "problem", reason: "port_in_use", port: blockedPort }
 }
 
-/** The one problem the note shows: SpaceRing first (fixable in place), then
+/** The one problem the note shows: Houflow first (fixable in place), then
  *  the self-hosted relays, then direct access. */
 function primaryProblem(
   relay: RelayStatus | null | undefined,
@@ -438,9 +438,9 @@ export function StatusBarRemoteAccess() {
   const [busy, setBusy] = useState(false)
   const [srnBusy, setSrnBusy] = useState(false)
   const [ownBusy, setOwnBusy] = useState<string | null>(null)
-  // SpaceRing sign-in started here, shared with Settings: it waits for the
+  // Houflow sign-in started here, shared with Settings: it waits for the
   // account, ends when the sign-in is declined or lapses, and (for "turn on
-  // with SpaceRing") switches SpaceRing on once the account is signed in.
+  // with Houflow") switches Houflow on once the account is signed in.
   const srnSwitchCtl = useSrnSwitch(relay, refreshRelay)
   // A browser signed in as a device confirms these with the access token.
   const tokenConfirm = useSharedTokenConfirm()
@@ -512,8 +512,8 @@ export function StatusBarRemoteAccess() {
     setOpen(false)
     openRemoteAccessSettings()
   }
-  /** Settings, with SpaceRing's region dialog open (which then turns
-   *  SpaceRing on). */
+  /** Settings, with Houflow's region dialog open (which then turns
+   *  Houflow on). */
   const chooseRegion = () => {
     setOpen(false)
     openRemoteAccessSettings({ chooseRegion: true })
@@ -585,7 +585,7 @@ export function StatusBarRemoteAccess() {
     else setPending(target)
   }
 
-  /** Signs this HouHub's own account in to SpaceRing — the one the hosted
+  /** Signs this HouHub's own account in to Houflow — the one the hosted
    *  relay uses. Called straight from the click: on the web the sign-in
    *  opens its tab within it. */
   const signIn = () => srnSwitchCtl.signIn(false)
@@ -626,7 +626,7 @@ export function StatusBarRemoteAccess() {
     }
   }
 
-  /** "Turn on with SpaceRing": signs in first when needed, and leaves the
+  /** "Turn on with Houflow": signs in first when needed, and leaves the
    *  region to Settings when none was chosen yet. */
   const enableWithSrn = () => {
     if (!relay) {
@@ -779,7 +779,7 @@ export function StatusBarRemoteAccess() {
       />
     )
     if (isOff && !enabled) {
-      // Nothing is on yet: say what SpaceRing offers, not its state.
+      // Nothing is on yet: say what Houflow offers, not its state.
       meta = <span className="truncate">{t("srnHint")}</span>
       control = !srn.signedIn
         ? accountButton(t("signIn"))

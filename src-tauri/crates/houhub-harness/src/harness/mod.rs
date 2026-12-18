@@ -1,4 +1,4 @@
-//! The SpaceRing Harness catalog, as HouHub's backend reads it.
+//! The Houflow Harness catalog, as HouHub's backend reads it.
 //!
 //! Every request to the catalog is made here, never by the frontend, for
 //! three reasons: an item is installed on the machine the agents run on (this
@@ -10,7 +10,7 @@
 //!
 //! What is here:
 //!
-//! - [`origin`] — which SpaceRing origin this build talks to, and the one way
+//! - [`origin`] — which Houflow origin this build talks to, and the one way
 //!   an address on it is made;
 //! - `client` — the rules every request follows (HTTPS, one host, anonymous,
 //!   bounded, patient after a 429, the user's proxy);
@@ -130,7 +130,7 @@ impl Harness {
         self.enabled
     }
 
-    /// The SpaceRing origin every request goes to.
+    /// The Houflow origin every request goes to.
     pub fn origin(&self) -> &Origin {
         &self.origin
     }

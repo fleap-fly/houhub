@@ -101,7 +101,7 @@ pub(super) enum Retry {
     /// The relay drained a session that was online: straight back.
     Immediate,
     /// The relay refused the login because it drains: report it as
-    /// draining (SpaceRing's driver moves to another node), then back off.
+    /// draining (Houflow's driver moves to another node), then back off.
     Draining,
     /// Another login of this Host identity took the relay's one control
     /// connection: the runner decides whether this was its own late login

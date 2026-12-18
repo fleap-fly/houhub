@@ -96,7 +96,7 @@ describe("relay token verification", () => {
     [{ sub: "0" }],
     [{ sub: "18446744073709551615" }],
     [{ tier: "team" }],
-    // Six hours, what SpaceRing issues, is the longest accepted lifetime.
+    // Six hours, what Houflow issues, is the longest accepted lifetime.
     [{ exp: IAT + 21_600 }],
   ])("accepts claims %j", async (overrides: JsonObject) => {
     const { key, jwks } = await setup()

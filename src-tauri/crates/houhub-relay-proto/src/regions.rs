@@ -1,15 +1,15 @@
-//! SpaceRing relay regions: the configuration SpaceRing publishes at
+//! Houflow relay regions: the configuration Houflow publishes at
 //! `GET /api/client/v1/relay/regions`, which HouHub also ships built in, and
 //! the rules every copy must pass before anyone uses it.
 //!
-//! The Host picks one node of its selected region and sends its SpaceRing
+//! The Host picks one node of its selected region and sends its Houflow
 //! relay token to it, so the rules decide where a token may go: every node
 //! and every `shellDomain` must sit under the relay suffix
 //! (`.relay.houhub.app`), every regional API origin under the API suffix
-//! (`.houflow.com`, SpaceRing's own site), and nothing in the configuration
+//! (`.houflow.com`, Houflow's own site), and nothing in the configuration
 //! may name a page domain (`<hostId>.<shellDomain>`) as a node. The two
 //! suffixes are kept apart so the pages relays serve are never same-site
-//! with SpaceRing. One failing rule rejects the whole configuration; the
+//! with Houflow. One failing rule rejects the whole configuration; the
 //! caller keeps the one it had.
 
 use std::collections::{BTreeMap, HashSet};
@@ -34,7 +34,7 @@ const REGIONS_VERSION: u32 = 1;
 const ID_MAX_LEN: usize = 16;
 const WEIGHT_MIN: u32 = 1;
 const WEIGHT_MAX: u32 = 100;
-/// SpaceRing's main site, which serves the relay API for every region.
+/// Houflow's main site, which serves the relay API for every region.
 const MAIN_API: &str = "https://houflow.com";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -55,7 +55,7 @@ pub struct Region {
     /// missing.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub names: BTreeMap<String, String>,
-    /// Origin the Host reaches the SpaceRing relay API through for this
+    /// Origin the Host reaches the Houflow relay API through for this
     /// region (`relay/hosts`, `relay/token`, `relay/regions`).
     pub api: String,
     /// Region entry host; each Host's page origin is
@@ -102,7 +102,7 @@ pub struct RegionRules {
     /// Every regional `api` host other than [`RegionRules::main_api`] ends
     /// with this, read like `relay_suffix`.
     pub api_suffix: String,
-    /// The main SpaceRing API origin, always an acceptable `api`.
+    /// The main Houflow API origin, always an acceptable `api`.
     pub main_api: String,
     /// Debug builds pointing at local relays: node urls and `api` may also be
     /// `http://` or `https://` on `127.0.0.1`, `localhost` or `[::1]`, with
@@ -709,7 +709,7 @@ mod tests {
             "https://cn-1.relay.houhub.application",
             "https://cn-1.relay.example.com",
             // The relay parent itself and hosts outside it: the API suffix
-            // and SpaceRing's own site never name a node.
+            // and Houflow's own site never name a node.
             "https://relay.houhub.app",
             "https://evilrelay.houhub.app",
             "https://cn-1.houhub.app",

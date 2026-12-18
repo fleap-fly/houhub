@@ -1,7 +1,7 @@
 use sea_orm::entity::prelude::*;
 
 /// A self-hosted relay this Host connects to (`m20261216_000001_relay`). The
-/// SpaceRing-hosted relay has no row: it is one switch in `app_metadata`
+/// Houflow-hosted relay has no row: it is one switch in `app_metadata`
 /// (`relay_srn_enabled`). The relay's access key is not stored here but in
 /// the system keyring, as the secret `relay-key:<id>`; removing a relay
 /// deletes its row.

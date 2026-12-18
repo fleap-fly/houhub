@@ -637,7 +637,7 @@ export class ShellController {
 
     let tunnel: Tunnel
     try {
-      // The page origin lets a SpaceRing page look the computer up in the
+      // The page origin lets a Houflow page look the computer up in the
       // relay directory when none of the stored relays has it.
       tunnel = await resume(stored, {
         signal: attempt.signal,
@@ -689,7 +689,7 @@ export class ShellController {
   /**
    * "Paste a pairing link" next to the offline hint. Only on a self-hosted
    * relay: a computer that reset its identity has a new host id and so a
-   * new page address on SpaceRing, whose link this page does not take.
+   * new page address on Houflow, whose link this page does not take.
    */
   private pasteAction(): Action | null {
     if (!this.offlineHint || !this.selfHosted()) return null

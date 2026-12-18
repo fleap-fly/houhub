@@ -5,7 +5,7 @@
 //! 0600; its name is the environment's, `environment.rs`) holding a small
 //! JSON record: the token, the scope it was granted, the identity it was
 //! last confirmed for — so that HouHub started offline still knows who is
-//! signed in, only not that SpaceRing agrees — and the origin and client it
+//! signed in, only not that Houflow agrees — and the origin and client it
 //! was issued to. Every
 //! development build shares one entry whatever it talks to, so a record
 //! written for another origin or client is not this build's sign-in
@@ -69,7 +69,7 @@ struct Record {
     /// The client it was issued to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     client: Option<String>,
-    /// The scope SpaceRing granted (space-separated). Absent from records
+    /// The scope Houflow granted (space-separated). Absent from records
     /// written before it was kept, whose sign-ins were all `profile:read`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     scope: Option<String>,
@@ -81,7 +81,7 @@ pub fn encode(token: &AccessToken, user: &SrnUser, env: &Environment) -> String 
     encode_scoped(token, user, None, env)
 }
 
-/// [`encode`], naming the scope SpaceRing granted.
+/// [`encode`], naming the scope Houflow granted.
 pub fn encode_scoped(
     token: &AccessToken,
     user: &SrnUser,
@@ -123,7 +123,7 @@ pub fn kept_for(raw: &str, env: &Environment) -> bool {
 
 /// What a record holds, if it is one: a token of the right shape and an SRN.
 /// Fields a later HouHub may add are ignored; an avatar that is not a path
-/// SpaceRing serves on `origin` is dropped, as from an answer.
+/// Houflow serves on `origin` is dropped, as from an answer.
 pub fn decode(raw: &str, origin: &Origin) -> Option<(AccessToken, SrnUser)> {
     let record: Record = serde_json::from_str(raw).ok()?;
     let token = AccessToken::parse(&record.token)?;
@@ -158,7 +158,7 @@ pub mod memory {
         pub fail_get: Mutex<bool>,
         pub fail_set: Mutex<bool>,
         pub fail_delete: Mutex<bool>,
-        /// Shared with the stand-in for SpaceRing, to tell the order things
+        /// Shared with the stand-in for Houflow, to tell the order things
         /// happened in.
         pub journal: Arc<Mutex<Vec<String>>>,
     }

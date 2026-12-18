@@ -25,7 +25,7 @@ pub struct SrnIdentity {
     pub srn: u64,
     /// May be empty: show `SRN <srn>` then.
     pub name: String,
-    /// `/api/avatars/<id>/<file>` on SpaceRing, for the image proxy
+    /// `/api/avatars/<id>/<file>` on Houflow, for the image proxy
     /// (`srn_asset`); `null` for none.
     pub avatar_path: Option<String>,
 }
@@ -48,7 +48,7 @@ pub struct SrnOnline {
     pub checking: bool,
     /// When the last check ended (RFC 3339, UTC).
     pub checked_at: Option<String>,
-    /// When SpaceRing last confirmed the account.
+    /// When Houflow last confirmed the account.
     pub confirmed_at: Option<String>,
     /// Why the last check did not confirm it (`unconfirmed` only).
     pub problem: Option<AppCommandError>,
@@ -73,7 +73,7 @@ pub enum SrnWebAccountState {
     },
     /// This browser started a sign-in that has not come back yet.
     Pending {
-        /// SpaceRing's authorization page: "open the page again".
+        /// Houflow's authorization page: "open the page again".
         authorization_url: String,
         /// When the sign-in gives up (RFC 3339, UTC).
         expires_at: String,
@@ -126,7 +126,7 @@ pub struct SrnWebSignOutResult {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LoginBody {
-    /// The interface's language: Chinese opens SpaceRing's Chinese page.
+    /// The interface's language: Chinese opens Houflow's Chinese page.
     #[serde(default)]
     pub locale: Option<AppLocale>,
 }
@@ -161,7 +161,7 @@ pub enum WebProblem {
     /// given when it started (cookies blocked, another browser or profile,
     /// a different host name).
     FlowMissing,
-    /// The address SpaceRing sent the browser back to is not one a sign-in
+    /// The address Houflow sent the browser back to is not one a sign-in
     /// ends with.
     InvalidCallback,
     /// The session kept here could not be read (sealed under a key this
@@ -277,16 +277,16 @@ impl WebProblem {
 /// Nothing else is ever written into that address.
 pub const CALLBACK_RESULTS: &[&str] = &[
     "ok",
-    // the person declined on SpaceRing
+    // the person declined on Houflow
     "access_denied",
     // no sign-in waiting for this browser matched: expired, already used,
     // or started elsewhere
     "expired",
     "flow_missing",
     "invalid_callback",
-    // SpaceRing refused the code
+    // Houflow refused the code
     "exchange_failed",
-    // SpaceRing does not know this instance's client (or its secret)
+    // Houflow does not know this instance's client (or its secret)
     "client_rejected",
     "network",
     "rate_limited",

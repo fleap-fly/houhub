@@ -201,7 +201,7 @@ function AutorunEntry({
   sha256,
 }: {
   part: HarnessAutorunPart
-  /** The declaring file's hash, when SpaceRing keeps a copy of it. */
+  /** The declaring file's hash, when Houflow keeps a copy of it. */
   sha256: string | null
 }) {
   const t = useTranslations("Harness.pluginInstall.autorun")

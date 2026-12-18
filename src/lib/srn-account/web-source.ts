@@ -45,13 +45,13 @@ const WEB_STATUSES: ReadonlySet<SrnAccountStatus> = new Set([
   "unavailable",
 ])
 
-/** Release builds' SpaceRing, when nothing on the page has said another. */
+/** Release builds' Houflow, when nothing on the page has said another. */
 const DEFAULT_SRN_ORIGIN = "https://houflow.com"
 
 const locale = () => getCurrentEffectiveAppLocale()
 
 /**
- * The SpaceRing this server signs in with, as the page last learned it: from
+ * The Houflow this server signs in with, as the page last learned it: from
  * a sign-in's page or a sign-out's "manage connections" address. A
  * development server may follow another one (`HOUHUB_SRN_ORIGIN`).
  */
@@ -140,7 +140,7 @@ export const webSrnAccount: SrnAccountSource = {
   kind: "web",
   read: readAccount,
   // No event tells a page its account changed: another tab may have signed
-  // in or out. Reading is cheap (the server checks with SpaceRing at most
+  // in or out. Reading is cheap (the server checks with Houflow at most
   // hourly), so the page reads again whenever it comes back into view.
   onChange: async (listener) => {
     const onFocus = () => listener()
@@ -163,7 +163,7 @@ export const webSrnAccount: SrnAccountSource = {
       throw new Error("A sign-in without its page")
     }
     learnOrigin(authorizationUrl)
-    // This tab goes to SpaceRing, and comes back to `/workspace?srn=…`.
+    // This tab goes to Houflow, and comes back to `/workspace?srn=…`.
     sendTabTo(authorizationUrl)
     return {
       status: "pending",
@@ -183,7 +183,7 @@ export const webSrnAccount: SrnAccountSource = {
   // There is no route to cancel: a sign-in left waiting expires by itself,
   // and a new one replaces it.
   cancelSignIn: readAccount,
-  // Reading is checking: the server asks SpaceRing when a check is due.
+  // Reading is checking: the server asks Houflow when a check is due.
   checkOnline: () => readAccount(),
   signOut: async (expectedSrn) => {
     const result = asSignOutResult(
@@ -200,14 +200,14 @@ export const webSrnAccount: SrnAccountSource = {
     openInNewTab(srnConsoleUrl())
   },
   // H1's image proxy has a route in HouHub Web too; the browser never asks
-  // SpaceRing itself.
+  // Houflow itself.
   avatar: async (path) => {
     if (!isSrnAvatarPath(path)) throw new Error("Not an SRN avatar")
     return normalizeAsset(await getTransport().call("srn_asset", { path }))
   },
 }
 
-/** Test-only: forget the SpaceRing origin the page learned. */
+/** Test-only: forget the Houflow origin the page learned. */
 export function __resetSrnWebSourceForTests(): void {
   learnedOrigin = null
 }

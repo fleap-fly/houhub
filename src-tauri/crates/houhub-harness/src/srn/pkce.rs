@@ -1,10 +1,10 @@
-//! The secrets of a sign-in, and the opaque values SpaceRing hands out.
+//! The secrets of a sign-in, and the opaque values Houflow hands out.
 //!
 //! Each is a type of its own that prints as `[redacted]` — in `{:?}`, in a
 //! panic message, in a log line — so none can be written out by accident; the
 //! value is reached only through `expose`, where a request is made.
 //!
-//! SpaceRing's rules (`api/clients/protocol.ts`): `state` is 43–128 URL-safe
+//! Houflow's rules (`api/clients/protocol.ts`): `state` is 43–128 URL-safe
 //! base64 characters, the challenge exactly 43, an installation ID 16–128;
 //! the verifier 43–128 characters of RFC 7636's alphabet. A request ID, a code
 //! and a token are what its `randomValue()` makes: 32 random bytes in URL-safe
@@ -20,7 +20,7 @@ const SECRET_BYTES: usize = 32;
 /// The length of 32 bytes in URL-safe base64 without padding.
 pub const OPAQUE_LEN: usize = 43;
 
-/// Exactly what SpaceRing's `randomValue()` makes: 43 URL-safe base64
+/// Exactly what Houflow's `randomValue()` makes: 43 URL-safe base64
 /// characters.
 pub fn is_opaque(value: &str) -> bool {
     value.len() == OPAQUE_LEN
@@ -108,7 +108,7 @@ impl FlowSecret {
 }
 
 impl AuthCode {
-    /// A code as SpaceRing makes them, or nothing.
+    /// A code as Houflow makes them, or nothing.
     pub fn parse(raw: &str) -> Option<Self> {
         is_opaque(raw).then(|| Self(raw.to_string()))
     }
@@ -121,7 +121,7 @@ impl RequestId {
 }
 
 impl AccessToken {
-    /// A token as SpaceRing makes them (and as `/me` accepts them: a
+    /// A token as Houflow makes them (and as `/me` accepts them: a
     /// `Bearer` of exactly 43 such characters), or nothing.
     pub fn parse(raw: &str) -> Option<Self> {
         is_opaque(raw).then(|| Self(raw.to_string()))
@@ -157,7 +157,7 @@ mod tests {
         assert!(is_opaque(one.expose()), "{}", one.expose().len());
         assert_eq!(URL_SAFE_NO_PAD.decode(one.expose()).unwrap().len(), 32);
         assert_ne!(one, two);
-        // the verifier alphabet of RFC 7636 holds it, and so does SpaceRing's
+        // the verifier alphabet of RFC 7636 holds it, and so does Houflow's
         assert!(one
             .expose()
             .bytes()

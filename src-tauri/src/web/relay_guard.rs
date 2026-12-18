@@ -3,7 +3,7 @@
 //!
 //! A device paired over a relay drives the app like a direct-access browser
 //! does, with one exception: it never manages access itself. It cannot pair
-//! further devices or approve pairings, change the relays or the SpaceRing
+//! further devices or approve pairings, change the relays or the Houflow
 //! account this computer is registered with, or read or change the other ways
 //! in (the direct-access token, command-line access) — any of which would let
 //! it keep a way in after the person at this computer removes it.
@@ -34,18 +34,18 @@ pub const RELAY_HOST: &str = "relay.invalid";
 /// as the router sees them; a trailing `*` matches every path starting with
 /// what comes before it.
 pub const RELAY_FORBIDDEN_ROUTES: &[&str] = &[
-    // Relay access itself: the relays this computer uses, the SpaceRing
+    // Relay access itself: the relays this computer uses, the Houflow
     // switch, pairing and its approvals, the paired devices, the host
     // identity. Only the person at this computer decides who gets in. The
     // prefix also covers commands added to the group later.
     "/api/relay_*",
-    // The SpaceRing account of this computer (the desktop's `srn_*` sign-in,
+    // The Houflow account of this computer (the desktop's `srn_*` sign-in,
     // houhub-server's instance login `srn_instance_*`): which account it is,
     // and which scopes it grants, decide who may register this computer with
     // the hosted relay. A prefix, so account commands added later are refused
     // too; `srn_asset` is let through below.
     "/api/srn_*",
-    // HouHub Web's SpaceRing sign-in for direct-access browsers: session
+    // HouHub Web's Houflow sign-in for direct-access browsers: session
     // cookies and the OAuth callback, meaningless and unwanted in a tunnel.
     "/api/account/srn",
     "/api/account/srn/*",
@@ -75,7 +75,7 @@ pub const RELAY_FORBIDDEN_ROUTES: &[&str] = &[
 /// anyway. Exact paths only.
 pub const RELAY_ALLOWED_ROUTES: &[&str] = &[
     // The Harness catalog's image proxy (avatars and icons from
-    // SpaceRing): no account, no credentials, just pictures.
+    // Houflow): no account, no credentials, just pictures.
     "/api/srn_asset",
 ];
 
@@ -475,7 +475,7 @@ mod tests {
         }
 
         // Routers merged in from elsewhere: `houhub-cli`'s start (a prompt plus
-        // 256KiB of JSON around it, `cli_run::http`) and the SpaceRing
+        // 256KiB of JSON around it, `cli_run::http`) and the Houflow
         // sign-in's 4KiB bodies.
         assert!(widen(crate::cli_run::service::MAX_PROMPT_BYTES + 256 * 1024) <= sw_max);
         assert!(widen(4096_usize) <= sw_max);

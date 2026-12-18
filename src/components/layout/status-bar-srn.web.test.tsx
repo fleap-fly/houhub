@@ -118,7 +118,7 @@ const signedIn = (online: Record<string, unknown> = {}) => ({
   },
 })
 
-/** Signed in, but SpaceRing could not be reached to confirm it. */
+/** Signed in, but Houflow could not be reached to confirm it. */
 const UNCONFIRMED = signedIn({
   status: "unconfirmed",
   problem: problem("network", "network"),
@@ -388,7 +388,7 @@ describe("HouHub Web — reading the account", () => {
 })
 
 describe("HouHub Web — signing in and out", () => {
-  it("sign in: JSON with the instance's credential, then this tab goes to SpaceRing", async () => {
+  it("sign in: JSON with the instance's credential, then this tab goes to Houflow", async () => {
     runtime.locale = "zh_tw"
     runtime.routes["POST /api/account/srn/login"] = () => ({
       status: 200,
@@ -406,7 +406,7 @@ describe("HouHub Web — signing in and out", () => {
     expect(navigate.sendTabTo).toHaveBeenCalledWith(AUTH_URL)
   })
 
-  it("sign out names the account shown; one SpaceRing did not confirm leads to the website", async () => {
+  it("sign out names the account shown; one Houflow did not confirm leads to the website", async () => {
     const url = "https://houflow.com/console/clients/"
     account(signedIn())
     runtime.routes["POST /api/account/srn/logout"] = () => ({
@@ -644,7 +644,7 @@ describe("HouHub Web — signing in and out", () => {
     expect(navigate.openInNewTab).not.toHaveBeenCalled()
   })
 
-  it("the console follows the SpaceRing the server uses, in the interface's language", async () => {
+  it("the console follows the Houflow the server uses, in the interface's language", async () => {
     runtime.harnessOrigin = "https://staging.houflow.com"
     runtime.locale = "zh_cn"
     account(signedIn())
@@ -657,7 +657,7 @@ describe("HouHub Web — signing in and out", () => {
     )
   })
 
-  it("manage connections, after a sign-out SpaceRing did not confirm, follows the same SpaceRing and language", async () => {
+  it("manage connections, after a sign-out Houflow did not confirm, follows the same Houflow and language", async () => {
     runtime.harnessOrigin = "https://staging.houflow.com"
     runtime.locale = "zh_tw"
     account(signedIn())

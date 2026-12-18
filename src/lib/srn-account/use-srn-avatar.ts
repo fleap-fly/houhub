@@ -59,7 +59,7 @@ function load(
 /**
  * The account's picture as something an `<img>` can show, or `null` — while
  * it loads, when there is none, and when it fails (the caller shows the
- * name's initial for all three). Never loaded from SpaceRing by the page:
+ * name's initial for all three). Never loaded from Houflow by the page:
  * `fetch` is the account source's, which asks the backend.
  */
 export function useSrnAvatar(

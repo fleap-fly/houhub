@@ -143,7 +143,7 @@ function srnLink(overrides: Partial<RelayLinkStatus> = {}): RelayLinkStatus {
   return {
     id: "srn",
     kind: "srn",
-    name: "SpaceRing",
+    name: "Houflow",
     url: null,
     enabled: false,
     state: "off",
@@ -238,13 +238,13 @@ beforeEach(() => {
 })
 
 describe("RemoteAccessSettings — status card", () => {
-  it("with nothing on, offers SpaceRing and direct access", async () => {
+  it("with nothing on, offers Houflow and direct access", async () => {
     mount()
     await directKnown()
 
     const card = statusCard()
     expect(card).toHaveTextContent("Remote access isn't on yet")
-    // SpaceRing off: no region latencies are measured.
+    // Houflow off: no region latencies are measured.
     expect(relayApi.measureSrnRegions).not.toHaveBeenCalled()
     expect(
       within(card).queryByRole("button", { name: "Add device" })
@@ -258,14 +258,14 @@ describe("RemoteAccessSettings — status card", () => {
     await waitFor(() => expect(api.startWebServer).toHaveBeenCalled())
   })
 
-  it("with nothing on, turns SpaceRing on by asking for a region first", async () => {
+  it("with nothing on, turns Houflow on by asking for a region first", async () => {
     relayApi.refreshSrnRegions.mockResolvedValue(relay())
     mount()
     await directKnown()
 
     fireEvent.click(
       within(statusCard()).getByRole("button", {
-        name: "Turn on with SpaceRing relay",
+        name: "Turn on with Houflow relay",
       })
     )
     expect(await screen.findByRole("dialog")).toHaveTextContent(
@@ -274,7 +274,7 @@ describe("RemoteAccessSettings — status card", () => {
     expect(relayApi.setRelaySrnEnabled).not.toHaveBeenCalled()
   })
 
-  /** "Turn on with SpaceRing" in the status bar, with no region chosen,
+  /** "Turn on with Houflow" in the status bar, with no region chosen,
    *  opens this page in the Settings window asking for the region. */
   it("opens the region dialog when the status bar asked for it", async () => {
     relayApi.refreshSrnRegions.mockResolvedValue(relay())
@@ -316,8 +316,8 @@ describe("RemoteAccessSettings — status card", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
-  /** Over the plan's computers: room is made in SpaceRing's console. */
-  it("offers SpaceRing's console when the plan has no room for this computer", async () => {
+  /** Over the plan's computers: room is made in Houflow's console. */
+  it("offers Houflow's console when the plan has no room for this computer", async () => {
     env.relayStatus = relay({
       links: [
         srnLink({
@@ -332,14 +332,14 @@ describe("RemoteAccessSettings — status card", () => {
     await directKnown()
 
     const card = statusCard()
-    expect(card).toHaveTextContent("SpaceRing relay has stopped")
+    expect(card).toHaveTextContent("Houflow relay has stopped")
     fireEvent.click(
-      within(card).getByRole("button", { name: "Open SpaceRing console" })
+      within(card).getByRole("button", { name: "Open Houflow console" })
     )
     expect(signIn.openInstanceConsole).toHaveBeenCalledTimes(1)
   })
 
-  it("online through SpaceRing, says through what and how many devices", async () => {
+  it("online through Houflow, says through what and how many devices", async () => {
     env.relayStatus = relay({
       links: [srnLink({ enabled: true, state: "online" })],
       onlineDevices: 1,
@@ -355,7 +355,7 @@ describe("RemoteAccessSettings — status card", () => {
     const card = statusCard()
     expect(card).toHaveTextContent("Reachable from any network")
     expect(card).toHaveTextContent(
-      "Through SpaceRing relay (Japan) · 1 device in use"
+      "Through Houflow relay (Japan) · 1 device in use"
     )
     fireEvent.click(within(card).getByRole("button", { name: "Add device" }))
     expect(screen.getByTestId("connect-dialog")).toHaveAttribute(
@@ -364,7 +364,7 @@ describe("RemoteAccessSettings — status card", () => {
     )
   })
 
-  it("says when this computer's clock is far off SpaceRing's", async () => {
+  it("says when this computer's clock is far off Houflow's", async () => {
     env.relayStatus = relay({
       links: [srnLink({ enabled: true, state: "online" })],
       clockSkewSecs: -905,
@@ -374,7 +374,7 @@ describe("RemoteAccessSettings — status card", () => {
 
     const skew = within(statusCard()).getByTestId("relay-clock-skew")
     expect(skew).toHaveTextContent(
-      "This computer's clock is about 15 min off from SpaceRing's"
+      "This computer's clock is about 15 min off from Houflow's"
     )
   })
 
@@ -388,7 +388,7 @@ describe("RemoteAccessSettings — status card", () => {
     expect(screen.queryByTestId("relay-clock-skew")).toBeNull()
   })
 
-  it("on direct access only, offers SpaceRing next to Add device", async () => {
+  it("on direct access only, offers Houflow next to Add device", async () => {
     api.getWebServerStatus.mockResolvedValue(info())
     env.clients = 2
     mount()
@@ -400,7 +400,7 @@ describe("RemoteAccessSettings — status card", () => {
     expect(statusCard()).toHaveTextContent("2 devices in use")
     expect(
       within(statusCard()).getByRole("button", {
-        name: "Turn on SpaceRing relay",
+        name: "Turn on Houflow relay",
       })
     ).toBeInTheDocument()
     fireEvent.click(
@@ -412,7 +412,7 @@ describe("RemoteAccessSettings — status card", () => {
     )
   })
 
-  it("puts a SpaceRing sign-in that lapsed first, and signs in from there", async () => {
+  it("puts a Houflow sign-in that lapsed first, and signs in from there", async () => {
     env.relayStatus = relay({
       srn: { signedIn: false, needsScope: false, displayName: null },
       links: [srnLink({ enabled: true, state: "error" })],
@@ -421,27 +421,27 @@ describe("RemoteAccessSettings — status card", () => {
     await directKnown()
 
     const card = statusCard()
-    expect(card).toHaveTextContent("SpaceRing relay needs you to sign in again")
+    expect(card).toHaveTextContent("Houflow relay needs you to sign in again")
     fireEvent.click(within(card).getByRole("button", { name: "Sign in again" }))
     expect(signIn.startInstanceSignIn).toHaveBeenCalledTimes(1)
     // The row offers the same fix instead of its switch.
     expect(
-      screen.queryByRole("switch", { name: "SpaceRing relay" })
+      screen.queryByRole("switch", { name: "Houflow relay" })
     ).not.toBeInTheDocument()
   })
 })
 
 describe("RemoteAccessSettings — relays", () => {
-  it("signed out, signs in right here and then turns SpaceRing on", async () => {
+  it("signed out, signs in right here and then turns Houflow on", async () => {
     env.relayStatus = relay({
       srn: { signedIn: false, needsScope: false, displayName: null },
       srnRegion: srnRegionStatus({ selected: "jp", selectedState: "ok" }),
     })
     const view = mount()
 
-    expect(screen.getByText("Sign in to SpaceRing to use it")).toBeVisible()
+    expect(screen.getByText("Sign in to Houflow to use it")).toBeVisible()
     expect(
-      screen.queryByRole("switch", { name: "SpaceRing relay" })
+      screen.queryByRole("switch", { name: "Houflow relay" })
     ).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Sign in and turn on" }))
     expect(signIn.startInstanceSignIn).toHaveBeenCalledTimes(1)
@@ -475,7 +475,7 @@ describe("RemoteAccessSettings — relays", () => {
     expect(signIn.startInstanceSignIn).toHaveBeenCalled()
   })
 
-  it("online through SpaceRing: region and account in its details, and a switch", async () => {
+  it("online through Houflow: region and account in its details, and a switch", async () => {
     env.relayStatus = relay({
       links: [
         srnLink({
@@ -498,18 +498,16 @@ describe("RemoteAccessSettings — relays", () => {
     // The region latencies are measured as the page opens.
     expect(relayApi.measureSrnRegions).toHaveBeenCalledTimes(1)
     expect(relayApi.refreshSrnRegions).not.toHaveBeenCalled()
-    expect(
-      screen.getByRole("switch", { name: "SpaceRing relay" })
-    ).toBeChecked()
+    expect(screen.getByRole("switch", { name: "Houflow relay" })).toBeChecked()
     expect(screen.getByText("Online · Japan · 82 ms")).toBeInTheDocument()
     expect(screen.queryByText(/jp-1/)).not.toBeInTheDocument()
     expect(
-      screen.queryByRole("combobox", { name: "SpaceRing region" })
+      screen.queryByRole("combobox", { name: "Houflow region" })
     ).not.toBeInTheDocument()
 
-    expand("SpaceRing relay settings")
+    expand("Houflow relay settings")
     expect(
-      screen.getByRole("combobox", { name: "SpaceRing region" })
+      screen.getByRole("combobox", { name: "Houflow region" })
     ).toHaveTextContent("Japan · 82 ms")
     expect(
       screen.getByText("xggz · Free · Up to 2 computers, 4 devices each")
@@ -519,7 +517,7 @@ describe("RemoteAccessSettings — relays", () => {
     )
     expect(push).toHaveBeenCalledWith("/settings/system")
 
-    fireEvent.click(screen.getByRole("switch", { name: "SpaceRing relay" }))
+    fireEvent.click(screen.getByRole("switch", { name: "Houflow relay" }))
     await waitFor(() =>
       expect(relayApi.setRelaySrnEnabled).toHaveBeenCalledWith(false)
     )
@@ -642,7 +640,7 @@ describe("RemoteAccessSettings — relays", () => {
     expect(screen.getByText("Online · via Home relay")).toBeInTheDocument()
     expect(
       screen.getByText(
-        "Only via Home relay, Office relay: over the device limit of SpaceRing relay"
+        "Only via Home relay, Office relay: over the device limit of Houflow relay"
       )
     ).toBeInTheDocument()
   })

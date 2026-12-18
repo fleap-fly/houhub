@@ -93,7 +93,7 @@ pub struct RelaySrnAccount {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RelayStatus {
-    /// Some relay is switched on (SpaceRing or a self-hosted relay).
+    /// Some relay is switched on (Houflow or a self-hosted relay).
     pub enabled: bool,
     pub host_id: Option<String>,
     pub srn: RelaySrnAccount,
@@ -101,23 +101,23 @@ pub struct RelayStatus {
     pub max_own_relays: u32,
     pub online_devices: u32,
     pub pairing: Option<RelayPairing>,
-    /// Present even while SpaceRing is off, so the region dialog shown when
+    /// Present even while Houflow is off, so the region dialog shown when
     /// it is first turned on has the list and the latencies to offer.
     pub srn_region: RelaySrnRegionStatus,
-    /// How far this computer's clock is off SpaceRing's (seconds,
-    /// SpaceRing's minus this one's), when off by more than five minutes:
+    /// How far this computer's clock is off Houflow's (seconds,
+    /// Houflow's minus this one's), when off by more than five minutes:
     /// pairing codes and sign-ins may fail until the clock is set right.
     pub clock_skew_secs: Option<i64>,
 }
 
-/// How the selected SpaceRing region stands in the current region config.
+/// How the selected Houflow region stands in the current region config.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum SrnRegionState {
     Ok,
     /// Still served, but about to stop: the user should pick another.
     Retired,
-    /// No longer in the config: the SpaceRing links are stopped.
+    /// No longer in the config: the Houflow links are stopped.
     Missing,
     /// No region chosen yet.
     Unset,
@@ -158,7 +158,7 @@ pub struct RelaySrnRegion {
     pub retired: bool,
 }
 
-/// The SpaceRing region part of [`RelayStatus`].
+/// The Houflow region part of [`RelayStatus`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RelaySrnRegionStatus {
@@ -166,7 +166,7 @@ pub struct RelaySrnRegionStatus {
     pub selected_state: SrnRegionState,
     pub switching: Option<RegionSwitching>,
     pub last_switch: Option<RegionSwitchResult>,
-    /// The node the SpaceRing link is on; for diagnostics only, never shown.
+    /// The node the Houflow link is on; for diagnostics only, never shown.
     pub node: Option<String>,
     pub regions: Vec<RelaySrnRegion>,
     /// `rev` of the region config in effect.
@@ -261,7 +261,7 @@ mod tests {
         RelayLinkStatus {
             id: "srn".into(),
             kind: RelayKind::Srn,
-            name: "SpaceRing".into(),
+            name: "Houflow".into(),
             url: Some("https://relay.houhub.app".into()),
             enabled: true,
             state: RelayLinkState::Online,
@@ -345,7 +345,7 @@ mod tests {
                 "hostId": "h",
                 "srn": {"signedIn": true, "needsScope": false, "displayName": "Ada"},
                 "links": [{
-                    "id": "srn", "kind": "srn", "name": "SpaceRing",
+                    "id": "srn", "kind": "srn", "name": "Houflow",
                     "url": "https://relay.houhub.app", "enabled": true,
                     "state": "online",
                     "error": {"code": "unreachable", "message": "m"},

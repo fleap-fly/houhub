@@ -4,7 +4,7 @@
  * The Harness page's sections, and what can be asked of them from outside.
  *
  * Harness is the workbench route that holds what an agent is extended with:
- * the SpaceRing Harness catalog ("Discover"), and what houhub manages on the
+ * the Houflow Harness catalog ("Discover"), and what houhub manages on the
  * workspace's own host — MCP servers, skills, plugins and skill packs.
  * This module is the part of it with no React in it: which sections exist,
  * which one the page lands on, and the shape of a request to open one.

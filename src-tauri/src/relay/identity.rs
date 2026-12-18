@@ -1,6 +1,6 @@
 //! This Host's relay identity and the self-hosted relays' access keys.
 //!
-//! The identity (an Ed25519 key for relay logins and SpaceRing registration,
+//! The identity (an Ed25519 key for relay logins and Houflow registration,
 //! an X25519 key for Noise) is made the first time relay access is turned on
 //! and kept as the secret `relay-identity` of `keyring_store`: the OS keychain
 //! on the desktop, the owner-only `tokens.json` of the data directory on

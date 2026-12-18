@@ -36,7 +36,7 @@ export interface SrnAccountSource {
    *  re-reads. */
   onChange(listener: () => void): Promise<UnsubscribeFn>
   /** Starts a sign-in in the browser; answers once it is waiting. On the
-   *  Web this tab goes to SpaceRing. */
+   *  Web this tab goes to Houflow. */
   signIn(): Promise<SrnAccountState>
   reopenSignIn(): Promise<SrnAccountState>
   /** Desktop only; the Web has nothing to cancel (a sign-in expires). */

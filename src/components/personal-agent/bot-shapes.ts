@@ -1,6 +1,6 @@
 /**
  * The thirteen things an assistant can be drawn as (10.6): the ring — the
- * SpaceRing mark, the primary's — and twelve things a coder works with: a
+ * Houflow mark, the primary's — and twelve things a coder works with: a
  * terminal, braces, a shield, a chip, a bug, a pointer, a gear, a code
  * file, a magnifier, a package, a rocket and a mug. Each is a solid seen in
  * three quarters, its side showing at the lower left and lit from the top

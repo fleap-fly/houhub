@@ -12,7 +12,7 @@ use crate::app_error::{AppCommandError, AppErrorCode};
 
 /// `HOUHUB_HARNESS=off`. No params.
 pub const I18N_KEY_DISABLED: &str = "Harness.errors.disabled";
-/// SpaceRing could not be reached: offline, DNS, TLS, a timeout. No params.
+/// Houflow could not be reached: offline, DNS, TLS, a timeout. No params.
 pub const I18N_KEY_NETWORK: &str = "Harness.errors.network";
 /// HTTP 429. Params: `seconds`.
 pub const I18N_KEY_RATE_LIMITED: &str = "Harness.errors.rateLimited";
@@ -27,7 +27,7 @@ pub const I18N_KEY_TOO_LARGE: &str = "Harness.errors.tooLarge";
 /// The answer is not what was asked for (for `harness_blob`: not the file
 /// the hash names, or not UTF-8 text). No params.
 pub const I18N_KEY_INVALID_RESPONSE: &str = "Harness.errors.invalidResponse";
-/// SpaceRing cannot confirm an item's current state: `POST /resolve` is not
+/// Houflow cannot confirm an item's current state: `POST /resolve` is not
 /// there (answered 404). Nothing was installed. No params.
 pub const I18N_KEY_RESOLVE_UNAVAILABLE: &str = "Harness.errors.resolveUnavailable";
 
@@ -40,7 +40,7 @@ pub enum HarnessError {
     /// account, for the log and the error's `detail`.
     #[error("SRN Harness could not be reached")]
     Network(String),
-    /// SpaceRing asked to be left alone for this long. Also what a request
+    /// Houflow asked to be left alone for this long. Also what a request
     /// gets, unsent, while that time has not passed.
     #[error("SRN Harness asked for a pause of {seconds} s between requests")]
     RateLimited { seconds: u64 },
@@ -197,7 +197,7 @@ mod tests {
             let message = sent["message"].as_str().unwrap();
             assert!(!message.is_empty(), "{error:?} has no fallback text");
             // the service a person reads about is SRN Harness
-            assert!(!message.contains("SpaceRing"), "{message}");
+            assert!(!message.contains("Houflow"), "{message}");
         }
     }
 

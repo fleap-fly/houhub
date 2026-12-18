@@ -1,8 +1,8 @@
-//! Signing in to SpaceRing (SRN), the account behind houflow.com.
+//! Signing in to Houflow (SRN), the account behind houflow.com.
 //!
 //! The desktop app signs in with OAuth 2.0's authorization code grant, PKCE
 //! (S256) and a loopback redirect (RFC 8252 §7.3), as `api/clients/` on the
-//! SpaceRing side expects of a public client:
+//! Houflow side expects of a public client:
 //!
 //! 1. HouHub makes a `state` and a `verifier` (32 random bytes each), listens on
 //!    `127.0.0.1` at a port the system picks, and creates a login request whose
@@ -28,7 +28,7 @@
 //!   region config) under the rules of the Harness client it shares its
 //!   pieces with: the user's proxy, HTTPS, bounded answers, and no redirect
 //!   followed.
-//! - [`pkce`] — the flow's secrets and the opaque values SpaceRing hands out,
+//! - [`pkce`] — the flow's secrets and the opaque values Houflow hands out,
 //!   none of which can be printed by accident.
 //! - [`error`] — what can go wrong, as the stable codes and i18n keys the
 //!   frontend explains.

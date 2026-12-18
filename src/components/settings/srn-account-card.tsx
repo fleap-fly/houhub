@@ -1,14 +1,14 @@
 "use client"
 
-// The SpaceRing account card at the top of Settings → System: this HouHub's
-// own SpaceRing account — the desktop app's, or a houhub-server's — which
-// SpaceRing's hosted relay uses. Not the status bar's entry on HouHub Web,
+// The Houflow account card at the top of Settings → System: this HouHub's
+// own Houflow account — the desktop app's, or a houhub-server's — which
+// Houflow's hosted relay uses. Not the status bar's entry on HouHub Web,
 // which is each browser's own sign-in.
 //
 // Where the card is shown:
 // - a desktop window: sign in in the system browser (as the status bar's
 //   entry does — it is the same account);
-// - a browser on a houhub-server: sign in in a new tab, which SpaceRing sends
+// - a browser on a houhub-server: sign in in a new tab, which Houflow sends
 //   back to `/srn-callback/` to finish;
 // - inside a relay's Shell, or a remote workspace window: "manage it on the
 //   computer" — a relay refuses every account route, and a remote window's
@@ -206,7 +206,7 @@ function Avatar({
   )
 }
 
-/** SpaceRing's ring where a picture would be, when nobody is signed in. */
+/** Houflow's ring where a picture would be, when nobody is signed in. */
 function RingBox() {
   return (
     <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-foreground/70">
@@ -333,13 +333,13 @@ function AccountCard({ way }: { way: Way }) {
   const tokenConfirm = useSharedTokenConfirm()
   const signIn = () =>
     run("signIn", () => tokenConfirm.run((...o) => startInstanceSignIn(...o)))
-  // Signing out cuts SpaceRing's relay too: asked first while it is on.
+  // Signing out cuts Houflow's relay too: asked first while it is on.
   const signOutConfirm = useSrnSignOutConfirm()
   const signOut = (expectedSrn?: number) =>
     signOutConfirm.request(() =>
       run("signOut", async () => {
         const result = await signOutSrnInstance(expectedSrn)
-        // Signed out here; SpaceRing did not confirm. Said, not failed.
+        // Signed out here; Houflow did not confirm. Said, not failed.
         if (result.problem) toast.warning(say(srnProblemOf(result.problem)))
         return asSrnAccountState(result.state)
       })

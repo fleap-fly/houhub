@@ -1,7 +1,7 @@
 /**
  * GENERATED. Do not edit by hand: regenerate it.
  *
- * The SpaceRing Harness API's types, from its OpenAPI 3.1 document
+ * The Houflow Harness API's types, from its OpenAPI 3.1 document
  * (https://houflow.com/api/harness/v1/openapi.json):
  *
  *     npx openapi-typescript@7.10.1 openapi.json -o src/lib/harness/api-schema.ts

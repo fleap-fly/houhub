@@ -16,7 +16,7 @@ export function record(value: unknown): Record<string, unknown> | null {
     : null
 }
 
-/** Where an account's picture may come from: SpaceRing's avatars, and
+/** Where an account's picture may come from: Houflow's avatars, and
  *  nothing else the image proxy would also fetch. */
 const AVATAR_PREFIX = "/api/avatars/"
 

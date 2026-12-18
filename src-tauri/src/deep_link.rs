@@ -12,7 +12,7 @@
 //!   `external_id` (Grok UUID, Codex thread id, …)
 //! - `houhub://workspace?conversationId=<id>` — same lookup; `folderId` and
 //!   `agent` are optional and filled from the row when omitted
-//! - `houhub://harness/install?ref=<publisher>/<name>` — the SpaceRing
+//! - `houhub://harness/install?ref=<publisher>/<name>` — the Houflow
 //!   website's "Open in HouHub": that item on the Harness page's Discover
 //!   section. It only ever opens; installing is the user's decision, made in
 //!   HouHub. Any other `houhub://harness` link, and a `ref` that is not an

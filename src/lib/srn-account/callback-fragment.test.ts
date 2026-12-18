@@ -6,7 +6,7 @@ const CODE = "c".repeat(43)
 const STATE = "S_t-a".repeat(9).slice(0, 43)
 
 describe("parseSrnCallbackFragment", () => {
-  it("reads the code and the state SpaceRing sent back", () => {
+  it("reads the code and the state Houflow sent back", () => {
     expect(parseSrnCallbackFragment(`#code=${CODE}&state=${STATE}`)).toEqual({
       kind: "code",
       code: CODE,
@@ -40,12 +40,12 @@ describe("parseSrnCallbackFragment", () => {
       `#code=${CODE}&state=${STATE}&state=${STATE}`,
       // nothing else beside them
       `#code=${CODE}&state=${STATE}&next=/settings`,
-      // not of the shape SpaceRing makes
+      // not of the shape Houflow makes
       `#code=short&state=${STATE}`,
       `#code=${CODE}&state=${"s".repeat(129)}`,
       `#code=${CODE.slice(1)}!&state=${STATE}`,
       `#code=${encodeURIComponent("a b".repeat(15))}&state=${STATE}`,
-      // an error that is not SpaceRing's, or with company
+      // an error that is not Houflow's, or with company
       "#error=server_error",
       `#error=access_denied&code=${CODE}`,
       "#error=access_denied&error=access_denied",

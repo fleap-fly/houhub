@@ -1,9 +1,9 @@
 "use client"
 
 /**
- * Signing this computer's SpaceRing account out also cuts SpaceRing's hosted
+ * Signing this computer's Houflow account out also cuts Houflow's hosted
  * relay: every device connected through it drops, and none gets back until
- * someone signs in again. While SpaceRing's relay is on, the sign-out asks
+ * someone signs in again. While Houflow's relay is on, the sign-out asks
  * first, in a dialog on the page; otherwise it just happens.
  *
  * Used by the account card in Settings and by the status bar's SRN entry on
@@ -27,7 +27,7 @@ import {
 import { srnLinkOf } from "@/components/settings/remote-access/relay-text"
 import { getLocalRelayStatus } from "@/lib/remote-access/api"
 
-/** Whether SpaceRing's relay is switched on for this computer. A status
+/** Whether Houflow's relay is switched on for this computer. A status
  *  that cannot be read (no relay access here) asks nothing. */
 export async function srnRelayOnHere(): Promise<boolean> {
   try {
@@ -39,7 +39,7 @@ export async function srnRelayOnHere(): Promise<boolean> {
 
 export interface SrnSignOutConfirm {
   /**
-   * Runs `signOut` at once while SpaceRing's relay is off; otherwise calls
+   * Runs `signOut` at once while Houflow's relay is off; otherwise calls
    * `beforeAsk` (to close a menu the dialog would sit on) and asks, running
    * `signOut` only once confirmed.
    */

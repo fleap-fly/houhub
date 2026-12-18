@@ -112,7 +112,7 @@ export function httpsUrl(value: unknown): string | null {
 }
 
 /**
- * The SpaceRing origin the backend reported, if it is one a link can be built
+ * The Houflow origin the backend reported, if it is one a link can be built
  * on: `https:`, or plain `http:` to this machine — a development build may
  * point at a local copy of the website.
  */

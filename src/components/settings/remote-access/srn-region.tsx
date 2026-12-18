@@ -1,8 +1,8 @@
 "use client"
 
-// The SpaceRing region: the setting in the expanded SpaceRing row (the
+// The Houflow region: the setting in the expanded Houflow row (the
 // region in use and this computer's latency to each, a refresh, one status
-// line) and the dialog that asks for a region the first time SpaceRing is
+// line) and the dialog that asks for a region the first time Houflow is
 // turned on. Only regions are shown; which node of a region carries the link is
 // the backend's business.
 
@@ -144,7 +144,7 @@ function optionLabel(
 }
 
 /**
- * The region setting of the expanded SpaceRing row: the region in use and
+ * The region setting of the expanded Houflow row: the region in use and
  * this computer's latency to each, a refresh, and — instead of the usual
  * hint — the one status line when a switch is under way or the region
  * needs attention.
@@ -255,10 +255,10 @@ export function SrnRegionSubRow({
 }
 
 /**
- * Asks for a region before SpaceRing is turned on for the first time.
+ * Asks for a region before Houflow is turned on for the first time.
  * Mounted only while open, so each opening measures afresh: the list is
  * refreshed and the fastest reachable region chosen for the user, who may
- * pick another. Confirming saves the region, then turns SpaceRing on.
+ * pick another. Confirming saves the region, then turns Houflow on.
  */
 export function SrnRegionDialog({
   status,

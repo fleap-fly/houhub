@@ -160,7 +160,7 @@ export function defaultBotFace(uid: string): BotAvatarValue {
 }
 
 /** What the primary assistant starts with (10.6): the black ring — the
- *  SpaceRing mark. */
+ *  Houflow mark. */
 export const PRIMARY_FACE: BotAvatarValue = {
   kind: "face",
   shape: "ring",

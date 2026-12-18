@@ -1,6 +1,6 @@
 use sea_orm::entity::prelude::*;
 
-/// A HouHub Web sign-in waiting for the browser to come back from SpaceRing
+/// A HouHub Web sign-in waiting for the browser to come back from Houflow
 /// (`srn::web`, `m20261116_000001_srn_web`). The callback takes the row with
 /// `DELETE … RETURNING`, so a sign-in completes once at most.
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
@@ -16,7 +16,7 @@ pub struct Model {
     /// The PKCE verifier, sealed.
     #[sea_orm(column_type = "Text")]
     pub verifier: String,
-    /// SpaceRing's request ID, sealed: what the authorization page's address
+    /// Houflow's request ID, sealed: what the authorization page's address
     /// carries in its fragment.
     #[sea_orm(column_type = "Text")]
     pub request_id: String,

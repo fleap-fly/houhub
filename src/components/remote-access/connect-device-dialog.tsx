@@ -323,7 +323,7 @@ function originOf(link: string): string {
 }
 
 /**
- * What to call the relay a link opens through: "SpaceRing · <region>" for
+ * What to call the relay a link opens through: "Houflow · <region>" for
  * the hosted relay, a self-hosted relay's own name, else `fallback`.
  */
 function useRelayLabel(status: RelayStatus | null | undefined) {

@@ -26,5 +26,5 @@ hex = { version = "0.4" }
 
 [features]
 # `sign_relay_token` / `sign_compact`: lets the relay's and the host's tests
-# mint SpaceRing relay tokens.
+# mint Houflow relay tokens.
 test-utils = []

@@ -1,4 +1,4 @@
-//! The SRN account API (`/api/client/v1/*` on SpaceRing), as a client of it.
+//! The SRN account API (`/api/client/v1/*` on Houflow), as a client of it.
 //!
 //! Four requests: create a login request, exchange its code, read the account
 //! (`/me`), end the connection (`logout`) — and, for a signed-in HouHub, the
@@ -9,13 +9,13 @@
 //! the user's proxy, rebuilt when it changes; the `User-Agent`; the connect
 //! timeout):
 //!
-//! - **One origin, over HTTPS.** Every address is the build's SpaceRing origin
+//! - **One origin, over HTTPS.** Every address is the build's Houflow origin
 //!   (`harness::origin`) plus a path written here. A release build's origin is
 //!   always `https://houflow.com`; only a development build pointed at a
 //!   loopback dev server speaks plain HTTP, the one exception the origin rule
 //!   allows. The three relay requests are the exception to "one origin": they
 //!   may go to a relay region's own entry first (an origin the region config
-//!   names, which only forwards `/api/client/v1/relay/*` to SpaceRing, for
+//!   names, which only forwards `/api/client/v1/relay/*` to Houflow, for
 //!   networks where the main site is hard to reach), and to the next origin
 //!   of their list only when one does not answer at all or answers 5xx
 //!   ([`SrnApi::relay_origins`]).
@@ -38,8 +38,8 @@
 //! `client_secret_basic` credentials to the two that name a client (the login
 //! request and the exchange), never to a request that carries a token.
 //! Answers are checked before anything is believed: a token, a code or a
-//! request ID must look like what SpaceRing makes, an authorization page must
-//! be on the origin, and an avatar is kept only as a path SpaceRing serves
+//! request ID must look like what Houflow makes, an authorization page must
+//! be on the origin, and an avatar is kept only as a path Houflow serves
 //! under `/api/avatars/` ([`avatar_path`]).
 
 use std::time::Duration;
@@ -66,7 +66,7 @@ pub const SCOPE: &str = "profile:read";
 pub const RELAY_SCOPE: &str = "relay:host";
 
 /// `scope` of the app's own account (the desktop's, a houhub-server's): the
-/// profile, and hosting this HouHub on SpaceRing's relay.
+/// profile, and hosting this HouHub on Houflow's relay.
 pub const ACCOUNT_SCOPE: &str = "profile:read relay:host";
 
 /// The longest answer read. The API's answers are a few hundred bytes.
@@ -89,10 +89,10 @@ const RELAY_HOSTS: &str = "/api/client/v1/relay/hosts";
 const RELAY_TOKEN: &str = "/api/client/v1/relay/token";
 const RELAY_REGIONS: &str = "/api/client/v1/relay/regions";
 
-/// Where SpaceRing serves its account pictures.
+/// Where Houflow serves its account pictures.
 const AVATAR_PREFIX: &str = "/api/avatars/";
 
-/// The longest name kept, in bytes. SpaceRing allows 32 characters (128
+/// The longest name kept, in bytes. Houflow allows 32 characters (128
 /// UTF-16 units); this leaves room for any of them.
 const MAX_NAME_BYTES: usize = 512;
 
@@ -124,7 +124,7 @@ pub struct CreatedLogin {
 pub struct Grant {
     pub token: AccessToken,
     pub user: SrnUser,
-    /// The scope SpaceRing granted, as its answer named it (space-separated);
+    /// The scope Houflow granted, as its answer named it (space-separated);
     /// `None` when the answer did not name one.
     pub scope: Option<String>,
 }
@@ -154,7 +154,7 @@ pub struct CodeExchange<'a> {
     pub verifier: &'a FlowSecret,
 }
 
-/// The SRN account API of one SpaceRing origin.
+/// The SRN account API of one Houflow origin.
 #[derive(Debug, Clone)]
 pub struct SrnApi {
     origin: Origin,
@@ -168,7 +168,7 @@ pub struct SrnApi {
 
 /// A confidential client's `client_secret_basic` credentials (RFC 6749
 /// §2.3.1): its ID and secret, form-encoded, joined by `:`, in base64, as an
-/// `Authorization: Basic` header SpaceRing's `client()` reads. Prints as
+/// `Authorization: Basic` header Houflow's `client()` reads. Prints as
 /// `[redacted]`.
 #[derive(Clone)]
 pub struct ClientSecretBasic(HeaderValue);
@@ -294,7 +294,7 @@ impl SrnApi {
             .map(|(grant, _)| grant)
     }
 
-    /// [`Self::exchange_code`], with SpaceRing's ID of the connection it
+    /// [`Self::exchange_code`], with Houflow's ID of the connection it
     /// opened (`connection_id`), when the answer names one that looks like
     /// one.
     #[houhub_macros::boxed_async]
@@ -326,7 +326,7 @@ impl SrnApi {
         }
         let token = AccessToken::parse(&wire.access_token)
             .ok_or(SrnError::InvalidResponse("the token is not one"))?;
-        // A UUID as SpaceRing makes them; anything else is not kept.
+        // A UUID as Houflow makes them; anything else is not kept.
         let connection_id = wire
             .connection_id
             .as_str()
@@ -348,7 +348,7 @@ impl SrnApi {
     }
 
     /// `GET /api/client/v1/me`: the account the token belongs to, which
-    /// SpaceRing also counts as the connection being used (and renews, at
+    /// Houflow also counts as the connection being used (and renews, at
     /// most daily). A 401 is [`SrnError::Unauthorized`].
     #[houhub_macros::boxed_async]
     pub async fn me(&self, token: &AccessToken) -> Result<SrnUser, SrnError> {
@@ -374,7 +374,7 @@ impl SrnApi {
     }
 
     /// `POST /api/client/v1/logout`: ends the connection. Idempotent on
-    /// SpaceRing's side; `Ok` means it confirmed.
+    /// Houflow's side; `Ok` means it confirmed.
     #[houhub_macros::boxed_async]
     pub async fn logout(&self, token: &AccessToken) -> Result<(), SrnError> {
         let answer = self.call(Method::POST, LOGOUT, Some(token), None).await?;
@@ -448,7 +448,7 @@ impl SrnApi {
 
     /// `POST /api/client/v1/relay/token`: a relay token for a host this
     /// account registered, through `region`'s entry first
-    /// ([`Self::relay_origins`]). SpaceRing never registers one here.
+    /// ([`Self::relay_origins`]). Houflow never registers one here.
     #[houhub_macros::boxed_async]
     pub async fn relay_token(
         &self,
@@ -495,7 +495,7 @@ impl SrnApi {
         })
     }
 
-    /// The authorization page SpaceRing named, if it is one HouHub opens: on
+    /// The authorization page Houflow named, if it is one HouHub opens: on
     /// this origin, with no credentials, no query, and a fragment that is the
     /// request ID and nothing else.
     fn authorization_page(&self, raw: &str, request_id: &RequestId) -> Option<Url> {
@@ -546,7 +546,7 @@ impl SrnApi {
         bearer: Option<&AccessToken>,
         body: Option<&serde_json::Value>,
     ) -> Result<Answer, SrnError> {
-        let mut outcome = Err(SrnError::Network("no SpaceRing address to ask".into()));
+        let mut outcome = Err(SrnError::Network("no Houflow address to ask".into()));
         for (index, origin) in origins.iter().enumerate() {
             outcome = self
                 .call_at(origin, method.clone(), path, bearer, body)
@@ -569,7 +569,7 @@ impl SrnApi {
                     target: "houhub_lib::srn::client",
                     origin = %origin,
                     path,
-                    "[srn] {reason}; trying the next SpaceRing address"
+                    "[srn] {reason}; trying the next Houflow address"
                 );
             }
         }
@@ -662,7 +662,7 @@ pub async fn fetch_relay_regions(
     timeout: Duration,
 ) -> Result<Vec<u8>, SrnError> {
     let Some(first) = origins.first() else {
-        return Err(SrnError::Network("no SpaceRing address to ask".into()));
+        return Err(SrnError::Network("no Houflow address to ask".into()));
     };
     // A bare API: no client credentials, and no token is passed below.
     let api = SrnApi::with_timeout(first.clone(), timeout);
@@ -695,7 +695,7 @@ fn success_body(answer: Answer, bearer: bool) -> Result<Vec<u8>, SrnError> {
     Ok(answer.body)
 }
 
-/// `{ "error": "<snake_case>" }`, the shape of SpaceRing's errors — kept only
+/// `{ "error": "<snake_case>" }`, the shape of Houflow's errors — kept only
 /// when it is such a code, so no other text from an answer goes anywhere.
 fn error_code(answer: &Answer) -> Option<String> {
     if answer.content_type != "application/json" {
@@ -723,7 +723,7 @@ fn header_text(headers: &HeaderMap, name: reqwest::header::HeaderName) -> Option
 
 /// A compact JWS as a relay token is one: three non-empty base64url parts
 /// joined by dots, of a sane length. The relay checks the rest.
-/// A scope as SpaceRing names one: space-separated tokens, each of the
+/// A scope as Houflow names one: space-separated tokens, each of the
 /// characters RFC 6749 §3.3 allows. Anything else is not believed (no scope
 /// named).
 fn granted_scope(value: &serde_json::Value) -> Option<String> {
@@ -750,7 +750,7 @@ fn is_compact_jws(token: &str) -> bool {
         })
 }
 
-/// A time SpaceRing named, as Unix seconds: a number of seconds, or an
+/// A time Houflow named, as Unix seconds: a number of seconds, or an
 /// RFC 3339 string as its other answers write times.
 fn unix_seconds(value: &serde_json::Value) -> Option<i64> {
     match value {
@@ -772,13 +772,13 @@ struct UserWire {
     image: Option<String>,
 }
 
-/// The path of an account picture, from the address SpaceRing gave for it.
+/// The path of an account picture, from the address Houflow gave for it.
 ///
-/// SpaceRing answers a full URL on its own origin (`profile()` in
+/// Houflow answers a full URL on its own origin (`profile()` in
 /// `api/clients/routes.ts`); HouHub keeps only the path, and only when the
 /// address is exactly such a picture: on this origin, with no credentials,
 /// query or fragment, and a path `/api/avatars/<id>/<file>` of the shape
-/// SpaceRing serves (lowercase letters, digits and `-` in the id; lowercase
+/// Houflow serves (lowercase letters, digits and `-` in the id; lowercase
 /// letters, digits and `.` in the file) that `srn_asset` also accepts.
 /// Anything else is no picture: the initial is shown instead.
 pub fn avatar_path(image: &str, origin: &Origin) -> Option<String> {
@@ -814,7 +814,7 @@ pub fn avatar_path(image: &str, origin: &Origin) -> Option<String> {
 /// A display name as HouHub shows it: control characters and runs of white
 /// space made one space, the invisible characters that reorder or hide text
 /// taken out (the joiners emoji need stay), trimmed, and at most
-/// [`MAX_NAME_BYTES`]. SpaceRing cleans names the same way before it keeps
+/// [`MAX_NAME_BYTES`]. Houflow cleans names the same way before it keeps
 /// them; this is for an answer that did not.
 pub fn clean_name(raw: &str) -> String {
     let mut name = String::with_capacity(raw.len().min(MAX_NAME_BYTES));
@@ -1104,7 +1104,7 @@ mod tests {
             format!("https://user@houflow.com/api/avatars/{id}/a.png"),
             // a path, not an address: the answer is always a full URL
             format!("/api/avatars/{id}/a.png"),
-            // not a picture SpaceRing serves
+            // not a picture Houflow serves
             "https://houflow.com/api/me".to_string(),
             "https://houflow.com/api/avatars/".to_string(),
             format!("https://houflow.com/api/avatars/{id}"),

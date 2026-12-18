@@ -518,7 +518,7 @@ libc = "0.2"
 
 [dev-dependencies]
 # The relay end-to-end tests (`tests/relay_e2e.rs`) run a real relay in-process
-# and mint SpaceRing relay tokens.
+# and mint Houflow relay tokens.
 houhub-relay = { path = "apps/houhub-relay" }
 houhub-relay-proto = { workspace = true, features = ["test-utils"] }
 # `tests/it/delegation_e2e_uds.rs` drives the companion in-process, and the

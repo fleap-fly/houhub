@@ -1,5 +1,5 @@
 /**
- * What the MCP section knows of servers installed from SpaceRing Harness:
+ * What the MCP section knows of servers installed from Houflow Harness:
  * one mark per server key, from the provenance record as `harness_installed`
  * reads it against the agents' files now — and the actions on such a server.
  *

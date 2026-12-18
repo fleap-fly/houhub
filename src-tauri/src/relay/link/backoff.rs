@@ -1,5 +1,5 @@
 //! Waits between retries that many Hosts may make at the same moment (a
-//! relay or SpaceRing coming back): exponential with "full jitter", so the
+//! relay or Houflow coming back): exponential with "full jitter", so the
 //! Hosts that failed together spread over the whole window instead of
 //! retrying in step, and never sooner than a `Retry-After` the server named.
 

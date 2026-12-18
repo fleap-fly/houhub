@@ -48,7 +48,7 @@
 //!   only if no check was tried in the last hour.
 //! - **The user asking** (`explicit: true`): runs now, whatever the time
 //!   since the last; a check already running is waited for and counts as
-//!   this one. SpaceRing's pause after a 429 still holds (the client's).
+//!   this one. Houflow's pause after a 429 still holds (the client's).
 //!
 //! A check that fails keeps the last answers it got, and says so (`error`,
 //! with `checked_at` still the time of those answers). Only one check runs
@@ -723,7 +723,7 @@ impl UpdateChecker {
         self.settle(&read);
         self.announce(&read);
         // The guard could not act on the last answer: ask again (a pause
-        // SpaceRing asked for still holds).
+        // Houflow asked for still holds).
         let guard_again = self.guard_again.load(Ordering::SeqCst)
             && !model::pairs(&read.installed).is_empty()
             && retry_at(&read.kept, now).is_none_or(|at| at <= now);

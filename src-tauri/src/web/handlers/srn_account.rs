@@ -1,6 +1,6 @@
-//! Axum handlers for this HouHub's own SpaceRing account (`srn_*`): the
+//! Axum handlers for this HouHub's own Houflow account (`srn_*`): the
 //! account a houhub-server — or a desktop app, through its embedded web
-//! service — signs in with for instance-wide features such as SpaceRing's
+//! service — signs in with for instance-wide features such as Houflow's
 //! relay. Not HouHub Web's per-browser sign-in (`srn::web`), which has routes
 //! of its own and is independent of this one.
 //!
@@ -10,7 +10,7 @@
 //!
 //! - `srn_instance_begin_login {origin, locale?}` → `{authorizeUrl}`: the
 //!   page passes its own `window.location.origin`, which must be the
-//!   request's own origin; SpaceRing sends the browser back to
+//!   request's own origin; Houflow sends the browser back to
 //!   `<origin>/srn-callback/` with the code in the fragment.
 //! - `srn_instance_complete {code, state}` → the account: that page hands
 //!   the code and state over, with this browser's normal credential.
@@ -38,7 +38,7 @@ use crate::web::auth::{refuse_device, AuthKind};
 fn service() -> Result<Arc<AccountService>, AppCommandError> {
     crate::srn::account_service().ok_or_else(|| {
         Problem::Internal {
-            detail: "the SpaceRing account is not available in this process".into(),
+            detail: "the Houflow account is not available in this process".into(),
         }
         .into()
     })
@@ -92,7 +92,7 @@ pub async fn srn_account() -> Result<Json<SrnAccountState>, AppCommandError> {
     Ok(Json(service()?.state()))
 }
 
-/// Checks the account with SpaceRing, if `trigger` makes a check due.
+/// Checks the account with Houflow, if `trigger` makes a check due.
 pub async fn srn_check_online(
     Json(params): Json<CheckOnlineParams>,
 ) -> Result<Json<SrnAccountState>, AppCommandError> {
@@ -106,7 +106,7 @@ pub async fn srn_cancel_sign_in() -> Result<Json<SrnAccountState>, AppCommandErr
     Ok(Json(service()?.cancel()))
 }
 
-/// Signs out: the token store first, then SpaceRing.
+/// Signs out: the token store first, then Houflow.
 pub async fn srn_sign_out(
     Extension(state): Extension<Arc<AppState>>,
     Json(params): Json<SignOutParams>,
@@ -119,7 +119,7 @@ pub async fn srn_sign_out(
 
 /// Whether `origin` is where this request came from: the browser's `Origin`
 /// (a reverse proxy passes it on as the browser sent it), or — for a client
-/// that sends none — this listener's scheme and `Host`. SpaceRing sends the
+/// that sends none — this listener's scheme and `Host`. Houflow sends the
 /// code to that origin, so it may not name any other.
 fn origin_is_the_requests(headers: &HeaderMap, origin: &str) -> bool {
     if let Some(sent) = headers.get(header::ORIGIN) {
@@ -142,7 +142,7 @@ fn origin_is_the_requests(headers: &HeaderMap, origin: &str) -> bool {
 /// origin the request came from. houhub-server only: the desktop app signs in
 /// on the computer it runs on (`signInOnComputer`). Not for a direct-access
 /// device: the account decides who may register this computer with
-/// SpaceRing's relay.
+/// Houflow's relay.
 pub async fn srn_instance_begin_login(
     Extension(state): Extension<Arc<AppState>>,
     auth: Option<Extension<AuthKind>>,
@@ -161,7 +161,7 @@ pub async fn srn_instance_begin_login(
     ))
 }
 
-/// The page SpaceRing sent the browser back to hands over the code and the
+/// The page Houflow sent the browser back to hands over the code and the
 /// state from its fragment. Not for a direct-access device, as above.
 pub async fn srn_instance_complete(
     auth: Option<Extension<AuthKind>>,

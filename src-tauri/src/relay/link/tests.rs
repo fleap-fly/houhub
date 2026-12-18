@@ -634,7 +634,7 @@ async fn an_srn_token_goes_only_to_a_houflow_relay() {
     let error = connecting_error(&state).unwrap();
     assert_eq!(error.code, error_code::OTHER);
     assert_eq!(error.status, None);
-    // Neither SpaceRing was asked nor the relay dialed.
+    // Neither Houflow was asked nor the relay dialed.
     assert_eq!(account.token_calls(), 0);
     assert_eq!(relay.logins(), 0);
     link.shutdown();

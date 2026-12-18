@@ -1,4 +1,4 @@
-//! The desktop account against a stand-in for SpaceRing (`test_support`), a
+//! The desktop account against a stand-in for Houflow (`test_support`), a
 //! keychain in memory, a host that records what it was asked to do and a
 //! clock moved by hand. No network beyond loopback, no real keychain, no
 //! home directory.
@@ -155,7 +155,7 @@ impl Rig {
         }
     }
 
-    /// A sign-in from before: a token SpaceRing issued, in the keychain.
+    /// A sign-in from before: a token Houflow issued, in the keychain.
     fn seed(&self) -> String {
         self.seed_scoped(Some(ACCOUNT_SCOPE))
     }
@@ -250,7 +250,7 @@ impl Rig {
             .unwrap_or_else(|| panic!("no {what} in {journal:?}"))
     }
 
-    /// Everything secret that went by: tokens and codes SpaceRing issued,
+    /// Everything secret that went by: tokens and codes Houflow issued,
     /// request IDs, and the states and verifiers HouHub sent.
     fn secrets(&self) -> Vec<String> {
         let mut secrets = self.srn.issued();
@@ -327,7 +327,7 @@ async fn a_sign_in_keeps_the_token_confirms_it_and_then_says_so() {
     assert_eq!(state["online"]["status"], "confirmed");
     assert!(state["online"]["confirmedAt"].is_string());
 
-    // the token SpaceRing issued is the one the keychain holds
+    // the token Houflow issued is the one the keychain holds
     let tokens = rig.srn.tokens();
     assert_eq!(tokens.len(), 1);
     assert_eq!(rig.kept_token().as_deref(), Some(tokens[0].as_str()));
@@ -490,7 +490,7 @@ async fn an_older_sign_in_s_late_success_signs_nobody_in() {
     rig.account.sign_in(PageLanguage::English).await.unwrap();
     until("the first token was issued", || rig.srn.tokens().len() == 1).await;
     let first = rig.srn.tokens()[0].clone();
-    // it is ended on SpaceRing, and nothing of it is kept
+    // it is ended on Houflow, and nothing of it is kept
     until("the first connection ended", || {
         !rig.srn.token_works(&first)
     })
@@ -530,7 +530,7 @@ async fn cancelling_while_completing_keeps_nothing() {
 }
 
 /// Cancelled once its token is in the keychain, with neither the removal nor
-/// SpaceRing's end of the connection going through: the sign-in is still
+/// Houflow's end of the connection going through: the sign-in is still
 /// there, and the account says so until a sign-out really removes it.
 #[tokio::test]
 async fn a_cancelled_sign_in_the_keychain_keeps_is_still_signed_out_of() {
@@ -562,7 +562,7 @@ async fn a_cancelled_sign_in_the_keychain_keeps_is_still_signed_out_of() {
         .as_str()
         .unwrap()
         .contains("locked"));
-    until("SpaceRing was asked to end it", || {
+    until("Houflow was asked to end it", || {
         rig.srn.count(LOGOUT) == 1
     })
     .await;
@@ -588,7 +588,7 @@ async fn a_cancelled_sign_in_the_keychain_keeps_is_still_signed_out_of() {
         "SrnAccount.errors.keychainCleanup"
     );
 
-    // once it can: removed, and SpaceRing told with that sign-in's token
+    // once it can: removed, and Houflow told with that sign-in's token
     *rig.store.fail_delete.lock().unwrap() = false;
     rig.srn.script_logout(Reply::Normal);
     let out = serde_json::to_value(
@@ -604,7 +604,7 @@ async fn a_cancelled_sign_in_the_keychain_keeps_is_still_signed_out_of() {
     assert_eq!(rig.state(), json!({ "status": "signedOut" }));
 }
 
-/// The same for a sign-in SpaceRing ended (401) whose token the keychain
+/// The same for a sign-in Houflow ended (401) whose token the keychain
 /// would not give up.
 #[tokio::test]
 async fn an_ended_sign_in_the_keychain_keeps_is_still_signed_out_of() {
@@ -696,7 +696,7 @@ async fn the_exchange_is_made_once_and_follows_no_redirect() {
     assert_eq!(key_of(&state["problem"]), "SrnAccount.errors.network");
     assert_eq!(rig.srn.count(TOKEN), 2);
 
-    // SpaceRing refusing the code
+    // Houflow refusing the code
     rig.srn
         .script_token(Reply::Status(400, json!({ "error": "invalid_grant" })));
     rig.account.sign_in(PageLanguage::English).await.unwrap();
@@ -780,7 +780,7 @@ async fn a_sign_in_that_cannot_start_leaves_nothing_listening() {
         .unwrap();
     assert!(wait_closed(port).await);
 
-    // a build SpaceRing does not know
+    // a build Houflow does not know
     rig.srn
         .script_login(Reply::Status(401, json!({ "error": "invalid_client" })));
     assert_eq!(
@@ -949,7 +949,7 @@ async fn a_sign_in_kept_for_another_origin_or_client_is_not_this_ones() {
 /// rewrites that sign-in, and its token goes nowhere.
 #[tokio::test]
 async fn a_sign_in_written_over_this_ones_is_left_alone() {
-    // signing out: this one's own connection still ends on SpaceRing
+    // signing out: this one's own connection still ends on Houflow
     let rig = self::rig().await;
     let token = rig.seed();
     rig.account.startup().await;
@@ -964,7 +964,7 @@ async fn a_sign_in_written_over_this_ones_is_left_alone() {
     assert_eq!(rig.srn.count(LOGOUT), 1);
     assert!(!rig.srn.token_works(&token));
 
-    // SpaceRing ending this one's connection
+    // Houflow ending this one's connection
     let rig = self::rig().await;
     rig.seed();
     rig.account.startup().await;
@@ -976,7 +976,7 @@ async fn a_sign_in_written_over_this_ones_is_left_alone() {
     assert_eq!(state["status"], "signedOut");
     assert_eq!(rig.store.value(SECRET).as_deref(), Some(theirs.as_str()));
 
-    // a new name on SpaceRing
+    // a new name on Houflow
     let rig = self::rig().await;
     rig.seed();
     rig.account.startup().await;
@@ -1188,7 +1188,7 @@ async fn the_online_check_is_at_most_hourly_unless_asked_for() {
     assert_eq!(rig.srn.count(ME), 5, "the network came back");
     assert_eq!(state["online"]["status"], "confirmed");
 
-    // SpaceRing's Retry-After holds even the person's own check
+    // Houflow's Retry-After holds even the person's own check
     rig.srn.script_me(Reply::RateLimited(120));
     rig.account.check(CheckTrigger::User).await.unwrap();
     assert_eq!(rig.srn.count(ME), 6);
@@ -1342,7 +1342,7 @@ async fn signing_out_removes_the_token_here_first() {
     );
     assert_eq!(rig.state()["status"], "signedIn");
 
-    // SpaceRing does not answer: signed out here, and where to finish it
+    // Houflow does not answer: signed out here, and where to finish it
     rig.srn
         .script_logout(Reply::Status(503, json!({ "error": "server_error" })));
     let out = serde_json::to_value(
@@ -1440,8 +1440,8 @@ async fn a_confirmed_sign_out_ends_the_connection() {
 
 // ─── What leaves ────────────────────────────────────────────────────────
 
-/// A sign-in that fails at the keychain, one SpaceRing refuses, one that
-/// works, a check, and a sign-out SpaceRing does not confirm: everything
+/// A sign-in that fails at the keychain, one Houflow refuses, one that
+/// works, a check, and a sign-out Houflow does not confirm: everything
 /// secret any of them handled.
 async fn everything(rig: &Rig) {
     rig.account.startup().await;
@@ -1593,7 +1593,7 @@ async fn a_web_sign_in_returns_to_the_page_that_started_it() {
     assert_eq!(login["redirect_uri"], format!("{PAGE}/srn-callback/"));
     assert_eq!(login["scope"], ACCOUNT_SCOPE);
     assert_eq!(login["code_challenge_method"], "S256");
-    // SpaceRing refuses a server's login request that names no device
+    // Houflow refuses a server's login request that names no device
     assert!(login["device_name"]
         .as_str()
         .is_some_and(|name| !name.is_empty()));
@@ -1716,7 +1716,7 @@ async fn a_new_web_sign_in_voids_the_one_before() {
     assert_eq!(done["status"], "signedIn");
 }
 
-/// SpaceRing does not send a declined web sign-in back anywhere (its
+/// Houflow does not send a declined web sign-in back anywhere (its
 /// redirect is not registered): nothing comes, and the sign-in expires.
 #[tokio::test]
 async fn a_declined_web_sign_in_brings_nothing_back_and_expires() {
@@ -1819,7 +1819,7 @@ async fn a_sign_in_from_before_the_relay_is_granted_it_by_signing_in_again() {
     assert_eq!(rig.state()["relayScope"], false);
     assert_eq!(rig.account.current_srn(), Some(USER_SRN));
     assert!(!rig.account.relay_scope_granted());
-    // no request SpaceRing would refuse
+    // no request Houflow would refuse
     assert_eq!(
         rig.account.relay_token("host", None).await.unwrap_err(),
         RelayApiError::InsufficientScope
@@ -1837,7 +1837,7 @@ async fn a_sign_in_from_before_the_relay_is_granted_it_by_signing_in_again() {
     until("the relay's scope", || rig.account.relay_scope_granted()).await;
     let kept = rig.kept_token().unwrap();
     assert_ne!(kept, old);
-    // the sign-in it replaced is over on SpaceRing
+    // the sign-in it replaced is over on Houflow
     until("the old connection ended", || !rig.srn.token_works(&old)).await;
     assert!(rig.srn.token_works(&kept));
 }
@@ -1848,7 +1848,7 @@ async fn a_sign_in_again_that_fails_keeps_the_one_before() {
     let old = rig.seed_without_relay();
     rig.account.startup().await;
     rig.account.sign_in(PageLanguage::English).await.unwrap();
-    // SpaceRing ends the new connection before it is confirmed
+    // Houflow ends the new connection before it is confirmed
     rig.srn
         .script_me_once(Reply::Status(401, json!({ "error": "invalid_token" })));
     assert_eq!(rig.approve(0).await.status, 200);
@@ -1888,7 +1888,7 @@ async fn the_online_check_believes_the_scope_houflow_names() {
     })
     .await;
 
-    // SpaceRing names less now: believed too
+    // Houflow names less now: believed too
     rig.srn.script_me(Reply::Json(json!({
         "scope": "profile:read",
         "user": { "srn": USER_SRN, "name": "Ada Lovelace", "image": null },
@@ -1972,7 +1972,7 @@ async fn relay_requests_go_through_the_region_entry_first() {
     let rig = rig().await;
     let token = rig.seed();
     rig.account.startup().await;
-    // a region's entry that forwards to the same SpaceRing would answer as
+    // a region's entry that forwards to the same Houflow would answer as
     // it does; this one is scripted
     let entry = MockSrn::start().await;
     entry.script_relay_hosts(Reply::Status(502, json!({ "error": "bad_gateway" })));
@@ -2131,7 +2131,7 @@ async fn a_relay_answer_that_comes_after_signing_out_is_not_used() {
     let rig = rig().await;
     rig.seed();
     rig.account.startup().await;
-    // SpaceRing answers each only after this HouHub has signed out
+    // Houflow answers each only after this HouHub has signed out
     rig.srn.script_relay_hosts(Reply::Late(
         Duration::from_millis(500),
         Box::new(Reply::Json(

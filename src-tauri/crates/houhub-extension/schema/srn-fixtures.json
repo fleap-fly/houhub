@@ -49,7 +49,7 @@
         "format": 1,
         "api": 1,
         "houhub": ">=0.53.0",
-        "contentSha256": "de68aaf4f5bd462aa2ea96848681b060a8aff2c34bc849ada323b97450b7bb04",
+        "contentSha256": "9e1515636e86cc32cec2e4b4cd70869eac6152cef36eeb7bc75eba565693c0a9",
         "grants": {
           "format": 1,
           "capabilities": [
@@ -102,7 +102,7 @@
             }
           ]
         },
-        "consentSha256": "d0a654179c6a508db00348eae389c082f243ccbbd71f211bb4e02e9d7961effe",
+        "consentSha256": "9201d915d58859cd4f0496f3c98ce44910072fe3aac429f17aad037205f90358",
         "contributes": {
           "settings": 2,
           "tools": 1,
@@ -119,12 +119,12 @@
           "automationTemplates": 0
         },
         "size": {
-          "bytes": 2374,
+          "bytes": 2375,
           "files": 6
         }
       },
       "versionStateExtension": {
-        "consentSha256": "d0a654179c6a508db00348eae389c082f243ccbbd71f211bb4e02e9d7961effe",
+        "consentSha256": "9201d915d58859cd4f0496f3c98ce44910072fe3aac429f17aad037205f90358",
         "approved": true
       }
     },
@@ -143,7 +143,7 @@
         "format": 1,
         "api": 1,
         "houhub": ">=0.53.0",
-        "contentSha256": "4716980a2d0e2a3e88eac6335db7dd57184357f471d5aa9e18dd7835cbbbdace",
+        "contentSha256": "6e2a9ab46bc758565e43685b292da13cd48905c581185da8fcbda007d4e52e73",
         "grants": {
           "format": 1
         },
@@ -164,7 +164,7 @@
           "automationTemplates": 0
         },
         "size": {
-          "bytes": 799,
+          "bytes": 800,
           "files": 1
         }
       },
@@ -178,22 +178,22 @@
     {
       "name": "approved",
       "value": {
-        "consentSha256": "d0a654179c6a508db00348eae389c082f243ccbbd71f211bb4e02e9d7961effe",
+        "consentSha256": "9201d915d58859cd4f0496f3c98ce44910072fe3aac429f17aad037205f90358",
         "approved": true
       },
       "expected": {
-        "consentSha256": "d0a654179c6a508db00348eae389c082f243ccbbd71f211bb4e02e9d7961effe",
+        "consentSha256": "9201d915d58859cd4f0496f3c98ce44910072fe3aac429f17aad037205f90358",
         "approved": true
       }
     },
     {
       "name": "awaiting-approval",
       "value": {
-        "consentSha256": "d0a654179c6a508db00348eae389c082f243ccbbd71f211bb4e02e9d7961effe",
+        "consentSha256": "9201d915d58859cd4f0496f3c98ce44910072fe3aac429f17aad037205f90358",
         "approved": false
       },
       "expected": {
-        "consentSha256": "d0a654179c6a508db00348eae389c082f243ccbbd71f211bb4e02e9d7961effe",
+        "consentSha256": "9201d915d58859cd4f0496f3c98ce44910072fe3aac429f17aad037205f90358",
         "approved": false
       }
     },
@@ -207,12 +207,12 @@
     {
       "name": "unknown-fields-ignored",
       "value": {
-        "consentSha256": "d0a654179c6a508db00348eae389c082f243ccbbd71f211bb4e02e9d7961effe",
+        "consentSha256": "9201d915d58859cd4f0496f3c98ce44910072fe3aac429f17aad037205f90358",
         "approved": true,
         "reviewNote": "ok"
       },
       "expected": {
-        "consentSha256": "d0a654179c6a508db00348eae389c082f243ccbbd71f211bb4e02e9d7961effe",
+        "consentSha256": "9201d915d58859cd4f0496f3c98ce44910072fe3aac429f17aad037205f90358",
         "approved": true
       }
     }

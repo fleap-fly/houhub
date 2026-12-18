@@ -308,7 +308,7 @@ export function pluginConsentGiven(
 
 /**
  * The file an autorun part is declared in (or is), by its hash — to read it
- * whole. Only for a package SpaceRing keeps a copy of: one fetched from its
+ * whole. Only for a package Houflow keeps a copy of: one fetched from its
  * source has no file of that hash there.
  */
 export function autorunFileOf<F extends { path: string; sha256: string }>(

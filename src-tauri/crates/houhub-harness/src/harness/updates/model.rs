@@ -254,10 +254,10 @@ pub struct UpdateItem {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CheckError {
     /// `network`, `rate_limited`, `server`, `too_large`, `invalid_response`,
-    /// `not_found`, `resolve_unavailable` (SpaceRing does not serve
+    /// `not_found`, `resolve_unavailable` (Houflow does not serve
     /// `/resolve`: a failed check, not items gone) or `disabled`.
     pub code: String,
-    /// `rate_limited`: the pause SpaceRing asked for.
+    /// `rate_limited`: the pause Houflow asked for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seconds: Option<u64>,
     /// `server`: the HTTP status.

@@ -7071,9 +7071,9 @@ export async function listProviderModels(
   return getTransport().call("list_provider_models", { params })
 }
 
-// ─── SpaceRing account (this HouHub's own) ───────────────────────────────
+// ─── Houflow account (this HouHub's own) ───────────────────────────────
 // The account of the HouHub this window talks to — the desktop app's, or a
-// houhub-server's — which SpaceRing's hosted relay uses. Not HouHub Web's
+// houhub-server's — which Houflow's hosted relay uses. Not HouHub Web's
 // per-browser sign-in (`lib/srn-account/web-source.ts`). The same commands
 // answer as Tauri commands and as `POST /api/<name>`; a relay refuses them.
 
@@ -7082,7 +7082,7 @@ export async function getSrnInstanceAccount(): Promise<SrnAccountState> {
   return getTransport().call("srn_account")
 }
 
-/** Checks the account with SpaceRing; `user` is the person's "check
+/** Checks the account with Houflow; `user` is the person's "check
  *  again", which is not throttled. */
 export async function checkSrnInstanceOnline(
   trigger: SrnCheckTrigger = "user"
@@ -7119,7 +7119,7 @@ export async function reopenSrnInstanceSignIn(): Promise<SrnAccountState> {
 }
 
 export interface SrnInstanceLogin {
-  /** SpaceRing's authorization page, for this page to open. */
+  /** Houflow's authorization page, for this page to open. */
   authorizeUrl: string
 }
 
@@ -7136,7 +7136,7 @@ export async function beginSrnInstanceLogin(
   )
 }
 
-/** houhub-server: hands over the code and state SpaceRing sent the browser
+/** houhub-server: hands over the code and state Houflow sent the browser
  *  back with (`/srn-callback/`'s fragment). */
 export async function completeSrnInstanceLogin(
   code: string,

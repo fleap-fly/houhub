@@ -825,12 +825,12 @@ async fn async_main(
     // not depend on it.
     houhub_lib::srn::web::start_for_server(&state.db.conn, &state.data_dir);
 
-    // The SpaceRing account of this server: its token read and checked
+    // The Houflow account of this server: its token read and checked
     // online in the background, its changes on the web event stream.
     houhub_lib::srn::instance::start_server(state.emitter.clone());
 
     // Relay access: connects to the relays when it is switched on. After the
-    // shared web runtime (the router tunnels feed) and the SpaceRing account
+    // shared web runtime (the router tunnels feed) and the Houflow account
     // (whose changes it follows).
     houhub_lib::relay::start(
         state.db.conn.clone(),

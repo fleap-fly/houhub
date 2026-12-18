@@ -20,15 +20,15 @@ export async function getRelayStatus(): Promise<RelayStatus> {
 }
 
 /** This computer's relay status, also from a remote-desktop window (whose
- *  transport is another server): the SpaceRing account in the status bar is
+ *  transport is another server): the Houflow account in the status bar is
  *  this computer's in every window. */
 export async function getLocalRelayStatus(): Promise<RelayStatus> {
   return getShellTransport().call("relay_get_status")
 }
 
-/** The SpaceRing hosted relay. Relay access is on while it or any
+/** The Houflow hosted relay. Relay access is on while it or any
  *  self-hosted relay is. Turning it on registers this computer with
- *  SpaceRing when needed (errors: `srn_signed_out`, `srn_needs_scope`,
+ *  Houflow when needed (errors: `srn_signed_out`, `srn_needs_scope`,
  *  `srn_host_limit`, `srn_host_removed` as `AppCommandError` detail codes). */
 export async function setRelaySrnEnabled(
   enabled: boolean,
@@ -37,7 +37,7 @@ export async function setRelaySrnEnabled(
   return getTransport().call("relay_set_srn_enabled", { enabled }, options)
 }
 
-/** Select the SpaceRing region. With SpaceRing on, the backend connects to
+/** Select the Houflow region. With Houflow on, the backend connects to
  *  the new region before it lets go of the old one (`srnRegion.switching`,
  *  then `lastSwitch`); off, it only saves the choice. */
 export async function setSrnRegion(
@@ -147,7 +147,7 @@ export async function decideRelayApproval(
   return getTransport().call("relay_decide_approval", { id, allow }, options)
 }
 
-/** New host identity: every device must pair again; SpaceRing registers the
+/** New host identity: every device must pair again; Houflow registers the
  *  new identity on the next connect. */
 export async function resetRelayIdentity(
   options?: CallOptions

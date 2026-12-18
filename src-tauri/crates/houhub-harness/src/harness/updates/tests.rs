@@ -1,4 +1,4 @@
-//! The update check against a stand-in for SpaceRing's `/resolve` (an HTTP
+//! The update check against a stand-in for Houflow's `/resolve` (an HTTP
 //! server on loopback, started in each test) with records and a cache in a
 //! temp directory. Nothing here reaches houflow.com or the real home.
 

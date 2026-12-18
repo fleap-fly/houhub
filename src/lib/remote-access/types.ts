@@ -27,15 +27,15 @@ export type RelayLinkState =
 /** Why a link is in `error` (or why the last attempt failed while it keeps
  *  retrying in `connecting`). */
 export type RelayErrorCode =
-  /** SpaceRing: not signed in. */
+  /** Houflow: not signed in. */
   | "srn_signed_out"
-  /** SpaceRing: signed in, but the login lacks the `relay:host` scope. */
+  /** Houflow: signed in, but the login lacks the `relay:host` scope. */
   | "srn_needs_scope"
-  /** SpaceRing: this computer was removed in the SpaceRing console. */
+  /** Houflow: this computer was removed in the Houflow console. */
   | "srn_host_removed"
-  /** SpaceRing: the account's host quota is used up. */
+  /** Houflow: the account's host quota is used up. */
   | "srn_host_limit"
-  /** SpaceRing: this computer is registered to another SpaceRing account. */
+  /** Houflow: this computer is registered to another Houflow account. */
   | "srn_host_taken"
   /** Self-hosted: the relay rejected the access key. */
   | "key_rejected"
@@ -61,7 +61,7 @@ export interface RelayLinkError {
 }
 
 export interface RelayLinkStatus {
-  /** `"srn"` for the hosted relay (one entry, even if SpaceRing lists
+  /** `"srn"` for the hosted relay (one entry, even if Houflow lists
    *  several regions), `"own-<n>"` for a self-hosted one. */
   id: string
   kind: RelayKind
@@ -73,14 +73,14 @@ export interface RelayLinkStatus {
   state: RelayLinkState
   error: RelayLinkError | null
   limits: RelayLimits | null
-  /** SpaceRing tier (`"free"` / `"paid"`), `null` for self-hosted. */
+  /** Houflow tier (`"free"` / `"paid"`), `null` for self-hosted. */
   tier: string | null
   region: string | null
   /** Whether this relay serves the Shell (can be a QR code origin). */
   shell: boolean
 }
 
-/** The SpaceRing account as relay access sees it. */
+/** The Houflow account as relay access sees it. */
 export interface RelaySrnAccount {
   signedIn: boolean
   /** Signed in, but the login predates the `relay:host` scope. */
@@ -90,12 +90,12 @@ export interface RelaySrnAccount {
 }
 
 export interface RelayStatus {
-  /** Some relay is switched on (SpaceRing or a self-hosted relay). */
+  /** Some relay is switched on (Houflow or a self-hosted relay). */
   enabled: boolean
   /** This Host's relay identity, `null` until first enabled. */
   hostId: string | null
   srn: RelaySrnAccount
-  /** The SpaceRing entry first (always present), then self-hosted relays in
+  /** The Houflow entry first (always present), then self-hosted relays in
    *  list order. */
   links: RelayLinkStatus[]
   /** Self-hosted relays allowed at most. */
@@ -103,22 +103,22 @@ export interface RelayStatus {
   /** Devices paired through a relay that are connected right now. */
   onlineDevices: number
   pairing: RelayPairing | null
-  /** The SpaceRing region. Present even while SpaceRing is off, so the
+  /** The Houflow region. Present even while Houflow is off, so the
    *  region dialog shown when it is first turned on has the list and the
    *  latencies to offer. */
   srnRegion: RelaySrnRegionStatus
-  /** How far SpaceRing's clock is ahead of this computer's, in seconds
+  /** How far Houflow's clock is ahead of this computer's, in seconds
    *  (negative: this computer is ahead). Only set when it is off by more
-   *  than five minutes, and only once a SpaceRing token has been read. */
+   *  than five minutes, and only once a Houflow token has been read. */
   clockSkewSecs: number | null
 }
 
-/** How the selected SpaceRing region stands in the current region config.
+/** How the selected Houflow region stands in the current region config.
  *  `retired`: still served, but about to stop. `missing`: gone from the
- *  config (the SpaceRing links are stopped). `unset`: never chosen. */
+ *  config (the Houflow links are stopped). `unset`: never chosen. */
 export type SrnRegionState = "ok" | "retired" | "missing" | "unset"
 
-/** One SpaceRing region, with this computer's latency to it. */
+/** One Houflow region, with this computer's latency to it. */
 export interface RelaySrnRegion {
   id: string
   /** English name; `names` has the translations by app locale. */

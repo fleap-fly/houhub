@@ -4,9 +4,9 @@
  * Confirming an action with the access token. A browser on houhub-server's
  * direct access signs in with its own device token after the first time;
  * the server refuses it what decides who may reach this HouHub — turning
- * relays on and off, choosing SpaceRing's region, pairing and approving
+ * relays on and off, choosing Houflow's region, pairing and approving
  * devices, resetting the identity, command-line access, signing this HouHub
- * in to SpaceRing — with 403 `shared_token_required`. The server takes the
+ * in to Houflow — with 403 `shared_token_required`. The server takes the
  * shared access token for any one request instead, so the action is not
  * lost: a dialog on the page asks for the token, and the same call goes
  * again carrying it (`CallOptions.authToken`). The token goes with that one
@@ -177,7 +177,7 @@ export function useSharedTokenConfirm(
     setBusy(true)
     setError(null)
     // Called inside the submit itself: a call that opens a tab (the
-    // SpaceRing sign-in) does so with the person's click.
+    // Houflow sign-in) does so with the person's click.
     pending
       .attempt(typed)
       .then(() => {

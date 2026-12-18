@@ -1,14 +1,14 @@
 "use client"
 
 /**
- * The status bar's one entry at its leading edge: the SRN (SpaceRing
+ * The status bar's one entry at its leading edge: the SRN (Houflow
  * account), and with it the app's quick actions, in a single menu.
  *
  * The trigger is the account: a ring when nobody is signed in, the avatar and
  * the name in one capsule when someone is.
  *
  * The menu, top to bottom, on one grid (`status-bar-menu-rows.tsx`):
- *  - the account's head — the avatar, or SpaceRing's ring in its place, the
+ *  - the account's head — the avatar, or Houflow's ring in its place, the
  *    name ("SRN" when nobody is signed in) and one line under it — and,
  *    only in a state with a problem, one compact note. Signed in, the head
  *    is itself the way to SRN's console, so the account needs no row of its
@@ -28,7 +28,7 @@
  * Desktop sign-in happens in the system browser. When it comes back, the
  * backend brings the main window forward; that window opens this menu by
  * itself, so the outcome — signed in, or why not — is seen without a click.
- * On the Web this tab goes to SpaceRing and comes back to the workspace with
+ * On the Web this tab goes to Houflow and comes back to the workspace with
  * the outcome in its address, and the menu opens with it the same way.
  */
 
@@ -326,7 +326,7 @@ function ConsoleHead({
   )
 }
 
-/** The head in every state but signed in: SpaceRing's ring in the avatar's
+/** The head in every state but signed in: Houflow's ring in the avatar's
  *  place, "SRN", and the state. Nothing to open: it only says. */
 function RingIdentity({
   sub,
@@ -371,7 +371,7 @@ function NoteLink({
   onSelect: () => void
   disabled?: boolean
   busy?: boolean
-  /** A page of SpaceRing's: the ↗ says it opens in the browser. */
+  /** A page of Houflow's: the ↗ says it opens in the browser. */
   external?: boolean
   /** Done, for a moment: a tick before the words. */
   done?: boolean
@@ -503,7 +503,7 @@ function ProblemNote({
   link?: ReactNode
 }) {
   const say = useProblemText()
-  // A sign-out SpaceRing did not confirm keeps why it could not under
+  // A sign-out Houflow did not confirm keeps why it could not under
   // "Details": the note itself says what happened, and where to go.
   const reason = srnReasonOf(problem)
   return (
@@ -726,7 +726,7 @@ function useAccountParts(
                   // the computer.
                   text={web ? t("signOut.webSignedOutLocally") : undefined}
                   // The way to the website's list, where the connection
-                  // SpaceRing did not hear end can be removed by hand.
+                  // Houflow did not hear end can be removed by hand.
                   link={
                     <NoteLink
                       label={ta("manageConnections")}
@@ -913,7 +913,7 @@ function useAccountParts(
   }
 }
 
-/** Signed in, but SpaceRing could not confirm it online: one amber line. */
+/** Signed in, but Houflow could not confirm it online: one amber line. */
 function UnconfirmedNote({
   problem,
   link,
@@ -1056,7 +1056,7 @@ function AccountCapsule({ compact }: { compact: boolean }) {
       account.dismissResult()
     }
   }
-  // The desktop's account is the one SpaceRing's relay uses: signing it out
+  // The desktop's account is the one Houflow's relay uses: signing it out
   // cuts the devices connected through it, so that is asked first (with the
   // menu out of the dialog's way, and back once confirmed to show how it
   // went). HouHub Web's is the browser's own sign-in.

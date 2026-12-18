@@ -74,7 +74,7 @@ pub const PAIR_RELAY_STAGGER_MS: u64 = 300;
 /// Grace period a draining relay announces.
 pub const DRAIN_GRACE_MS: u32 = 30_000;
 /// The Host refreshes an SRN token at least this long before it expires, so
-/// an unreachable SpaceRing API leaves an hour of retries before the relay
+/// an unreachable Houflow API leaves an hour of retries before the relay
 /// session ends.
 pub const AUTH_REFRESH_LEAD_SECS: i64 = 3600;
 /// A random `0..=this` is added to [`AUTH_REFRESH_LEAD_SECS`] (chosen once
@@ -137,12 +137,12 @@ pub const SRN_TOKEN_AUDIENCE: &str = "houhub-relay";
 pub const SRN_ISSUER: &str = "https://houflow.com";
 /// JWKS path on the issuer.
 pub const SRN_JWKS_PATH: &str = "/.well-known/houhub-relay/jwks.json";
-/// SpaceRing relay hosts (region nodes, `shellDomain`s and the page origins
+/// Houflow relay hosts (region nodes, `shellDomain`s and the page origins
 /// under them) end with this, and SRN tokens are only sent to relays whose
-/// host does. Kept apart from SpaceRing's own site so no page a relay serves
+/// host does. Kept apart from Houflow's own site so no page a relay serves
 /// is same-site with it.
 pub const SRN_RELAY_HOST_SUFFIX: &str = ".relay.houhub.app";
-/// A region's SpaceRing API origin (`api`), when not the main site, ends
+/// A region's Houflow API origin (`api`), when not the main site, ends
 /// with this.
 pub const SRN_API_HOST_SUFFIX: &str = ".houflow.com";
 /// Clock skew allowed on `iat`/`exp`.

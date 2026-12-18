@@ -24,16 +24,16 @@ It does not protect against whoever serves the **Shell**. The Shell is the
 code that reads the pairing secret from the link's fragment, creates and
 stores the Device's keys and token, runs the handshakes, shows the SAS and
 decrypts the tunnel; the App runs in an iframe of the same origin. A relay
-that serves the Shell — on SpaceRing, the nodes of a region serve every
+that serves the Shell — on Houflow, the nodes of a region serve every
 Host's page origin in it (§13.1); a self-hosted relay serves its own Shell —
 and is compromised (or run by someone hostile) can serve a Shell that reads
 pairing secrets and stored Device keys, or that pairs as a new Device: the
 SAS the user compares then matches, because the malicious Shell is the one
 running the handshake. The origin a Device loads the Shell from is therefore
-its root of trust. SpaceRing's operator runs the nodes that serve SpaceRing
+its root of trust. Houflow's operator runs the nodes that serve Houflow
 page origins and is technically in that position; nothing in this protocol
-claims that SpaceRing cannot see tunnel content. A Host that does not want
-to rely on SpaceRing pairs its Devices through a self-hosted relay, whose
+claims that Houflow cannot see tunnel content. A Host that does not want
+to rely on Houflow pairs its Devices through a self-hosted relay, whose
 operator then holds that position instead.
 
 ## 1. Encodings and identifiers
@@ -48,7 +48,7 @@ operator then holds that position instead.
 | device token `T` | 32 random bytes chosen by the Device. `tokenHash = b64u(SHA-256(T))`. |
 | access key | `crk_` + b64u(32 random bytes). The relay stores `SHA-256(key)` only. |
 | continuation key `cont` | 32 random bytes, b64u. Drawn by the Host per link (§3.1). The relay stores `SHA-256` of the decoded bytes only. |
-| page origin | `https://<hostId>.<shellDomain>`, e.g. `https://<hostId>.kr.relay.houhub.app`: the origin a SpaceRing-paired Device loads the Shell from (§8.4, §13). Never a relay origin. |
+| page origin | `https://<hostId>.<shellDomain>`, e.g. `https://<hostId>.kr.relay.houhub.app`: the origin a Houflow-paired Device loads the Shell from (§8.4, §13). Never a relay origin. |
 | relay origin | `scheme "://" host [":" port]`: lowercase scheme and host, IDN to punycode, default port (443 for https/wss, 80 for http/ws) removed, `wss`→`https` and `ws`→`http`, no path, no trailing slash. Two origins are equal iff their normalized strings are equal. |
 | timestamps | Unix seconds (integer) unless the field name ends in `Ms`. |
 
@@ -66,7 +66,7 @@ UTF-8 bytes of the given string, output length `L` bytes.
 | `GET /__relay/sw.js` | The Shell service worker, header `Service-Worker-Allowed: /`, `Cache-Control: no-cache`. |
 | `GET /sw.js` | Always `404`. |
 | `GET /__relay/manifest.webmanifest` | The Shell's web app manifest, `Content-Type: application/manifest+json`: `id`, `start_url` and `scope` `/`, `display` `standalone`, theme and background colors, icons of 192 and 512 px in `any` and `maskable` variants (under `/__relay/`), `name` and `short_name` both `HouHub`. With `?name=<host name>` the relay removes control characters from the name, keeps at most its first 40 characters, and sets `name` to `HouHub · <name>` and `short_name` to the first 12 characters of the name (JSON-escaped). |
-| `GET /__relay/regions` | The SpaceRing region configuration (§8.4), for the Device's last resort (§13.4). Only on a relay given a source for it (`RELAY_REGIONS_URL`): it fetches the source at start and every 10 min (no redirects, no credentials), validates it by §8.4 and serves the last valid copy unchanged, `200`, `Content-Type: application/json`, `Cache-Control: no-store`. A failed fetch, an invalid copy, or a copy whose `rev` is lower than the one held keeps the previous one. No source, or no valid copy yet → `404` (also `no-store`). A relay with a data directory keeps the last valid copy in `<data-dir>/regions.json` and loads it at start, validating it again by §8.4 (an invalid file is ignored). |
+| `GET /__relay/regions` | The Houflow region configuration (§8.4), for the Device's last resort (§13.4). Only on a relay given a source for it (`RELAY_REGIONS_URL`): it fetches the source at start and every 10 min (no redirects, no credentials), validates it by §8.4 and serves the last valid copy unchanged, `200`, `Content-Type: application/json`, `Cache-Control: no-store`. A failed fetch, an invalid copy, or a copy whose `rev` is lower than the one held keeps the previous one. No source, or no valid copy yet → `404` (also `no-store`). A relay with a data directory keeps the last valid copy in `<data-dir>/regions.json` and loads it at start, validating it again by §8.4 (an invalid file is ignored). |
 | `GET /__relay/*` | Shell assets. |
 | any other `GET` | If `Accept` contains `text/html`: the Shell `index.html` (`Cache-Control: no-cache`); else `404`. |
 | `WSS /v1/host` | Host control connection (§3). |
@@ -74,7 +74,7 @@ UTF-8 bytes of the given string, output length `L` bytes.
 | `WSS /v1/connect/{hostId}` | Device connection (§5). |
 
 Page domain. A relay may be given a page domain `P` (`--page-domain`,
-`HOUHUB_RELAY_PAGE_DOMAIN`; SpaceRing nodes run with `relay.houhub.app`). It
+`HOUHUB_RELAY_PAGE_DOMAIN`; Houflow nodes run with `relay.houhub.app`). It
 then serves the Shell documents — `/`, the `text/html` fallback of any other
 `GET`, `/__relay/sw.js` and `/__relay/manifest.webmanifest` — only when the
 request's host name is `<hostId>.<label>.<P>` (a well-formed hostId, then a
@@ -87,7 +87,7 @@ else (`/v1*`, the WebSocket routes, `/healthz`, `/__relay/regions`, the
 other Shell assets) is served the same under every name. This is the only
 use a relay makes of the `Host` header; without a page domain (self-hosted
 relays) it serves the same surface under every name it is reached by.
-SpaceRing relies on this to serve each Host's page origin from the nodes of
+Houflow relies on this to serve each Host's page origin from the nodes of
 its region (§13.1).
 
 Clients never follow redirects when talking to a relay. Every response
@@ -189,9 +189,9 @@ access-key relays). During it:
 A Host never relies on the relay to close the tunnels of a link it stops on
 purpose: when it stops a link for any reason other than following `drain`
 (a relay or relay access turned off, sign-out, identity reset, moving to
-another SpaceRing node or region, §13.2), it closes that link's tunnels
+another Houflow node or region, §13.2), it closes that link's tunnels
 itself, since the relay may be keeping them in a grace period. Tunnels it
-left on a node after `drain` are closed as well once it turns SpaceRing or
+left on a node after `drain` are closed as well once it turns Houflow or
 relay access off, signs out, resets its identity or switches region. A
 tunnel whose data connection completes its handshake after the Host stopped
 the link it belongs to is never let through.
@@ -205,7 +205,7 @@ the link it belongs to is never let through.
 | H→R | `{"t":"devices.sync","rev":u64,"devices":[{"tag":"…","tokenHash":"…"}]}` | Full replacement. Sent after every `ready` and on every change. Until the first `devices.sync` of a session is accepted, the relay answers every `pair` and `resume` for this Host with 4404 (§5); once one is accepted (even an empty list), an unknown device gets 4403. |
 | R→H | `{"t":"devices.synced","rev":u64}` | Accepted. |
 | R→H | `{"t":"devices.rejected","rev":u64,"code":"device_limit","max":u32}` | List longer than `limits.devices`; relay keeps the previous list. Host trims to `max` and resends. |
-| H→R | `{"t":"auth.refresh","token":"<JWS>"}` | SRN only. The Host sends it at `expiresAt − min(3600 s + j, L / 2)`, where `j` is uniform in 0–600 s, drawn once per token, and `L` is the token's remaining lifetime when the Host received it: normally 1 h to 1 h 10 min before expiry, so that a SpaceRing outage of up to an hour costs nothing, while a short-lived token is refreshed half-way instead of in a loop. A Host that cannot get a new token retries with backoff until `expiresAt`. The new token must carry the same `hid` and `sub`, else close 4401. New limits below current use (more of the account's Hosts online than `lim.hosts`, or a synced device list longer than `lim.devices`) → `error` `host_limit` / `device_limit` and close 4413; connections above a lowered `conns` finish normally. Relay answers `{"t":"auth.ok","expiresAt":…}`. Token expiry without refresh → close 4401. |
+| H→R | `{"t":"auth.refresh","token":"<JWS>"}` | SRN only. The Host sends it at `expiresAt − min(3600 s + j, L / 2)`, where `j` is uniform in 0–600 s, drawn once per token, and `L` is the token's remaining lifetime when the Host received it: normally 1 h to 1 h 10 min before expiry, so that a Houflow outage of up to an hour costs nothing, while a short-lived token is refreshed half-way instead of in a loop. A Host that cannot get a new token retries with backoff until `expiresAt`. The new token must carry the same `hid` and `sub`, else close 4401. New limits below current use (more of the account's Hosts online than `lim.hosts`, or a synced device list longer than `lim.devices`) → `error` `host_limit` / `device_limit` and close 4413; connections above a lowered `conns` finish normally. Relay answers `{"t":"auth.ok","expiresAt":…}`. Token expiry without refresh → close 4401. |
 | R→H | `{"t":"conn.open","connId":"…","ticket":"…","kind":"pair"\|"resume","tag":"…"?}` | A Device passed the gate; `tag` present for `resume`. The Host opens a data connection within 10 s. |
 | R→H | `{"t":"conn.gone","connId":"…"}` | The Device side closed before or after splicing. |
 | R→H | `{"t":"drain","graceMs":u32}` | The relay is going down; see §7. |
@@ -327,7 +327,7 @@ rejected), `sub` is a canonical decimal u64 (no sign, no leading zeros), `hid`
 is a well-formed hostId, `iat`, `exp` and `lim.bps` are integers in
 `0..=2^53-1` (JavaScript's safe integers) and `lim.hosts`, `lim.devices`,
 `lim.conns` integers in `0..=2^32-1`, `exp > iat`, `iat - 60 ≤ now < exp + 60`, and
-`exp - iat ≤ 21600` (`TOKEN_MAX_LIFETIME_SECS`; SpaceRing issues tokens for
+`exp - iat ≤ 21600` (`TOKEN_MAX_LIFETIME_SECS`; Houflow issues tokens for
 6 h). A token with `exp ≤ iat` is rejected as malformed claims. Integer
 claims must be written as JSON integer literals: `1.0` or `1e3` is not an
 integer, even where a JSON parser would read it as one.
@@ -354,15 +354,15 @@ for that Host in a grace period (§3.2) end with 1001. So a revocation takes
 effect at the next refresh, within 10 min (relays before 0.1.2 keep such
 sessions until they restart or the Host logs in again).
 
-One token is valid on every SpaceRing node (`aud` is the fixed
+One token is valid on every Houflow node (`aud` is the fixed
 `houhub-relay`). A Host sends SRN tokens only to relay origins that are both
 the `url` of a node in its effective region configuration (§8.4) and whose
 host ends with the relay suffix `.relay.houhub.app` (debug builds may
-override the suffix with `HOUHUB_SRN_RELAY_SUFFIX`). SpaceRing's own site and
+override the suffix with `HOUHUB_SRN_RELAY_SUFFIX`). Houflow's own site and
 its API origins (`.houflow.com`) are never relays. Page origins and region
 entries are never node urls (§8.4), so they never receive a token.
 
-### 8.3 SRN relay API (Host → SpaceRing)
+### 8.3 SRN relay API (Host → Houflow)
 
 Three requests serve relays: `relay/hosts`, `relay/token` and
 `relay/regions`. `<api>` below is the `api` origin of the Host's selected
@@ -374,14 +374,14 @@ final. Paths and bodies are the same at every origin: a region entry other
 than `https://houflow.com` forwards exactly `/api/client/v1/relay/*` to
 `https://houflow.com` and answers `404` to everything else. The Host
 follows no redirect and bounds every request in time and answer size
-(64 KiB). The other SpaceRing requests (sign-in, account) always go to
+(64 KiB). The other Houflow requests (sign-in, account) always go to
 `https://houflow.com`.
 
 `POST <api>/api/client/v1/relay/hosts`, `Authorization:
 Bearer <desktop/server login token>`, scope `relay:host`, body
 `{"host_id":"…","host_pk":"<b64u Ed25519>","name":"…","ts":<unix s>,"sig":"<b64u>"}`
 with `sig` over `UTF8("houhub-relay/register\n" + srn + "\n" + host_id + "\n" + ts)`
-(`srn` = the account's SpaceRing number in decimal; `ts` in decimal). The
+(`srn` = the account's Houflow number in decimal; `ts` in decimal). The
 server requires `|ts − now| ≤ 300` and `host_id == hostId(host_pk)`.
 Responses: `200 {"host_id","status":"created"|"existing"|"restored"}`;
 `409 {"error":"host_taken"}`; `403 {"error":"host_removed"}`;
@@ -392,19 +392,19 @@ Responses: `200 {"host_id","status":"created"|"existing"|"restored"}`;
 `{"host_id":"…"}` → `200 {"token","expires_at","tier","limits":LIMITS,"regionsRev":u64}`;
 `404 {"error":"host_not_registered"}`, `403 {"error":"host_removed"}`,
 `403 {"error":"insufficient_scope"}`, `401`. Never registers implicitly.
-`regionsRev` is the `rev` of SpaceRing's current region configuration; a
+`regionsRev` is the `rev` of Houflow's current region configuration; a
 Host whose effective configuration has a lower `rev` fetches it (§8.4). The
 answer carries no relay list: nodes come from the region configuration
 only.
 
 `GET <api>/api/client/v1/relay/regions`, no `Authorization`, no cookies →
 `200` with the region configuration (§8.4) as JSON. Any other answer means
-SpaceRing has none to offer; the Host keeps the one it has.
+Houflow has none to offer; the Host keeps the one it has.
 
 ### 8.4 Region configuration
 
-SpaceRing groups its relay nodes into regions. HouHub builds embed a copy of
-the configuration; Hosts refresh it from SpaceRing, and SpaceRing relays
+Houflow groups its relay nodes into regions. HouHub builds embed a copy of
+the configuration; Hosts refresh it from Houflow, and Houflow relays
 serve it to Devices (§2). Example:
 
 ```json
@@ -446,13 +446,13 @@ serve it to Devices (§2). Example:
 | `regions[].nodes[]` | `id`, `url` (the node's relay origin) and `weight`, an integer 1–100, default 1: a node's share of the region's Hosts is proportional to it (§13.2). |
 | `regions[].retired` | Optional, default `false`. `true`: the region is going away; it is no longer offered for selection, and Hosts using it ask their user to pick another. |
 
-Validation. HouHub, SpaceRing relays and SpaceRing itself check every rule
+Validation. HouHub, Houflow relays and Houflow itself check every rule
 below; a configuration failing any one is rejected **whole**, and the
 previous one stays in use. Two suffixes apply: the relay suffix `R` =
 `.relay.houhub.app` for everything a browser or a token goes to (nodes,
 entries, page origins), and the API suffix `A` = `.houflow.com` for
-SpaceRing's API origins. They are kept apart so that no page a relay serves
-is same-site with SpaceRing's own site (its sign-in, its cookies). Debug
+Houflow's API origins. They are kept apart so that no page a relay serves
+is same-site with Houflow's own site (its sign-in, its cookies). Debug
 builds of HouHub may replace `R` with `HOUHUB_SRN_RELAY_SUFFIX` (`A` stays)
 and then also accept `http://` origins on loopback addresses.
 
@@ -464,7 +464,7 @@ and then also accept `http://` origins on loopback addresses.
   region id never equals a node id.
 - A node `url` is an `https://` origin in normalized form (§1) with no port,
   path or user info; its host ends with `R`; no two nodes share a `url`.
-- `api` is the SpaceRing origin (`https://houflow.com`) or an `https://`
+- `api` is the Houflow origin (`https://houflow.com`) or an `https://`
   origin of the same form whose host ends with `A`.
 - A `shellDomain` is a lowercase host name ending with `R`, different in
   every region. No node host equals a `shellDomain` or ends with
@@ -482,7 +482,7 @@ after a network error or a 5xx answer, gives each attempt 5 s and at most
 64 KiB, follows no redirect and sends no credential. It adopts and caches a
 fetched configuration when it is valid and its `rev` is not lower than the
 effective one. No signature is needed: the Host fetches it itself over HTTPS
-from SpaceRing's own names, and every name the configuration can contain is
+from Houflow's own names, and every name the configuration can contain is
 under `R` or, for `api`, under `A`.
 
 ## 9. End-to-end encryption
@@ -546,15 +546,15 @@ than in the pairing link, so that the QR code does not grow; the vectors
    normalized origin (§1) as `url` in every entry, and `exp` is an integer
    with `0 ≤ exp ≤ 2^53 − 1`.
    The Shell origin follows the first online relay whose `/v1` features
-   contain `shell` (SpaceRing first, then self-hosted in list order): for a
-   SpaceRing node it is the Host's page origin
+   contain `shell` (Houflow first, then self-hosted in list order): for a
+   Houflow node it is the Host's page origin
    `https://<hostId>.<shellDomain>` in the selected region (§13.1), for a
-   self-hosted relay that relay's origin. `relays` lists only the SpaceRing
+   self-hosted relay that relay's origin. `relays` lists only the Houflow
    node the Host is connected to and the online self-hosted relays;
    `pair.ok` delivers the full list (§10.3).
 
    Page binding: when the first label of the page's host name is a
-   well-formed hostId (a SpaceRing page origin), the Shell accepts only
+   well-formed hostId (a Houflow page origin), the Shell accepts only
    pairing links whose `hostId` equals that label, and rejects any other
    before it contacts a relay. On other page hosts (self-hosted relays) one
    origin stores one Host, and the Shell asks the user before a pairing link
@@ -675,7 +675,7 @@ Flags: `FIN = 0x01`, `BINARY = 0x02`; other bits must be zero.
 `relays` (in `pair.ok` and `relays.update`) is the order in which the Host
 suggests the Device try relays on resume, at most 16 entries
 (`DEVICE_RELAYS_MAX`). The Device stores it as given and treats ids as
-opaque; the Host uses `srn-<nodeId>` for SpaceRing nodes and `own-<id>` for
+opaque; the Host uses `srn-<nodeId>` for Houflow nodes and `own-<id>` for
 self-hosted relays (§13.3 for the order). The Host queues the first CTRL
 messages of a tunnel in a fixed order, before it lets any stream through:
 in pairing, on approval, `pair.ok` then `ready`; in resume `ready` then
@@ -822,7 +822,7 @@ and an App (versioned with the Host). It changes only with a new iframe name.
   App embedded in the Shell sends `houhub-relay-hello` as soon as it starts,
   so that requests reach it on a cold start too.
 
-## 13. SpaceRing regions and nodes (informative)
+## 13. Houflow regions and nodes (informative)
 
 This section describes how HouHub uses the region configuration (§8.4). Node
 selection is local Host behavior; relays and Devices need none of it beyond
@@ -892,16 +892,16 @@ the new region, pushes `relays.update`, refreshes its QR code, then stops
 the old link and closes its tunnels; otherwise it stays in the old region.
 When the old region was unreachable anyway it switches directly. A region
 marked `retired` keeps working; a selected region that disappears from the
-configuration stops the SpaceRing link until the user picks another.
+configuration stops the Houflow link until the user picks another.
 
 The Host refreshes the configuration (§8.4) after the first `ready` of its
-SpaceRing link in each run, when a token answer's `regionsRev` is higher
+Houflow link in each run, when a token answer's `regionsRev` is higher
 than its effective `rev`, and when the user asks (merged, at least 10 s
 apart). It measures a region's latency with `GET https://<shellDomain>/v1/ping`.
 
 ### 13.3 The Device relay list
 
-The SpaceRing part of the list the Host sends Devices (§10.3), without
+The Houflow part of the list the Host sends Devices (§10.3), without
 duplicates:
 
 1. the node the Host is connected to, or the first in its order when it is
@@ -911,9 +911,9 @@ duplicates:
 3. for every other region, in configuration order and skipping `retired`
    ones, its first 2 nodes in the Host's order for that region.
 
-The SpaceRing and self-hosted parts are merged in the Host's relay order,
+The Houflow and self-hosted parts are merged in the Host's relay order,
 and the list is cut to 16 entries, dropping other regions' nodes from the
-end first. With SpaceRing off or no region selected the SpaceRing part is
+end first. With Houflow off or no region selected the Houflow part is
 empty.
 
 The Device races the list in order as usual (§9.3): its first attempt goes
@@ -925,7 +925,7 @@ the Host switched region find it.
 
 The list is short; a Host can end up on a node outside it (after several
 failures in a row, or nodes added or removed while a Device was offline).
-On a SpaceRing page origin (first host label a hostId), when a whole resume
+On a Houflow page origin (first host label a hostId), when a whole resume
 round fails and its aggregate outcome is "Host offline" or "unreachable",
 at most once every 60 s, the Device:
 
