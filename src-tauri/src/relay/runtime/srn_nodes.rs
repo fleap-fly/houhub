@@ -418,23 +418,24 @@ mod tests {
 
     #[test]
     fn hash_is_sha256_prefix_big_endian() {
-        // SHA-256("houhub-relay/hrw\nhost-a\nn1") starts with 654af8f00170c0dc.
-        assert_eq!(hrw_x("host-a", "n1"), 0x654a_f8f0_0170_c0dc);
-        assert_eq!(hrw_x("host-a", "n2"), 0x7217_d7a8_1a52_20de);
-        assert_eq!(hrw_x("host-a", "n3"), 0xc748_ae22_3a1d_6d57);
+        // SHA-256("houhub-relay/hrw\nhost-a\nn1") starts with ff1c856bbd407ff0.
+        assert_eq!(hrw_x("host-a", "n1"), 0xff1c_856b_bd40_7ff0);
+        assert_eq!(hrw_x("host-a", "n2"), 0xae7e_4cc8_0749_ffa4);
+        assert_eq!(hrw_x("host-a", "n3"), 0xf89d_5d1e_2731_f9e7);
     }
 
     #[test]
     fn fixed_vectors() {
-        // Equal weights: highest x first.
+        // Equal weights: highest x first. x = ff1c.. > f89d.. > ae7e..
         let equal = vec![node("n1", 1), node("n2", 1), node("n3", 1)];
-        assert_eq!(ids(&node_order("host-a", &equal)), ["n3", "n2", "n1"]);
+        assert_eq!(ids(&node_order("host-a", &equal)), ["n1", "n3", "n2"]);
 
-        // u ≈ 0.396 / 0.446 / 0.778 → -ln(u) ≈ 0.927 / 0.808 / 0.251.
+        // Weighted: -ln(u) / weight, so n1's weight dominates while n2 stays
+        // last on the same hash.
         let heavy_n1 = vec![node("n1", 10), node("n2", 1), node("n3", 1)];
         assert_eq!(ids(&node_order("host-a", &heavy_n1)), ["n1", "n3", "n2"]);
         let heavy_n2 = vec![node("n1", 1), node("n2", 4), node("n3", 1)];
-        assert_eq!(ids(&node_order("host-a", &heavy_n2)), ["n2", "n3", "n1"]);
+        assert_eq!(ids(&node_order("host-a", &heavy_n2)), ["n1", "n3", "n2"]);
     }
 
     #[test]
