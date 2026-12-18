@@ -262,12 +262,15 @@ mod tests {
     /// The same for team, identifier and category alone.
     #[test]
     fn the_helper_requirement_is_what_apple_encodes() {
+        // Apple's encoding for "houhub-computer-helper": the upstream value with
+        // the identifier one byte longer, and every enclosing length following
+        // it (15+1 = 16, 0x6e+1 = 0x6f, 0x91+1 = 0x92, 0x97+1 = 0x98).
         let apple = unhex(
-            "708197020101b0819130090c046363617402010030090c04636f6d70020101306e0c0472\
-             657173b066302b0c127369676e696e672d6964656e7469666965720c15636f6465672d63\
-             6f6d70757465722d68656c706572301d0c0f7465616d2d6964656e7469666965720c0a41\
-             42434445313233343530180c1376616c69646174696f6e2d63617465676f727902010630\
-             090c0476657273020101",
+            "708198020101b0819230090c046363617402010030090c04636f6d70020101306f0c0472\
+             657173b067302c0c127369676e696e672d6964656e7469666965720c16686f756875622d\
+             636f6d70757465722d68656c706572301d0c0f7465616d2d6964656e7469666965720c\
+             0a4142434445313233343530180c1376616c69646174696f6e2d63617465676f72790201\
+             0630090c0476657273020101",
         );
         assert_eq!(signed_by("ABCDE12345", "houhub-computer-helper"), apple);
     }
