@@ -429,6 +429,10 @@ pub enum ManifestProblem {
         value: String,
     },
     /// The extension's `houhub` range does not include this HouHub.
+    ///
+    /// Named explicitly: `rename_all = "camelCase"` would split "HouHub" into
+    /// `houHubVersionMismatch`, but the product name is one word.
+    #[serde(rename = "houhubVersionMismatch")]
     #[error("the extension needs HouHub {required}; this is {host}")]
     HouHubVersionMismatch {
         /// The `houhub` range.

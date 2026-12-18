@@ -93,7 +93,14 @@ pub struct SrnExtensionsConfig {
     /// The official channel's size limits.
     pub limits: ExtensionLimits,
     /// The oldest HouHub the site serves extensions to.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    ///
+    /// Named explicitly: `camelCase` over `min_houhub` gives `minHouhub`, but
+    /// the product name is `HouHub` and the site's own field is `minHouHub`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        rename = "minHouHub"
+    )]
     pub min_houhub: Option<String>,
 }
 
