@@ -283,10 +283,22 @@ pub enum CellState {
 #[serde(rename_all = "snake_case")]
 pub enum EntryKind {
     /// A link HouHub made, to this skill in the store.
+    // Explicit: `rename_all = "snake_case"` would split "HouHub" into
+    // `hou_hub_…`; the product name is one word and the frontend's types
+    // (`skill-install-types.ts`) spell it that way.
+    #[serde(rename = "houhub_link")]
     HouHubLink,
     /// A copy HouHub made (its record says so).
+    // Explicit: `rename_all = "snake_case"` would split "HouHub" into
+    // `hou_hub_…`; the product name is one word and the frontend's types
+    // (`skill-install-types.ts`) spell it that way.
+    #[serde(rename = "houhub_copy")]
     HouHubCopy,
     /// A broken link HouHub made.
+    // Explicit: `rename_all = "snake_case"` would split "HouHub" into
+    // `hou_hub_…`; the product name is one word and the frontend's types
+    // (`skill-install-types.ts`) spell it that way.
+    #[serde(rename = "houhub_broken")]
     HouHubBroken,
     /// A link to somewhere else (another place, or another skill).
     Link,

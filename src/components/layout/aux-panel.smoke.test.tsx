@@ -18,16 +18,15 @@ vi.mock("@/contexts/active-folder-context", () => ({
   useActiveFolder: () => ({ activeFolder: null, activeFolderId: 1 }),
 }))
 vi.mock("@/contexts/workbench-route-context", () => ({
-  useWorkbenchRoute: () => ({ routeId: "workspace" }),
+  // The panel reads the route through the optional hook, which the layout
+  // provides; this suite mounts the panel alone.
+  useOptionalWorkbenchRoute: () => ({ isConversations: true }),
+  useWorkbenchRoute: () => ({ routeId: "workspace", isConversations: true }),
 }))
 vi.mock("@/hooks/use-is-active-chat-mode", () => ({
   useIsActiveChatMode: () => false,
 }))
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }))
-vi.mock("@/contexts/workbench-route-context", () => ({
-  useOptionalWorkbenchRoute: () => ({ isConversations: true }),
-  useWorkbenchRoute: () => ({ isConversations: true }),
-}))
 vi.mock("@/hooks/use-platform", () => ({
   detectPlatform: () => "windows",
   usePlatform: () => ({

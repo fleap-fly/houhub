@@ -312,6 +312,10 @@ pub enum TakenBy {
     Store,
     /// A link (or copy) HouHub made under that name in an agent's directory,
     /// which would come alive (`path`, `agents` = who reads it).
+    ///
+    /// Named explicitly: `rename_all = "snake_case"` would split "HouHub" into
+    /// `hou_hub_link`, but the product name is one word.
+    #[serde(rename = "houhub_link")]
     HouHubLink,
     /// Something under that name in a target agent's skill directory
     /// (`path`, `agents`). Only the default name avoids it; a name the user
