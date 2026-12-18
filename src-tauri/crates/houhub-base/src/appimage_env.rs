@@ -555,7 +555,9 @@ mod tests {
             .collect();
         assert_eq!(
             env.keys().map(String::as_str).collect::<Vec<_>>(),
-            ["HOUHUB_CLI", "HOME", "LANG", "PATH", "XDG_DATA_DIRS"]
+            // BTreeMap order: "HOME" sorts before "HOUHUB_CLI" (M < U), unlike
+            // upstream's "CODEG_CLI" (C < H).
+            ["HOME", "HOUHUB_CLI", "LANG", "PATH", "XDG_DATA_DIRS"]
         );
         assert_eq!(
             env["PATH"],
