@@ -1,7 +1,7 @@
 //! Installing from Harness end to end: a stand-in for SpaceRing on loopback
 //! (started inside each test, answering what the test sets), and every
 //! agent's config file, the MCP write lock and the provenance record under
-//! one temp directory. Nothing here reaches spacering.net or the real home.
+//! one temp directory. Nothing here reaches houflow.com or the real home.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;

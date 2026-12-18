@@ -366,7 +366,7 @@ describe("the list — failures", () => {
     expect(getHarnessStatus().enabled).toBe(true)
     call.mockImplementation(async (command: string) => {
       if (command === "harness_status") {
-        return { enabled: false, origin: "https://spacering.net" }
+        return { enabled: false, origin: "https://houflow.com" }
       }
       throw backendError("disabled")
     })

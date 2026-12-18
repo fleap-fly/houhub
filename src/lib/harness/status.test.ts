@@ -42,21 +42,21 @@ describe("Harness status", () => {
   it("takes the backend's answer and remembers it", async () => {
     mocks.call.mockResolvedValueOnce({
       enabled: false,
-      origin: "https://spacering.net",
+      origin: "https://houflow.com",
     })
     await refreshHarnessStatus()
 
     expect(mocks.call).toHaveBeenCalledWith("harness_status")
     expect(getHarnessStatus()).toEqual({
       enabled: false,
-      origin: "https://spacering.net",
+      origin: "https://houflow.com",
       support: "supported",
     })
     expect(localStorage.getItem(KEY)).toBe("0")
 
     mocks.call.mockResolvedValueOnce({
       enabled: true,
-      origin: "https://spacering.net/",
+      origin: "https://houflow.com/",
     })
     await refreshHarnessStatus()
     expect(getHarnessStatus().enabled).toBe(true)
@@ -104,7 +104,7 @@ describe("Harness status", () => {
   it("links only to an origin that can be linked", async () => {
     mocks.call.mockResolvedValueOnce({
       enabled: true,
-      origin: "ftp://spacering",
+      origin: "ftp://houflow",
     })
     await refreshHarnessStatus()
     expect(getHarnessStatus()).toMatchObject({
@@ -122,7 +122,7 @@ describe("Harness status", () => {
     )
     const first = refreshHarnessStatus()
     const second = refreshHarnessStatus()
-    answer({ enabled: true, origin: "https://spacering.net" })
+    answer({ enabled: true, origin: "https://houflow.com" })
     await Promise.all([first, second])
     expect(mocks.call).toHaveBeenCalledTimes(1)
   })
@@ -131,7 +131,7 @@ describe("Harness status", () => {
     mocks.remoteId = 7
     mocks.call.mockResolvedValueOnce({
       enabled: false,
-      origin: "https://spacering.net",
+      origin: "https://houflow.com",
     })
     await refreshHarnessStatus()
     expect(localStorage.getItem(`${KEY}:remote-7`)).toBe("0")

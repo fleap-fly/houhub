@@ -71,7 +71,7 @@ export interface SrnAssetState {
 const NONE: SrnAssetState = { src: null, failed: false }
 
 /**
- * An image kept on spacering.net, as something an `<img>` can show.
+ * An image kept on houflow.com, as something an `<img>` can show.
  *
  * The page never loads it from there: the backend fetches the bytes
  * (`srn_asset`) and they are shown from a blob URL. `path` is the

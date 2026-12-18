@@ -78,7 +78,7 @@ pub struct WebConfig {
     pub client_id: String,
     pub client_secret: ClientSecret,
     /// The SpaceRing this build talks to (`harness::origin`): always
-    /// `https://spacering.net` in a release build.
+    /// `https://houflow.com` in a release build.
     pub srn_origin: Origin,
 }
 
@@ -376,7 +376,7 @@ mod tests {
         );
         assert_eq!(config.client_id, CLIENT);
         assert_eq!(config.client_secret.expose(), SECRET);
-        assert_eq!(config.srn_origin.as_str(), "https://spacering.net");
+        assert_eq!(config.srn_origin.as_str(), "https://houflow.com");
         // and the secret never prints
         assert!(!format!("{config:?}").contains(SECRET));
     }

@@ -1,5 +1,6 @@
 pub use houhub_history::acp::agent_mentions;
 pub use houhub_history::acp::air_contract;
+pub use houhub_core::acp::agent_family;
 pub mod agent_process;
 pub mod agent_session;
 pub mod antigravity_gateway;

@@ -792,7 +792,7 @@ mod tests {
     }
 
     // The real answers for obra/superpowers 7.0.2 (revision 1), as
-    // spacering.net gave them on 2026-11-19, with `files` cut to the first
+    // houflow.com gave them on 2026-11-19, with `files` cut to the first
     // eight, and by hand: each member's `treeSha256` (production sends it
     // from the next deploy) and fields no HouHub knows (`somethingNew`).
     const SUPERPOWERS_INSTALL_INFO: &str =

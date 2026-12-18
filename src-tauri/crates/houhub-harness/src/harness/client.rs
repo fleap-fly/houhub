@@ -595,8 +595,8 @@ mod tests {
     #[test]
     fn a_pause_holds_its_origin_until_it_is_over() {
         let backoff = Backoff::default();
-        let here = origin("https://spacering.net");
-        let there = origin("https://staging.spacering.net");
+        let here = origin("https://houflow.com");
+        let there = origin("https://staging.houflow.com");
         let start = Instant::now();
         assert_eq!(backoff.remaining_at(&here, start), None);
 

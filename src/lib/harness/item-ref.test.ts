@@ -29,7 +29,7 @@ describe("parseItemRef", () => {
     "anthropics//pdf",
     "anthropics/pdf?x=1",
     "anthropics/pdf#top",
-    "https://spacering.net/harness/anthropics/pdf",
+    "https://houflow.com/harness/anthropics/pdf",
     "../../other/name",
     "anthropics/" + "a".repeat(65),
     "a".repeat(254) + "/pdf",

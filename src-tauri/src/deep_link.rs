@@ -873,7 +873,7 @@ mod tests {
             "anthropics//pdf",
             "anthropics/pdf?x=1",
             "anthropics/pdf#top",
-            "https://spacering.net/harness/anthropics/pdf",
+            "https://houflow.com/harness/anthropics/pdf",
             "../../other/name",
             too_long_name.as_str(),
             too_long_publisher.as_str(),
@@ -919,7 +919,7 @@ mod tests {
     fn other_parameters_are_ignored() {
         for query in [
             "ref=acme/pdf-tools&intent=install",
-            "utm_source=spacering&ref=acme/pdf-tools&utm_medium=web",
+            "utm_source=houflow&ref=acme/pdf-tools&utm_medium=web",
             "&ref=acme/pdf-tools&&",
             // The first `ref` is the one read, as `URLSearchParams.get` has it…
             "ref=acme/pdf-tools&ref=other/thing",
@@ -992,7 +992,7 @@ mod tests {
             "ref=%FF/pdf-tools",
             "ref=acme/pdf-tools%3Fv%3D2",
             "ref=%C2%85acme/pdf-tools",
-            "ref=https://spacering.net/harness/acme/pdf-tools",
+            "ref=https://houflow.com/harness/acme/pdf-tools",
             too_long_publisher.as_str(),
             too_long_name.as_str(),
         ] {
@@ -1141,7 +1141,7 @@ mod tests {
             let db = fresh_in_memory_db().await;
             let path = startup_workspace_path(
                 &db,
-                &["houhub://harness/install?ref=Acme%2FPDF-Tools&utm_source=spacering".into()],
+                &["houhub://harness/install?ref=Acme%2FPDF-Tools&utm_source=houflow".into()],
             )
             .await;
             let invalid =

@@ -501,7 +501,7 @@ async fn a_sign_in_is_refused_without_instance_access_origin_or_json() {
 }
 
 #[tokio::test]
-async fn spacering_refusing_the_client_is_said_so() {
+async fn houflow_refusing_the_client_is_said_so() {
     let rig = rig().await;
     rig.srn
         .script_login(Reply::Status(401, json!({ "error": "invalid_client" })));
@@ -905,7 +905,7 @@ async fn use_is_recorded_hourly_and_keeps_the_session_alive() {
 }
 
 #[tokio::test]
-async fn spacering_s_401_ends_the_session_here() {
+async fn houflow_s_401_ends_the_session_here() {
     let rig = rig().await;
     let mut browser = Browser::default();
     rig.sign_in(&mut browser).await;
@@ -920,7 +920,7 @@ async fn spacering_s_401_ends_the_session_here() {
 }
 
 #[tokio::test]
-async fn an_unanswered_or_busy_spacering_keeps_the_session() {
+async fn an_unanswered_or_busy_houflow_keeps_the_session() {
     // A read waits out the whole check: on Windows a refused connection
     // takes about two seconds (its connect retries), as long as a read's
     // own wait.
@@ -1226,7 +1226,7 @@ async fn a_session_survives_a_restart() {
 // ─── Signing out ────────────────────────────────────────────────────────
 
 #[tokio::test]
-async fn signing_out_ends_it_here_and_on_spacering() {
+async fn signing_out_ends_it_here_and_on_houflow() {
     let rig = rig().await;
     let mut browser = Browser::default();
     rig.sign_in(&mut browser).await;
@@ -1248,7 +1248,7 @@ async fn signing_out_ends_it_here_and_on_spacering() {
 }
 
 #[tokio::test]
-async fn the_session_is_gone_here_before_spacering_is_told() {
+async fn the_session_is_gone_here_before_houflow_is_told() {
     let rig = rig().await;
     let mut browser = Browser::default();
     rig.sign_in(&mut browser).await;
@@ -1272,7 +1272,7 @@ async fn the_session_is_gone_here_before_spacering_is_told() {
 }
 
 #[tokio::test]
-async fn a_sign_out_spacering_does_not_confirm_is_still_done_here() {
+async fn a_sign_out_houflow_does_not_confirm_is_still_done_here() {
     let rig = rig().await;
     let mut browser = Browser::default();
     rig.sign_in(&mut browser).await;
@@ -1306,7 +1306,7 @@ async fn a_sign_out_spacering_does_not_confirm_is_still_done_here() {
 }
 
 #[tokio::test]
-async fn a_sign_out_spacering_never_answers_is_unconfirmed_within_its_deadline() {
+async fn a_sign_out_houflow_never_answers_is_unconfirmed_within_its_deadline() {
     let rig = rig_waiting(Access::Token, short_waits()).await;
     let mut browser = Browser::default();
     rig.sign_in(&mut browser).await;
@@ -1720,7 +1720,7 @@ async fn the_desktop_and_server_keys_never_go_through_tokens_json() {
         .collect();
     assert_eq!(names, vec![KEY_FILE_NAME.to_string()]);
     // and the origin rule is the desktop's: release builds talk to
-    // spacering.net only
+    // houflow.com only
     assert_eq!(
         crate::harness::origin::resolve(true, Some("https://elsewhere.example")),
         Origin::release()

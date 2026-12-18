@@ -41,8 +41,8 @@ vi.mock("@/components/layout/houhub-account-menu", () => ({
 vi.mock("@/components/layout/status-bar-srn", () => ({
   StatusBarSrn: () => <span data-testid="srn" />,
 }))
-vi.mock("@/components/layout/status-bar-web-service", () => ({
-  StatusBarWebService: () => null,
+vi.mock("@/components/layout/status-bar-remote-access", () => ({
+  StatusBarRemoteAccess: () => null,
 }))
 
 import { StatusBar } from "@/components/layout/status-bar"

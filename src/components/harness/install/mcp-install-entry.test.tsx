@@ -130,7 +130,7 @@ beforeEach(() => {
   resetFingerprints()
   __resetHarnessStatusForTests()
   backend = {
-    harness_status: () => ({ enabled: true, origin: "https://spacering.net" }),
+    harness_status: () => ({ enabled: true, origin: "https://houflow.com" }),
     harness_item: () => mcpItem(),
     harness_versions: () => [],
     harness_mcp_plan: () => rawPlan(),

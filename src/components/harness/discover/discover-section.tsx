@@ -97,7 +97,7 @@ function pendingDetail(itemRef: string): DiscoverDetailState {
  * (`discover-state.ts`), so leaving for a conversation and returning changes
  * nothing.
  *
- * Nothing here talks to spacering.net: every request is a backend command
+ * Nothing here talks to houflow.com: every request is a backend command
  * (`lib/harness/api.ts`), and whatever comes back is third-party content,
  * shown as text.
  */

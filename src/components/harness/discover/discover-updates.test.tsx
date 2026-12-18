@@ -40,7 +40,7 @@ import { __resetSrnAssetCacheForTests } from "@/lib/harness/use-srn-asset"
 import { DiscoverSection } from "./discover-section"
 
 const backend: Record<string, (args: Record<string, string>) => unknown> = {
-  harness_status: () => ({ enabled: true, origin: "https://spacering.net" }),
+  harness_status: () => ({ enabled: true, origin: "https://houflow.com" }),
   harness_config: () => rawConfig(),
   harness_list: () => rawList(rawSummaries(3), null, 3),
   harness_item: (args) =>

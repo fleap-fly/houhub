@@ -92,7 +92,7 @@ describe("takePendingHarnessLink", () => {
     "acme",
     "../../other/name",
     "acme/pdf/extra",
-    "https://spacering.net/harness/acme/pdf",
+    "https://houflow.com/harness/acme/pdf",
     "",
     42,
     { ref: "acme/pdf-tools" },

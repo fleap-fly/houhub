@@ -211,7 +211,7 @@ describe("HarnessLinkBootstrap — the page's own ?harness=", () => {
     "..%2F..%2Fother%2Fname",
     "acme",
     "acme%2Fpdf%2Fextra",
-    "https%3A%2F%2Fspacering.net%2Fharness%2Facme%2Fpdf",
+    "https%3A%2F%2Fhouflow.com%2Fharness%2Facme%2Fpdf",
     "",
   ])("drops %j silently, and the workspace shows as usual", async (value) => {
     window.history.replaceState(null, "", `/workspace?a=1&harness=${value}#h`)

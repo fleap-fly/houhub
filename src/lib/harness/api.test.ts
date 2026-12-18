@@ -40,11 +40,11 @@ describe("Harness commands — names and arguments", () => {
   it("asks for the status and the configuration with no arguments", async () => {
     call.mockResolvedValueOnce({
       enabled: true,
-      origin: "https://spacering.net",
+      origin: "https://houflow.com",
     })
     await expect(harnessStatus()).resolves.toEqual({
       enabled: true,
-      origin: "https://spacering.net",
+      origin: "https://houflow.com",
     })
     expect(call).toHaveBeenLastCalledWith("harness_status")
 
@@ -162,7 +162,7 @@ describe("Harness commands — what never reaches the backend", () => {
   })
 
   it.each([
-    "https://spacering.net/api/avatars/u/1.png",
+    "https://houflow.com/api/avatars/u/1.png",
     "/api/harness/v1/items/acme/pdf-tools",
     "/other/file.png",
     "api/avatars/u/1.png",

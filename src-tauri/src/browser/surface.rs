@@ -5,10 +5,9 @@
 //! mutex across a main-thread round trip would deadlock the moment the main
 //! thread wants the registry too.
 
-use tauri::Url;
+use tauri::{Manager, Url};
 
 use super::surface_window;
-
 use super::types::{Bounds, SurfaceKind, ViewportSize};
 
 #[cfg(all(
@@ -186,7 +185,16 @@ impl BrowserSurface {
     }
 
     pub fn hide(&self) -> Result<(), SurfaceError> {
-        per_surface!(self, child: |c| Ok(c.set_visible(false)?), window: |w| Ok(w.hide()?))
+        per_surface!(
+            self,
+            child: |c| Ok(c.set_visible(false)?),
+            window: |w| {
+                crate::secure_input::release_webview_window_focus(w);
+                w.hide()?;
+                crate::secure_input::schedule_drain_if_no_key_window(w.app_handle());
+                Ok(())
+            }
+        )
     }
 
     pub fn show(&self) -> Result<(), SurfaceError> {
@@ -194,7 +202,12 @@ impl BrowserSurface {
             child: |c| Ok(c.set_visible(true)?),
             // Un-hiding alone can leave the window behind its owner; showing
             // it is a request to see it.
-            window: |w| { w.show()?; w.set_focus()?; Ok(()) })
+            window: |w| {
+                w.show()?;
+                w.set_focus()?;
+                crate::secure_input::restore_webview_focus_if_empty(w);
+                Ok(())
+            })
     }
 
     pub fn set_focus(&self) -> Result<(), SurfaceError> {
@@ -276,11 +289,11 @@ impl BrowserSurface {
         done: impl FnOnce(Result<(), PointerFailure>) + Send + 'static,
     ) -> Result<(), SurfaceError> {
         per_surface!(self,
-        child: |c| Ok(c.dispatch_pointer(gesture, done)?),
-        window: |_w| {
-            let _ = (gesture, done);
-            Err(SurfaceError("this surface delivers no trusted input".into()))
-        })
+            child: |c| Ok(c.dispatch_pointer(gesture, done)?),
+            window: |_w| {
+                let _ = (gesture, done);
+                Err(SurfaceError("this surface delivers no trusted input".into()))
+            })
     }
 
     pub fn snapshot_png(
@@ -364,12 +377,12 @@ impl BrowserSurface {
     /// embedded surface, whose size is its bounds.
     pub fn window_inner_size(&self) -> Result<Option<ViewportSize>, SurfaceError> {
         per_surface!(self,
-        child: |_c| Ok(None),
-        window: |w| {
-            let scale = w.scale_factor()?;
-            let size = w.inner_size()?.to_logical::<f64>(scale);
-            Ok(Some(ViewportSize { width: size.width, height: size.height }))
-        })
+            child: |_c| Ok(None),
+            window: |w| {
+                let scale = w.scale_factor()?;
+                let size = w.inner_size()?.to_logical::<f64>(scale);
+                Ok(Some(ViewportSize { width: size.width, height: size.height }))
+            })
     }
 
     /// Size an owned window's content to `size`, letting it go no smaller
@@ -380,14 +393,14 @@ impl BrowserSurface {
         min: ViewportSize,
     ) -> Result<(), SurfaceError> {
         per_surface!(self,
-        child: |_c| { let _ = (size, min); Ok(()) },
-        window: |w| {
-            // The floor first: a size below the current floor would be
-            // refused, and a raised floor is met by the size that follows.
-            w.set_min_size(Some(tauri::LogicalSize::new(min.width, min.height)))?;
-            w.set_size(tauri::LogicalSize::new(size.width, size.height))?;
-            Ok(())
-        })
+            child: |_c| { let _ = (size, min); Ok(()) },
+            window: |w| {
+                // The floor first: a size below the current floor would be
+                // refused, and a raised floor is met by the size that follows.
+                w.set_min_size(Some(tauri::LogicalSize::new(min.width, min.height)))?;
+                w.set_size(tauri::LogicalSize::new(size.width, size.height))?;
+                Ok(())
+            })
     }
 
     /// Wipe cookies, caches and storage. Every tab shares one data store, so

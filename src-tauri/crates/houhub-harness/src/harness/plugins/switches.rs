@@ -126,7 +126,7 @@ mod tests {
         Version::parse(text).unwrap()
     }
 
-    /// `/config` as spacering.net answers it, with `plugins.adapters` as
+    /// `/config` as houflow.com answers it, with `plugins.adapters` as
     /// the website's `PLUGIN_ADAPTERS` has it (production sends it from the
     /// next deploy).
     fn config(adapters: Value) -> Value {

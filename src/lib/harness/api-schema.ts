@@ -2,7 +2,7 @@
  * GENERATED. Do not edit by hand: regenerate it.
  *
  * The SpaceRing Harness API's types, from its OpenAPI 3.1 document
- * (https://spacering.net/api/harness/v1/openapi.json):
+ * (https://houflow.com/api/harness/v1/openapi.json):
  *
  *     npx openapi-typescript@7.10.1 openapi.json -o src/lib/harness/api-schema.ts
  *     pnpm prettier --write src/lib/harness/api-schema.ts

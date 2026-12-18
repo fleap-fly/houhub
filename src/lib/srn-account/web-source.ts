@@ -46,7 +46,7 @@ const WEB_STATUSES: ReadonlySet<SrnAccountStatus> = new Set([
 ])
 
 /** Release builds' SpaceRing, when nothing on the page has said another. */
-const DEFAULT_SRN_ORIGIN = "https://spacering.net"
+const DEFAULT_SRN_ORIGIN = "https://houflow.com"
 
 const locale = () => getCurrentEffectiveAppLocale()
 

@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils"
 
 /**
- * The SRN ring: SpaceRing's mark exactly as spacering.net's `favicon.svg`
+ * The SRN ring: SpaceRing's mark exactly as houflow.com's `favicon.svg`
  * draws it — the band as an even-odd ellipse pair tilted 30°, the node cut
  * out of the band at its lower left, and the inner wall's highlight in the
  * band's own colour. `currentColor`, so it takes the status bar's tone.

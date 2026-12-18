@@ -1,6 +1,6 @@
 //! The update check against a stand-in for SpaceRing's `/resolve` (an HTTP
 //! server on loopback, started in each test) with records and a cache in a
-//! temp directory. Nothing here reaches spacering.net or the real home.
+//! temp directory. Nothing here reaches houflow.com or the real home.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};

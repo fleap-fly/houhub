@@ -205,7 +205,7 @@ describe("harness discover sources", () => {
     // Asked on every visit (the only Harness command the page sends).
     backend.answer("harness_status", {
       enabled: false,
-      origin: "https://spacering.net",
+      origin: "https://houflow.com",
     })
     render(
       <Providers discoverEnabled={false}>

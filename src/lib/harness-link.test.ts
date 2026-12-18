@@ -48,7 +48,7 @@ describe("harnessLinkRefOf", () => {
 
   it("ignores every other parameter", () => {
     expect(
-      harnessLinkRefOf("?utm_source=spacering&harness=acme/pdf-tools&x=1#top")
+      harnessLinkRefOf("?utm_source=houflow&harness=acme/pdf-tools&x=1#top")
     ).toBe("acme/pdf-tools")
     expect(harnessLinkRefOf("?ref=acme/pdf-tools")).toBeNull()
   })
@@ -73,7 +73,7 @@ describe("harnessLinkRefOf", () => {
     "?harness=acme/pdf_tools",
     "?harness=acme/pdf%20tools",
     "?harness=-acme/pdf",
-    "?harness=https://spacering.net/harness/acme/pdf",
+    "?harness=https://houflow.com/harness/acme/pdf",
     "?harness=scheme:acme/pdf",
     "?harness=%E7%94%A8%E6%88%B7/%E6%8A%80%E8%83%BD",
     `?harness=acme/${"a".repeat(65)}`,

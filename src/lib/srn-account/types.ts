@@ -46,7 +46,15 @@ export type SrnAccountState =
       /** Only `openBrowser`: the link is the way then. */
       problem?: AppCommandError
     }
-  | { status: "signedIn"; account: SrnIdentity; online: SrnOnline }
+  | {
+      status: "signedIn"
+      account: SrnIdentity
+      online: SrnOnline
+      /** This HouHub's own account only: the sign-in includes SpaceRing's
+       *  relay (`relay:host`). `false`: one from before the relay — signing
+       *  in again grants it. Absent from HouHub Web's per-browser sign-in. */
+      relayScope?: boolean
+    }
   /** A stored sign-in that could not be read. NOT signed out. Desktop. */
   | { status: "credentialUnreadable"; problem: AppCommandError }
   /** This server has no SRN sign-in configured. HouHub Web. */

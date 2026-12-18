@@ -92,7 +92,7 @@ import {
   takeSrnResultAfterLogin,
 } from "@/lib/srn-account/web-result"
 
-const AUTH_URL = "https://spacering.net/authorize/#request_id=abc"
+const AUTH_URL = "https://houflow.com/authorize/#request_id=abc"
 
 const problem = (name: string, code: string, params = {}) => ({
   code: "invalid_input",
@@ -273,7 +273,7 @@ describe("HouHub Web — reading the account", () => {
       authorizationUrl: AUTH_URL,
       expiresAt: "2026-11-16T12:10:00.000Z",
     })
-    const next = "https://spacering.net/authorize/#request_id=def"
+    const next = "https://houflow.com/authorize/#request_id=def"
     runtime.routes["POST /api/account/srn/login"] = () => ({
       status: 200,
       body: { authorizationUrl: next, expiresAt: "2026-11-16T12:20:00Z" },
@@ -407,7 +407,7 @@ describe("HouHub Web — signing in and out", () => {
   })
 
   it("sign out names the account shown; one SpaceRing did not confirm leads to the website", async () => {
-    const url = "https://spacering.net/console/clients/"
+    const url = "https://houflow.com/console/clients/"
     account(signedIn())
     runtime.routes["POST /api/account/srn/logout"] = () => ({
       status: 200,
@@ -464,7 +464,7 @@ describe("HouHub Web — signing in and out", () => {
   ] as const)(
     "a %s sign-out stands against a read answered %s it",
     async (remote, when) => {
-      const url = "https://spacering.net/console/clients/"
+      const url = "https://houflow.com/console/clients/"
       account(signedIn())
       mount()
       await settle()
@@ -588,7 +588,7 @@ describe("HouHub Web — signing in and out", () => {
     )
     // Synchronously: a tab opened after an await would be a popup.
     expect(navigate.openInNewTab).toHaveBeenCalledWith(
-      "https://spacering.net/console/"
+      "https://houflow.com/console/"
     )
     expect(navigate.sendTabTo).not.toHaveBeenCalled()
     await settle()
@@ -606,7 +606,7 @@ describe("HouHub Web — signing in and out", () => {
     act(() => head.focus())
     fireEvent.keyDown(head, { key: "Enter" })
     expect(navigate.openInNewTab).toHaveBeenCalledWith(
-      "https://spacering.net/console/"
+      "https://houflow.com/console/"
     )
     await settle()
     expect(screen.queryByRole("menu")).toBeNull()
@@ -645,7 +645,7 @@ describe("HouHub Web — signing in and out", () => {
   })
 
   it("the console follows the SpaceRing the server uses, in the interface's language", async () => {
-    runtime.harnessOrigin = "https://staging.spacering.net"
+    runtime.harnessOrigin = "https://staging.houflow.com"
     runtime.locale = "zh_cn"
     account(signedIn())
     mount()
@@ -653,12 +653,12 @@ describe("HouHub Web — signing in and out", () => {
     await open()
     fireEvent.click(consoleHead() as HTMLElement)
     expect(navigate.openInNewTab).toHaveBeenCalledWith(
-      "https://staging.spacering.net/zh/console/"
+      "https://staging.houflow.com/zh/console/"
     )
   })
 
   it("manage connections, after a sign-out SpaceRing did not confirm, follows the same SpaceRing and language", async () => {
-    runtime.harnessOrigin = "https://staging.spacering.net"
+    runtime.harnessOrigin = "https://staging.houflow.com"
     runtime.locale = "zh_tw"
     account(signedIn())
     runtime.routes["POST /api/account/srn/logout"] = () => ({
@@ -681,7 +681,7 @@ describe("HouHub Web — signing in and out", () => {
       screen.getByRole("menuitem", { name: "Manage connections" })
     )
     expect(navigate.openInNewTab).toHaveBeenCalledWith(
-      "https://staging.spacering.net/zh/console/clients/"
+      "https://staging.houflow.com/zh/console/clients/"
     )
   })
 

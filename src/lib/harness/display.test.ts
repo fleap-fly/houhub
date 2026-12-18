@@ -144,29 +144,27 @@ describe("httpsUrl — the only addresses that become links", () => {
 
 describe("harnessOrigin / harnessItemUrl", () => {
   it("accepts https origins, and http only for this machine", () => {
-    expect(harnessOrigin("https://spacering.net")).toBe("https://spacering.net")
-    expect(harnessOrigin("https://spacering.net/")).toBe(
-      "https://spacering.net"
-    )
+    expect(harnessOrigin("https://houflow.com")).toBe("https://houflow.com")
+    expect(harnessOrigin("https://houflow.com/")).toBe("https://houflow.com")
     expect(harnessOrigin("http://localhost:4321")).toBe("http://localhost:4321")
     expect(harnessOrigin("http://127.0.0.1:4321")).toBe("http://127.0.0.1:4321")
-    expect(harnessOrigin("http://spacering.net")).toBeNull()
+    expect(harnessOrigin("http://houflow.com")).toBeNull()
     expect(harnessOrigin("javascript:void(0)")).toBeNull()
-    expect(harnessOrigin("https://a:b@spacering.net")).toBeNull()
+    expect(harnessOrigin("https://a:b@houflow.com")).toBeNull()
     expect(harnessOrigin("")).toBeNull()
     expect(harnessOrigin(undefined)).toBeNull()
   })
 
   it("builds an item's page address per language", () => {
+    expect(harnessItemUrl("https://houflow.com", "acme/pdf-tools", "en")).toBe(
+      "https://houflow.com/harness/acme/pdf-tools"
+    )
+    expect(harnessItemUrl("https://houflow.com", "acme/pdf-tools", "zh")).toBe(
+      "https://houflow.com/zh/harness/acme/pdf-tools"
+    )
     expect(
-      harnessItemUrl("https://spacering.net", "acme/pdf-tools", "en")
-    ).toBe("https://spacering.net/harness/acme/pdf-tools")
-    expect(
-      harnessItemUrl("https://spacering.net", "acme/pdf-tools", "zh")
-    ).toBe("https://spacering.net/zh/harness/acme/pdf-tools")
-    expect(
-      harnessItemUrl("https://spacering.net", "browser-use.com/mcp", "en")
-    ).toBe("https://spacering.net/harness/browser-use.com/mcp")
+      harnessItemUrl("https://houflow.com", "browser-use.com/mcp", "en")
+    ).toBe("https://houflow.com/harness/browser-use.com/mcp")
   })
 
   it("has no address before the backend has named its origin", () => {

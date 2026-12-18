@@ -39,7 +39,7 @@ export function isHarnessSectionId(value: unknown): value is HarnessSectionId {
 
 /**
  * The sections a window offers. Two are optional. Discover: an operator whose
- * deployment may not reach spacering.net switches the catalog off
+ * deployment may not reach houflow.com switches the catalog off
  * (`HOUHUB_HARNESS=off`), and the page keeps the sections that only read and
  * write files on the host — unless extensions are on: their indexes are
  * browsed on Discover too, and the switch closes only the official catalog

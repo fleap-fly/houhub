@@ -1,7 +1,7 @@
 /**
  * The Harness browse commands.
  *
- * The frontend never talks to spacering.net: every request is made by the
+ * The frontend never talks to houflow.com: every request is made by the
  * HouHub backend the window's transport reaches — this computer, a remote
  * workspace's host, or the server behind a browser. That is where an item
  * would be installed, where the user's proxy settings apply, and where the
@@ -151,7 +151,7 @@ export async function harnessBlob(sha256: string): Promise<string> {
 }
 
 /**
- * An image kept on spacering.net — a publisher's avatar, a prompt's cover —
+ * An image kept on houflow.com — a publisher's avatar, a prompt's cover —
  * fetched by the backend. `path` is the site-relative address the catalog
  * gave; the backend joins it to its one fixed origin.
  */

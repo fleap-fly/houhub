@@ -436,14 +436,14 @@ mod tests {
     #[test]
     fn states_serialize_as_the_desktop_s_do() {
         let state = SrnWebAccountState::Pending {
-            authorization_url: "https://spacering.net/authorize/#request_id=x".into(),
+            authorization_url: "https://houflow.com/authorize/#request_id=x".into(),
             expires_at: "2026-11-16T00:10:00.000Z".into(),
         };
         assert_eq!(
             serde_json::to_value(&state).unwrap(),
             json!({
                 "status": "pending",
-                "authorizationUrl": "https://spacering.net/authorize/#request_id=x",
+                "authorizationUrl": "https://houflow.com/authorize/#request_id=x",
                 "expiresAt": "2026-11-16T00:10:00.000Z",
             })
         );

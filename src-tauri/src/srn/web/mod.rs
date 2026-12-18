@@ -28,7 +28,7 @@
 //!
 //! Built on the desktop sign-in's pieces: its SpaceRing client (`client`),
 //! secrets (`pkce`) and problems (`error`), and the origin rule (a release
-//! build talks to `https://spacering.net` only; a development build follows
+//! build talks to `https://houflow.com` only; a development build follows
 //! `HOUHUB_SRN_ORIGIN`). Nothing here logs a token, a code, a verifier, a
 //! state, a request ID, a cookie or the client secret.
 

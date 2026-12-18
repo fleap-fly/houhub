@@ -1,7 +1,7 @@
 //! Which SpaceRing origin this build talks to, and the one way an address on
 //! it is made.
 //!
-//! A release build talks to `https://spacering.net` and nothing else. A
+//! A release build talks to `https://houflow.com` and nothing else. A
 //! development or staging build follows `HOUHUB_SRN_ORIGIN` when it is set (a
 //! staging site, or the website's dev server on this machine); a release build
 //! does not read the variable at all, since anything that can set a launch
@@ -15,7 +15,7 @@ use url::{Host, Position, Url};
 use super::error::HarnessError;
 
 /// The origin of every release build.
-pub const RELEASE_ORIGIN: &str = "https://spacering.net";
+pub const RELEASE_ORIGIN: &str = "https://houflow.com";
 
 /// Read by development and staging builds only. Shared with the SRN sign-in,
 /// which talks to the same site.
@@ -29,7 +29,7 @@ pub struct Origin {
 }
 
 impl Origin {
-    /// `https://spacering.net`.
+    /// `https://houflow.com`.
     pub fn release() -> Self {
         Self::parse(RELEASE_ORIGIN).expect("the release origin is a valid origin")
     }
@@ -164,7 +164,7 @@ mod tests {
         for value in [
             None,
             Some(""),
-            Some("https://staging.spacering.net"),
+            Some("https://staging.houflow.com"),
             Some("http://127.0.0.1:4321"),
             Some("https://elsewhere.example"),
         ] {
@@ -177,17 +177,17 @@ mod tests {
         assert_eq!(resolve(false, None).as_str(), RELEASE_ORIGIN);
         assert_eq!(resolve(false, Some("  ")).as_str(), RELEASE_ORIGIN);
         assert_eq!(
-            resolve(false, Some("https://staging.spacering.net")).as_str(),
-            "https://staging.spacering.net"
+            resolve(false, Some("https://staging.houflow.com")).as_str(),
+            "https://staging.houflow.com"
         );
         // as people write it: a trailing slash, a default port, capitals
         assert_eq!(
             resolve(false, Some(" HTTPS://Staging.SpaceRing.net:443/ ")).as_str(),
-            "https://staging.spacering.net"
+            "https://staging.houflow.com"
         );
         assert_eq!(
-            resolve(false, Some("https://staging.spacering.net:8443")).as_str(),
-            "https://staging.spacering.net:8443"
+            resolve(false, Some("https://staging.houflow.com:8443")).as_str(),
+            "https://staging.houflow.com:8443"
         );
     }
 
@@ -202,8 +202,8 @@ mod tests {
             assert_eq!(resolve(false, Some(loopback)).as_str(), loopback);
         }
         for elsewhere in [
-            "http://spacering.net",
-            "http://staging.spacering.net:4321",
+            "http://houflow.com",
+            "http://staging.houflow.com:4321",
             "http://192.168.1.10:4321",
             "http://0.0.0.0:4321",
             "http://localhost.example:4321",
@@ -220,16 +220,16 @@ mod tests {
     #[test]
     fn an_override_that_is_not_an_origin_is_not_followed() {
         for bad in [
-            "staging.spacering.net",
+            "staging.houflow.com",
             "localhost:4321",
-            "ftp://staging.spacering.net",
+            "ftp://staging.houflow.com",
             "file:///etc/hosts",
             "https://",
-            "https://user:secret@staging.spacering.net",
-            "https://user@staging.spacering.net",
-            "https://staging.spacering.net/api/harness/v1",
-            "https://staging.spacering.net/?x=1",
-            "https://staging.spacering.net/#x",
+            "https://user:secret@staging.houflow.com",
+            "https://user@staging.houflow.com",
+            "https://staging.houflow.com/api/harness/v1",
+            "https://staging.houflow.com/?x=1",
+            "https://staging.houflow.com/#x",
         ] {
             assert_eq!(resolve(false, Some(bad)).as_str(), RELEASE_ORIGIN, "{bad}");
         }
@@ -248,7 +248,7 @@ mod tests {
         let origin = Origin::release();
         assert_eq!(
             origin.join("/api/harness/v1/config").unwrap().as_str(),
-            "https://spacering.net/api/harness/v1/config"
+            "https://houflow.com/api/harness/v1/config"
         );
         let local = Origin::parse("http://127.0.0.1:4321").unwrap();
         assert_eq!(

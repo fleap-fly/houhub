@@ -54,6 +54,9 @@ const eslintConfig = defineConfig([
     "browser-agent/vendor/**",
     // esbuild's output, committed so a cargo build needs no node.
     "src-tauri/crates/houhub-protocol/src/browser/js/**",
+    // The relay Shell bundle (scripts/build-relay-shell.mjs), committed for
+    // the same reason: `houhub-relay` embeds it with `include_dir!`.
+    "src-tauri/apps/houhub-relay/shell/**",
   ]),
   eslintConfigPrettier,
   eslintPluginPrettierRecommended,
@@ -95,6 +98,30 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // The relay Shell's service worker: its entry and the modules only it
+    // loads (keep those under `relay-shell/src/sw/`). TypeScript itself checks
+    // these names (the Shell's tsconfig has the WebWorker lib); declaring
+    // them here keeps any rule that looks at globals from flagging them.
+    files: ["relay-shell/src/sw.ts", "relay-shell/src/sw/**/*.ts"],
+    languageOptions: {
+      globals: {
+        caches: "readonly",
+        clients: "readonly",
+        importScripts: "readonly",
+        registration: "readonly",
+        serviceWorker: "readonly",
+        skipWaiting: "readonly",
+        Client: "readonly",
+        Clients: "readonly",
+        ExtendableEvent: "readonly",
+        ExtendableMessageEvent: "readonly",
+        FetchEvent: "readonly",
+        ServiceWorkerGlobalScope: "readonly",
+        WindowClient: "readonly",
+      },
+    },
+  },
+  {
     // The one anchor that is allowed to ask for a new window — it pairs the
     // attribute with the opener call that actually delivers one.
     files: ["src/components/ui/browser-link.tsx"],
@@ -107,7 +134,7 @@ const eslintConfig = defineConfig([
     // enabled in 0.46.0. Disabled per file here, not with an in-file
     // `eslint-disable`: several upstream tests read these sources and assert on
     // their first lines (`composited-border-animations` wants the composer's
-    // markup, `root-layout-structure` counts mounts), and a banner breaks them.
+    // markup), and a banner breaks them.
     files: [
       "src/components/chat/message-input.tsx",
       "src/components/houflow/cloud-session-outputs-panel.tsx",

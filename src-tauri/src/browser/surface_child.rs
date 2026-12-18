@@ -19,59 +19,39 @@
 //! opener. The host never navigates on the page's behalf.
 
 use std::cell::RefCell;
-
 use std::collections::HashMap;
-
 use std::sync::atomic::{AtomicU64, Ordering};
-
 use std::sync::mpsc;
-
 use std::sync::{Arc, OnceLock};
-
 use std::thread::ThreadId;
-
 #[cfg(target_os = "windows")]
 use std::time::Duration;
 
 use tauri::{AppHandle, Manager, Url, WebviewWindow};
-
 #[cfg(target_os = "windows")]
 use tauri_runtime_wry::wry::WebContext;
-
 #[cfg(target_os = "linux")]
 use tauri_runtime_wry::wry::WebViewBuilderExtUnix;
-
 use tauri_runtime_wry::wry::{
     self, dpi, NewWindowFeatures, NewWindowResponse, PageLoadEvent, Rect, WebViewBuilder,
 };
 
 use super::channel::{self, MessageSink};
-
 use super::doc_guest::{self, DocGrant, DocGuests, GuestNavigation};
-
 use super::events;
-
 use super::hooks;
-
 use super::policy::{self, BrowserPolicy};
-
 use super::profile;
-
 use super::registry::{BrowserRegistry, BrowserTab};
-
 use super::surface::{page_zoom_to_apply, BrowserSurface};
-
 use super::types::{
     Bounds, BrowserOpenRequestPayload, BrowserPopupPayload, BrowserTabState, ChannelKind,
     NavigationBlockReason, PopupPresentation, SurfaceKind, TabKind,
 };
-
 #[cfg(target_os = "linux")]
 use super::shim::linux_child as shim;
-
 #[cfg(target_os = "macos")]
 use super::shim::macos as shim;
-
 #[cfg(target_os = "windows")]
 use super::shim::windows as shim;
 
@@ -80,7 +60,6 @@ thread_local! {
 }
 
 static MAIN_THREAD: OnceLock<ThreadId> = OnceLock::new();
-
 static POPUP_SEQ: AtomicU64 = AtomicU64::new(0);
 
 /// Must be called once from the main thread (tauri's `setup` hook) before any
@@ -176,12 +155,10 @@ pub fn tab_with_keyboard_focus(window: &objc2_app_kit::NSWindow) -> Option<Strin
 /// an adopted popup shares its opener's user-content controller (macOS).
 fn message_sink(app: &AppHandle) -> MessageSink {
     let app = app.clone();
-    Arc::new(
-        move |raw, main_frame, source| match tab_id_for_webview(source) {
-            Some(tab_id) => channel::handle_message(&app, &tab_id, raw, main_frame),
-            None => tracing::debug!("[browser] channel message from an unknown webview dropped"),
-        },
-    )
+    Arc::new(move |raw, main_frame, source| match tab_id_for_webview(source) {
+        Some(tab_id) => channel::handle_message(&app, &tab_id, raw, main_frame),
+        None => tracing::debug!("[browser] channel message from an unknown webview dropped"),
+    })
 }
 
 /// Main thread only. Hook the engine's navigation reporting so failures and
@@ -309,12 +286,14 @@ fn download_permission_sink(
         // The engine's own reading of "the user asked for this" counts too:
         // it is all a tab with no page channel has, since a gesture reaches
         // the ring through the channel.
-        let gesture = app.try_state::<BrowserRegistry>().is_some_and(|registry| {
-            registry
-                .recent_gestures(&id)
-                .iter()
-                .any(|g| g.received.elapsed() <= DOWNLOAD_GESTURE_WINDOW)
-        });
+        let gesture = app
+            .try_state::<BrowserRegistry>()
+            .is_some_and(|registry| {
+                registry
+                    .recent_gestures(&id)
+                    .iter()
+                    .any(|g| g.received.elapsed() <= DOWNLOAD_GESTURE_WINDOW)
+            });
         if gesture || user_initiated {
             tracing::info!(
                 "[browser] tab {id}: several downloads from {url} allowed (gesture {gesture}, engine {user_initiated})"
@@ -345,6 +324,8 @@ fn drop_surface(id: &str) -> bool {
     SURFACES.with(|s| {
         let removed = s.borrow_mut().remove(id);
         if let Some(webview) = &removed {
+            #[cfg(target_os = "macos")]
+            shim::release_focus(webview);
             shim::forget_navigation_delegate(webview);
         }
         removed.is_some()
@@ -432,7 +413,13 @@ impl ChildHandle {
     }
 
     pub fn set_visible(&self, visible: bool) -> Result<(), ChildError> {
-        self.op(move |wv| wv.set_visible(visible))
+        self.op(move |wv| {
+            #[cfg(target_os = "macos")]
+            if !visible {
+                shim::release_focus(wv);
+            }
+            wv.set_visible(visible)
+        })
     }
 
     pub fn focus(&self) -> Result<(), ChildError> {
@@ -697,10 +684,8 @@ impl ChildHandle {
 /// new window be created from on Windows.
 #[cfg(target_os = "macos")]
 type OpenerConfiguration = objc2::rc::Retained<objc2_web_kit::WKWebViewConfiguration>;
-
 #[cfg(target_os = "linux")]
 type OpenerConfiguration = webkit2gtk::WebView;
-
 #[cfg(target_os = "windows")]
 type OpenerConfiguration = webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Environment;
 
@@ -865,8 +850,7 @@ fn document_protocol(
     tab_id: &str,
     label: &str,
     grant: Arc<DocGrant>,
-) -> impl Fn(wry::WebViewId<'_>, wry::http::Request<Vec<u8>>, wry::RequestAsyncResponder) + 'static
-{
+) -> impl Fn(wry::WebViewId<'_>, wry::http::Request<Vec<u8>>, wry::RequestAsyncResponder) + 'static {
     let app = app.clone();
     let tab_id = tab_id.to_string();
     let label = label.to_string();
@@ -907,9 +891,7 @@ fn document_protocol(
                             continue;
                         };
                         if let Err(err) = surface.reload() {
-                            tracing::warn!(
-                                "[browser] document {id}: reload after reset failed: {err}"
-                            );
+                            tracing::warn!("[browser] document {id}: reload after reset failed: {err}");
                         } else {
                             hooks::begin_load(&app, &id);
                         }
@@ -973,23 +955,13 @@ fn configure_child<'a>(
                     GuestNavigation::Allow => true,
                     GuestNavigation::External => {
                         if main_frame {
-                            hooks::navigation_blocked(
-                                &nav_app,
-                                &nav_id,
-                                &url,
-                                NavigationBlockReason::External,
-                            );
+                            hooks::navigation_blocked(&nav_app, &nav_id, &url, NavigationBlockReason::External);
                         }
                         false
                     }
                     GuestNavigation::Scheme => {
                         if main_frame {
-                            hooks::navigation_blocked(
-                                &nav_app,
-                                &nav_id,
-                                &url,
-                                NavigationBlockReason::Scheme,
-                            );
+                            hooks::navigation_blocked(&nav_app, &nav_id, &url, NavigationBlockReason::Scheme);
                         }
                         false
                     }
@@ -1002,12 +974,7 @@ fn configure_child<'a>(
             };
             if !scheme_ok {
                 if policy::report_scheme_denial(&parsed, main_frame) {
-                    hooks::navigation_blocked(
-                        &nav_app,
-                        &nav_id,
-                        &url,
-                        NavigationBlockReason::Scheme,
-                    );
+                    hooks::navigation_blocked(&nav_app, &nav_id, &url, NavigationBlockReason::Scheme);
                 } else {
                     tracing::debug!("[browser] tab {nav_id} blocked frame navigation to {url}");
                 }
@@ -1020,12 +987,7 @@ fn configure_child<'a>(
                 .is_some_and(|policy| policy.blocked(&parsed))
             {
                 if main_frame {
-                    hooks::navigation_blocked(
-                        &nav_app,
-                        &nav_id,
-                        &url,
-                        NavigationBlockReason::HostRule,
-                    );
+                    hooks::navigation_blocked(&nav_app, &nav_id, &url, NavigationBlockReason::HostRule);
                 }
                 return false;
             }
@@ -1093,29 +1055,22 @@ fn configure_child<'a>(
         ChildKind::Page => {
             #[cfg(not(target_os = "linux"))]
             let builder = builder
-                // The engine transfers the file; the host only decides where it
-                // may land (`downloads::requested` rewrites the path) and
-                // reports it.
-                .with_download_started_handler({
-                    let app = app.clone();
-                    let id = tab_id.to_string();
-                    move |url, destination| {
-                        super::downloads::requested(&app, &id, &url, destination)
-                    }
-                })
-                .with_download_completed_handler({
-                    let app = app.clone();
-                    move |url: String, path, success| {
-                        super::downloads::finished(&app, &url, path, success)
-                    }
-                });
-            builder.with_new_window_req_handler(new_window_handler(
-                app.clone(),
-                owner.clone(),
-                tab_id.to_string(),
-                profile.to_string(),
-            ))
-        }
+            // The engine transfers the file; the host only decides where it
+            // may land (`downloads::requested` rewrites the path) and
+            // reports it.
+            .with_download_started_handler({
+                let app = app.clone();
+                let id = tab_id.to_string();
+                move |url, destination| super::downloads::requested(&app, &id, &url, destination)
+            })
+            .with_download_completed_handler({
+                let app = app.clone();
+                move |url: String, path, success| {
+                    super::downloads::finished(&app, &url, path, success)
+                }
+            });
+            builder.with_new_window_req_handler(new_window_handler(app.clone(), owner.clone(), tab_id.to_string(), profile.to_string()))
+        },
         ChildKind::Document(grant) => builder
             // A document does not download and does not open windows: both
             // are refused and reported, and a web address a `window.open`
@@ -1221,18 +1176,7 @@ pub fn create(
     let profile = profile.to_string();
     run_on_main(&app.clone(), move || -> Result<(), String> {
         let kind = ChildKind::Page;
-        let webview = build_child(
-            &app,
-            &owner,
-            &id,
-            &label,
-            bounds,
-            !background,
-            devtools,
-            None,
-            &kind,
-            &profile,
-        )?;
+        let webview = build_child(&app, &owner, &id, &label, bounds, !background, devtools, None, &kind, &profile)?;
         attach_engine_hooks(&app, &id, &kind, &webview);
         SURFACES.with(|s| s.borrow_mut().insert(id, webview));
         Ok(())
@@ -1241,13 +1185,44 @@ pub fn create(
     Ok(handle)
 }
 
-fn deny(
+/// Build the child webview for a document guest: the same surface as a tab,
+/// with the guest's policy and the handler that serves `grant`'s files. The
+/// caller navigates to the document once the page ↔ host channel is in.
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[allow(clippy::too_many_arguments)]
+pub fn create_document(
     app: &AppHandle,
-    opener_tab_id: &str,
-    url: &str,
-    features: &NewWindowFeatures,
-    reason: &str,
-) -> NewWindowResponse {
+    owner: &WebviewWindow,
+    tab_id: &str,
+    label: &str,
+    bounds: Bounds,
+    background: bool,
+    devtools: bool,
+    grant: Arc<DocGrant>,
+) -> Result<ChildHandle, ChildError> {
+    let handle = ChildHandle {
+        tab_id: tab_id.to_string(),
+        label: label.to_string(),
+        app: app.clone(),
+    };
+    let app = app.clone();
+    let owner = owner.clone();
+    let id = tab_id.to_string();
+    let label = label.to_string();
+    run_on_main(&app.clone(), move || -> Result<(), String> {
+        let kind = ChildKind::Document(grant);
+        // A guest's store is its own (non-persistent); the profile only names
+        // the WebView2 environment it would share on Windows.
+        let webview = build_child(&app, &owner, &id, &label, bounds, !background, devtools, None, &kind, profile::DEFAULT_PROFILE_ID)?;
+        attach_engine_hooks(&app, &id, &kind, &webview);
+        SURFACES.with(|s| s.borrow_mut().insert(id, webview));
+        Ok(())
+    })?
+    .map_err(ChildError::Op)?;
+    Ok(handle)
+}
+
+fn deny(app: &AppHandle, opener_tab_id: &str, url: &str, features: &NewWindowFeatures, reason: &str) -> NewWindowResponse {
     tracing::info!("[browser] tab {opener_tab_id}: new-window request for {url} denied ({reason})");
     events::emit_popup(
         app,
@@ -1306,9 +1281,7 @@ fn new_window_handler(
             let tab_id = loop {
                 let seq = POPUP_SEQ.fetch_add(1, Ordering::SeqCst) + 1;
                 let candidate = format!("{opener_tab_id}-p{seq}");
-                if !registry.contains(&candidate)
-                    && !SURFACES.with(|s| s.borrow().contains_key(&candidate))
-                {
+                if !registry.contains(&candidate) && !SURFACES.with(|s| s.borrow().contains_key(&candidate)) {
                     break candidate;
                 }
             };
@@ -1335,18 +1308,7 @@ fn new_window_handler(
                 return deny(&app, &opener_tab_id, &url, &features, "profile-deleting");
             };
             let kind = ChildKind::Page;
-            let webview = match build_child(
-                &app,
-                &owner,
-                &tab_id,
-                &label,
-                bounds,
-                true,
-                devtools,
-                Some(configuration),
-                &kind,
-                &profile,
-            ) {
+            let webview = match build_child(&app, &owner, &tab_id, &label, bounds, true, devtools, Some(configuration), &kind, &profile) {
                 Ok(webview) => webview,
                 Err(err) => {
                     tracing::warn!("[browser] popup webview creation failed: {err}");
@@ -1433,51 +1395,4 @@ fn new_window_handler(
             NewWindowResponse::Create { webview: platform }
         }
     }
-}
-
-/// Build the child webview for a document guest: the same surface as a tab,
-/// with the guest's policy and the handler that serves `grant`'s files. The
-/// caller navigates to the document once the page ↔ host channel is in.
-#[allow(clippy::too_many_arguments)]
-pub fn create_document(
-    app: &AppHandle,
-    owner: &WebviewWindow,
-    tab_id: &str,
-    label: &str,
-    bounds: Bounds,
-    background: bool,
-    devtools: bool,
-    grant: Arc<DocGrant>,
-) -> Result<ChildHandle, ChildError> {
-    let handle = ChildHandle {
-        tab_id: tab_id.to_string(),
-        label: label.to_string(),
-        app: app.clone(),
-    };
-    let app = app.clone();
-    let owner = owner.clone();
-    let id = tab_id.to_string();
-    let label = label.to_string();
-    run_on_main(&app.clone(), move || -> Result<(), String> {
-        let kind = ChildKind::Document(grant);
-        // A guest's store is its own (non-persistent); the profile only names
-        // the WebView2 environment it would share on Windows.
-        let webview = build_child(
-            &app,
-            &owner,
-            &id,
-            &label,
-            bounds,
-            !background,
-            devtools,
-            None,
-            &kind,
-            profile::DEFAULT_PROFILE_ID,
-        )?;
-        attach_engine_hooks(&app, &id, &kind, &webview);
-        SURFACES.with(|s| s.borrow_mut().insert(id, webview));
-        Ok(())
-    })?
-    .map_err(ChildError::Op)?;
-    Ok(handle)
 }

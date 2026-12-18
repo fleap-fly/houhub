@@ -452,7 +452,7 @@ mod tests {
             "/api/avatars/u/a.png#x",
             "/api/avatars/u/a.png;x",
             // another host
-            "https://spacering.net/api/avatars/u/a.png",
+            "https://houflow.com/api/avatars/u/a.png",
             "https://elsewhere.example/api/avatars/u/a.png",
             "//elsewhere.example/api/avatars/u/a.png",
             "/api/avatars/@elsewhere.example/a.png",

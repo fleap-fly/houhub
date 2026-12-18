@@ -1,6 +1,6 @@
 //! The Harness client against a stand-in for SpaceRing: an HTTP server on
 //! loopback, started inside each test, that records what it was sent and
-//! answers what the test scripts. Nothing here reaches spacering.net.
+//! answers what the test scripts. Nothing here reaches houflow.com.
 
 use std::io::Write as _;
 use std::path::Path;

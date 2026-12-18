@@ -12,7 +12,7 @@
 //! | `HOUHUB_EXT_GITHUB_API_BASE` | `https://api.github.com` |
 //! | `HOUHUB_EXT_GITHUB_CODELOAD_BASE` | `https://codeload.github.com` |
 //! | `HOUHUB_EXT_NPM_REGISTRY` | the configured npm registry |
-//! | `HOUHUB_SRN_ORIGIN` (existing) | `https://spacering.net` |
+//! | `HOUHUB_SRN_ORIGIN` (existing) | `https://houflow.com` |
 
 /// Overrides the GitHub REST API base.
 pub const GITHUB_API_BASE_ENV: &str = "HOUHUB_EXT_GITHUB_API_BASE";

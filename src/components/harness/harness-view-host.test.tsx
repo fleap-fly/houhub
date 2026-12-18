@@ -61,7 +61,7 @@ describe("HarnessViewHost — whether Discover is offered", () => {
   it("asks the backend once the workspace is up", async () => {
     mocks.call.mockResolvedValue({
       enabled: true,
-      origin: "https://spacering.net",
+      origin: "https://houflow.com",
     })
     renderHost()
 
@@ -77,7 +77,7 @@ describe("HarnessViewHost — whether Discover is offered", () => {
     expect(sections()).toBe("discover,mcp,skills,plugins,packs")
 
     await act(async () => {
-      answer({ enabled: true, origin: "https://spacering.net" })
+      answer({ enabled: true, origin: "https://houflow.com" })
     })
     expect(sections()).toBe("discover,mcp,skills,plugins,packs")
     expect(new Set(renders)).toEqual(new Set(["on"]))
@@ -88,7 +88,7 @@ describe("HarnessViewHost — whether Discover is offered", () => {
     renderHost()
 
     await act(async () => {
-      answer({ enabled: false, origin: "https://spacering.net" })
+      answer({ enabled: false, origin: "https://houflow.com" })
     })
     expect(sections()).toBe("mcp,skills,plugins,packs")
     expect(localStorage.getItem(KEY)).toBe("0")
@@ -101,7 +101,7 @@ describe("HarnessViewHost — whether Discover is offered", () => {
     expect(sections()).toBe("mcp,skills,plugins,packs")
 
     await act(async () => {
-      answer({ enabled: false, origin: "https://spacering.net" })
+      answer({ enabled: false, origin: "https://houflow.com" })
     })
     expect(new Set(renders)).toEqual(new Set(["off"]))
   })
@@ -112,7 +112,7 @@ describe("HarnessViewHost — whether Discover is offered", () => {
     renderHost()
 
     await act(async () => {
-      answer({ enabled: true, origin: "https://spacering.net" })
+      answer({ enabled: true, origin: "https://houflow.com" })
     })
     expect(sections()).toBe("discover,mcp,skills,plugins,packs")
     expect(localStorage.getItem(KEY)).toBe("1")
@@ -167,7 +167,7 @@ describe("HarnessViewHost — whether Discover is offered", () => {
     expect(sections()).toBe("discover,mcp,skills,plugins,packs")
 
     await act(async () => {
-      answer({ enabled: true, origin: "https://spacering.net" })
+      answer({ enabled: true, origin: "https://houflow.com" })
     })
     expect(localStorage.getItem(`${KEY}:remote-3`)).toBe("1")
     expect(localStorage.getItem(KEY)).toBe("0")

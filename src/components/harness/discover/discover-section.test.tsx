@@ -68,7 +68,7 @@ const backend: Record<string, Handler> = {}
 function resetBackend() {
   for (const key of Object.keys(backend)) delete backend[key]
   Object.assign(backend, {
-    harness_status: () => ({ enabled: true, origin: "https://spacering.net" }),
+    harness_status: () => ({ enabled: true, origin: "https://houflow.com" }),
     harness_config: () => rawConfig(),
     harness_list: () => rawList(rawSummaries(3), null, 3),
     harness_item: (args: Args) => {
@@ -1568,11 +1568,11 @@ describe("Discover — an item's detail", () => {
     const link = screen.getByRole("link", { name: "View on the website" })
     expect(link).toHaveAttribute(
       "href",
-      "https://spacering.net/harness/acme/pdf-tools"
+      "https://houflow.com/harness/acme/pdf-tools"
     )
     await user.click(link)
     expect(mocks.openUrl).toHaveBeenCalledWith(
-      "https://spacering.net/harness/acme/pdf-tools"
+      "https://houflow.com/harness/acme/pdf-tools"
     )
   })
 
@@ -1584,7 +1584,7 @@ describe("Discover — an item's detail", () => {
 
     expect(screen.getByRole("link", { name: "在網站上檢視" })).toHaveAttribute(
       "href",
-      "https://spacering.net/zh/harness/acme/pdf-tools"
+      "https://houflow.com/zh/harness/acme/pdf-tools"
     )
   })
 

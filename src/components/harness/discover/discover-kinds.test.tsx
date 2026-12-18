@@ -68,7 +68,7 @@ const DEFINITION =
 function resetBackend() {
   for (const key of Object.keys(backend)) delete backend[key]
   Object.assign(backend, {
-    harness_status: () => ({ enabled: true, origin: "https://spacering.net" }),
+    harness_status: () => ({ enabled: true, origin: "https://houflow.com" }),
     harness_config: () => ({ tags: [], runtimes: [] }),
     harness_list: () => ({ items: [], next: null, approxTotal: 0 }),
     harness_item: (args: Args) =>

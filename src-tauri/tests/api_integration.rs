@@ -791,7 +791,7 @@ async fn assistants_are_listed_and_no_longer_changed_over_http() {
 // Harness catalog (Discover) and the SpaceRing image proxy
 // ────────────────────────────────────────────────────────────────────────────
 //
-// Nothing here may reach spacering.net. The first test runs with the catalog
+// Nothing here may reach houflow.com. The first test runs with the catalog
 // switched off, where no command makes a request; the second only sends what
 // is refused before a request is made. Both set `HOUHUB_HARNESS` for their
 // duration (`temp_env` runs them one at a time), so neither depends on the

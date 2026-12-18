@@ -2538,7 +2538,7 @@ export function MessageInput({
       const label =
         pickLocalized(item.metadata.display_name, locale) || item.metadata.id
       if (isSkillLocked(item.metadata.id)) {
-        notifySkillNotEnabled(label, "experts")
+        notifySkillNotEnabled(label, "agents")
         return
       }
       // Experts are open-ended: just the leading badge, no canned template.
@@ -2551,7 +2551,7 @@ export function MessageInput({
     (action: OfficeAction) => {
       const label = tQa(action.id as Parameters<typeof tQa>[0])
       if (isSkillLocked(action.skillId)) {
-        notifySkillNotEnabled(label, "office-tools")
+        notifySkillNotEnabled(label, "agents")
         return
       }
       insertSkillShortcut(
@@ -2567,7 +2567,7 @@ export function MessageInput({
       const label =
         pickLocalized(item.metadata.display_name, locale) || item.metadata.id
       if (isSkillLocked(item.metadata.id)) {
-        notifySkillNotEnabled(label, "science")
+        notifySkillNotEnabled(label, "agents")
         return
       }
       // Science skills are open-ended methodologies: just the leading badge,
