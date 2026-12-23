@@ -52,6 +52,9 @@ export {
   type WorkbenchAiSessionDetail,
   type WorkbenchAssistant,
 } from "./ai"
-export { createTauriWorkbenchSuiteHost } from "./suite-host"
+// Not re-exported: `suite-host` pulls `lib/transport` → `lib/native-shell`,
+// which uses React hooks. Through this barrel that would reach the root
+// layout (a Server Component) and fail the build. Its one consumer imports
+// the module directly.
 export { listWorkbenchClientSuites, type WorkbenchClientSuite } from "./client"
 export { useWorkbenchClientSuiteStore } from "./client-suite-store"

@@ -424,6 +424,11 @@ function WorkspaceContent({ children }: { children: React.ReactNode }) {
                   // conversation-tab-hidden is the shared hardening for a hidden
                   // keep-alive subtree (kills its transitions, and re-hides the
                   // descendants that declare `visibility: visible` themselves).
+                  // Over the whole area — the same overlay for conversation
+                  // mode and for a maximized conversation, so maximizing
+                  // resizes nothing in the file column underneath.
+                  conversationFillsArea &&
+                    "absolute inset-0 z-30 bg-canvas ws-transparent-bg",
                   filesMaximized && "conversation-tab-hidden invisible"
                 )}
                 inert={filesMaximized || undefined}
@@ -615,7 +620,7 @@ function WorkspaceContent({ children }: { children: React.ReactNode }) {
               hasRouteStrip && "border-b border-border/50 ws-chrome-border"
             )}
           >
-            <ChromeReserve width={leftCornerWidth} line={false} />
+            <ChromeReserve width={leftCornerWidth} />
             <WorkbenchRouteStrip />
             <div data-tauri-drag-region className="h-full min-w-0 flex-1" />
           </div>

@@ -57,6 +57,10 @@ const eslintConfig = defineConfig([
     // The relay Shell bundle (scripts/build-relay-shell.mjs), committed for
     // the same reason: `houhub-relay` embeds it with `include_dir!`.
     "src-tauri/apps/houhub-relay/shell/**",
+    // The mobile app's launcher, built by the same script from
+    // relay-shell/src/native, and its generated Xcode and Gradle projects.
+    "src-tauri/apps/houhub-mobile/launcher/**",
+    "src-tauri/apps/houhub-mobile/gen/**",
   ]),
   eslintConfigPrettier,
   eslintPluginPrettierRecommended,
@@ -133,8 +137,7 @@ const eslintConfig = defineConfig([
     // HouHub fork files that predate the React-compiler lint rules upstream
     // enabled in 0.46.0. Disabled per file here, not with an in-file
     // `eslint-disable`: several upstream tests read these sources and assert on
-    // their first lines (`composited-border-animations` wants the composer's
-    // markup), and a banner breaks them.
+    // their first lines, and a banner breaks them.
     files: [
       "src/components/chat/message-input.tsx",
       "src/components/houflow/cloud-session-outputs-panel.tsx",

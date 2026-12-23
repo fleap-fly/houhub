@@ -1,0 +1,4 @@
+/* Permission prompts; the English text is also in Info.ios.plist. */
+"NSCameraUsageDescription" = "HouHub scanne le code d'appairage affiché par votre ordinateur pour l'ajouter.";
+"NSLocalNetworkUsageDescription" = "HouHub se connecte à HouHub sur votre ordinateur via votre réseau local.";
+"NSPhotoLibraryAddUsageDescription" = "HouHub enregistre dans votre photothèque les images que vous choisissez d’enregistrer.";

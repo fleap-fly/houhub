@@ -1,0 +1,4 @@
+/* Permission prompts; the English text is also in Info.ios.plist. */
+"NSCameraUsageDescription" = "يمسح HouHub رمز الإقران الذي يعرضه الكمبيوتر لإضافته.";
+"NSLocalNetworkUsageDescription" = "يتصل HouHub بـ HouHub على الكمبيوتر عبر شبكتك المحلية.";
+"NSPhotoLibraryAddUsageDescription" = "يحفظ HouHub الصور التي تختار حفظها في مكتبة الصور.";

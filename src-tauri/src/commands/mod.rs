@@ -66,6 +66,7 @@ pub mod file_io;
 pub mod folder_commands;
 pub mod folder_links;
 pub use houhub_core::commands::folders;
+pub use houhub_acp::commands::inbox;
 pub use houhub_work::commands::forge;
 /// The `ui-render` skill and the agents it is enabled for (Skill Packs > UI).
 pub use houhub_harness::commands::generative_ui;

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>HouHub</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: Canvas; color: CanvasText; }
+  main { max-width: 26rem; padding: 2rem 1.5rem; text-align: center; }
+  h1 { font-size: 1.25rem; margin: 0 0 .75rem; }
+  p { margin: 0 0 .75rem; opacity: .8; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Return to HouHub</h1>
+  <p id="body">The HouHub app did not open. Go back to it and sign in to SpaceRing again.</p>
+  <p id="android">On Android, let HouHub open houhub.app links: Settings → Apps → HouHub → Open by default.</p>
+</main>
+<script>
+// The fragment holds a sign-in code meant for the app: take it out of the
+// address bar and history at once, before anything else.
+history.replaceState(null, "", location.pathname);
+(function () {
+  var t = {
+    en: ["Return to HouHub", "The HouHub app did not open. Go back to it and sign in to SpaceRing again.", "On Android, let HouHub open houhub.app links: Settings → Apps → HouHub → Open by default."],
+    "zh-CN": ["返回 HouHub", "HouHub App 没有打开。请回到 App，重新登录 SpaceRing。", "Android 上请允许 HouHub 打开 houhub.app 链接：设置 → 应用 → HouHub → 默认打开。"],
+    "zh-TW": ["返回 HouHub", "HouHub App 沒有開啟。請回到 App，重新登入 SpaceRing。", "Android 上請允許 HouHub 開啟 houhub.app 連結：設定 → 應用程式 → HouHub → 預設開啟。"],
+    ja: ["HouHub に戻る", "HouHub アプリが開きませんでした。アプリに戻り、もう一度 SpaceRing にログインしてください。", "Android では HouHub が houhub.app のリンクを開けるようにしてください：設定 → アプリ → HouHub → デフォルトで開く。"],
+    ko: ["HouHub로 돌아가기", "HouHub 앱이 열리지 않았습니다. 앱으로 돌아가 SpaceRing에 다시 로그인하세요.", "Android에서는 HouHub가 houhub.app 링크를 열 수 있도록 허용하세요: 설정 → 앱 → HouHub → 기본으로 열기."],
+    es: ["Volver a HouHub", "La app de HouHub no se abrió. Vuelve a ella e inicia sesión en SpaceRing de nuevo.", "En Android, permite que HouHub abra los enlaces de houhub.app: Ajustes → Aplicaciones → HouHub → Abrir de forma predeterminada."],
+    de: ["Zurück zu HouHub", "Die HouHub-App hat sich nicht geöffnet. Kehre zu ihr zurück und melde dich erneut bei SpaceRing an.", "Erlaube HouHub unter Android, houhub.app-Links zu öffnen: Einstellungen → Apps → HouHub → Standardmäßig öffnen."],
+    fr: ["Revenir à HouHub", "L’app HouHub ne s’est pas ouverte. Revenez-y et reconnectez-vous à SpaceRing.", "Sur Android, autorisez HouHub à ouvrir les liens houhub.app : Paramètres → Applications → HouHub → Ouvrir par défaut."],
+    pt: ["Voltar ao HouHub", "O app HouHub não abriu. Volte a ele e entre no SpaceRing novamente.", "No Android, permita que o HouHub abra links de houhub.app: Configurações → Apps → HouHub → Abrir por padrão."],
+    ar: ["العودة إلى HouHub", "لم يُفتح تطبيق HouHub. ارجع إليه وسجّل الدخول إلى SpaceRing مرة أخرى.", "على Android، اسمح لـ HouHub بفتح روابط houhub.app: الإعدادات ← التطبيقات ← HouHub ← الفتح تلقائيًا."]
+  };
+  var langs = navigator.languages || [navigator.language || "en"];
+  var pick = null;
+  for (var i = 0; i < langs.length && !pick; i++) {
+    var l = String(langs[i]);
+    if (/^zh/i.test(l)) pick = /(tw|hk|mo|hant)/i.test(l) ? "zh-TW" : "zh-CN";
+    else if (t[l.slice(0, 2)]) pick = l.slice(0, 2);
+  }
+  pick = pick || "en";
+  var s = t[pick];
+  document.documentElement.lang = pick;
+  if (pick === "ar") document.documentElement.dir = "rtl";
+  document.getElementById("title").textContent = s[0];
+  document.getElementById("body").textContent = s[1];
+  document.getElementById("android").textContent = s[2];
+  if (!/android/i.test(navigator.userAgent)) document.getElementById("android").hidden = true;
+})();
+</script>
+</body>
+</html>

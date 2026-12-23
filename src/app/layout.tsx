@@ -17,10 +17,12 @@ import { AppearanceProvider } from "@/components/appearance-provider"
 import { OverlayScrollbarsInit } from "@/components/overlay-scrollbars-init"
 import { ClipboardFallbackInit } from "@/components/clipboard-fallback-init"
 import { SecureInputGuardInit } from "@/components/secure-input-guard-init"
+import { PrimarySelectionPasteInit } from "@/components/primary-selection-paste-init"
 import { PersonalAgentNotifier } from "@/components/personal-agent-notifier"
 import { PresenceHeartbeat } from "@/components/presence-heartbeat"
 import { ServiceWorkerInit } from "@/components/service-worker-init"
 import { RelayShellBridge } from "@/lib/relay/use-relay-shell-bridge"
+import { NativeShellBridge } from "@/lib/native-shell-bridge"
 import { WebConnectionGuard } from "@/components/connection/web-connection-guard"
 import { WebVersionNotice } from "@/components/connection/web-version-notice"
 import { WindowResizeGrips } from "@/components/layout/window-resize-grips"
@@ -29,7 +31,10 @@ import {
   HouflowDesktopProvider,
   WorkbenchClientCapabilityProvider,
 } from "@/houflow"
-import { WorkbenchProvider } from "@/workbench"
+// Imported from its own module, not the `@/workbench` barrel: the barrel also
+// re-exports store/transport code that reaches React hooks, and a Server
+// Component may not pull that in.
+import { WorkbenchProvider } from "@/workbench/workbench-provider"
 import { RemoteAccessApprovalHost } from "@/components/remote-access/approval-host"
 
 export const viewport: Viewport = {
@@ -126,10 +131,12 @@ export default async function RootLayout({
                   <OverlayScrollbarsInit />
                   <ClipboardFallbackInit />
                   <SecureInputGuardInit />
+                  <PrimarySelectionPasteInit />
                   <PresenceHeartbeat />
                   <PersonalAgentNotifier />
                   <ServiceWorkerInit />
                   <RelayShellBridge />
+                  <NativeShellBridge />
                   <WebConnectionGuard />
                   <WebVersionNotice />
                   <WindowResizeGrips />

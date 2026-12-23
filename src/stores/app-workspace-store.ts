@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import { isPsPath } from "@/workbench/space-fs"
 import { registerBackendScopedStoreReset } from "@/stores/backend-scoped-store-reset"
 import {
   applySidebarLayout as apiApplySidebarLayout,
@@ -17,7 +18,6 @@ import {
   setFolderGroup as apiSetFolderGroup,
   updateFolderGroup as apiUpdateFolderGroup,
 } from "@/lib/api"
-import { isPsPath } from "@/workbench/space-fs"
 import { toErrorMessage } from "@/lib/app-error"
 import {
   forgetClosedConversation,
@@ -33,6 +33,7 @@ import type {
   GitHeadInfo,
   SidebarLayoutEntry,
 } from "@/lib/types"
+import { withLaterReadState } from "@/lib/conversation-read"
 import type { FolderThemeColor } from "@/lib/theme-presets"
 
 /**
@@ -60,6 +61,9 @@ export interface AppWorkspaceStoreState {
 
   conversations: DbConversationSummary[]
   conversationsLoading: boolean
+  /** The first fetch of `conversations` has finished (either way): before
+   * it, an empty list means "not known yet", not "none". */
+  conversationsHydrated: boolean
   conversationsError: string | null
 
   /**
@@ -101,6 +105,9 @@ export interface AppWorkspaceStoreState {
       Pick<DbConversationSummary, "status" | "title" | "pinned_at" | "tag_ids">
     >
   ) => void
+  /** The read watermark moved (a `read` change): patch `read_through_at`
+   *  forward only, without touching `updated_at` — reading is not activity. */
+  applyConversationRead: (id: number, readThroughAt: number) => void
   applyConversationUpsert: (summary: DbConversationSummary) => void
   applyConversationRemove: (id: number) => void
   getBranch: (folderId: number) => string | null | undefined
@@ -335,6 +342,7 @@ export const useAppWorkspaceStore = create<AppWorkspaceStoreState>()(
 
     conversations: [],
     conversationsLoading: true,
+    conversationsHydrated: false,
     conversationsError: null,
 
     branches: new Map(),
@@ -373,7 +381,10 @@ export const useAppWorkspaceStore = create<AppWorkspaceStoreState>()(
           removedFolderSeq.size === 0
             ? list
             : list.filter((f) => !removedSince(f.id, seqAtRequest))
-        const openList = live(openRaw)
+        // Project-system mounts (`ps://…`) are a folder's storage, not a folder
+        // the sidebar opens: they stay in `allFolders` (lookups, tabs) but never
+        // appear in the rail.
+        const openList = live(openRaw).filter((f) => !isPsPath(f.path))
         const allList = live(allRaw)
         // Same subtraction for groups deleted after this snapshot was requested.
         const groupList =
@@ -387,10 +398,7 @@ export const useAppWorkspaceStore = create<AppWorkspaceStoreState>()(
           }
         }
         set({
-          // HouHub: a project-system mount (`ps://…`) belongs to the workbench
-          // panel, not the local folder sidebar — the store keeps the full list
-          // in `allFolders`, and the sidebar reads the filtered one.
-          folders: openList.filter((folder) => !isPsPath(folder.path)),
+          folders: openList,
           allFolders: allList,
           folderGroups: groupList,
           branches,
@@ -407,26 +415,44 @@ export const useAppWorkspaceStore = create<AppWorkspaceStoreState>()(
       set({ conversationsLoading: true })
       try {
         const list = await listAllConversations()
-        set({ ...withConversations(list), conversationsError: null })
+        // Fetched before it lands: a `read` change (or an upsert) applied in
+        // between may be newer than the list — read state never moves back.
+        const held = new Map(get().conversations.map((c) => [c.id, c]))
+        const merged = list.map((row) => {
+          const prev = held.get(row.id)
+          return prev ? withLaterReadState(prev, row) : row
+        })
+        set({ ...withConversations(merged), conversationsError: null })
       } catch (err) {
-        // HouHub keeps the cached list on screen when a refresh fails (a
-        // transient DB/IPC error must not blank the sidebar); the error is
-        // only surfaced when there is nothing cached to show.
+        // HouHub keeps a failed refresh quiet while the cached list is still
+        // there: a malformed row (or a database hiccup) would otherwise put the
+        // workspace into its error state and hide conversations the user can
+        // still read. The error is recorded only when there is nothing to show.
         if (get().conversations.length === 0) {
           set({ conversationsError: toErrorMessage(err) })
-        } else {
-          console.error(
-            "[AppWorkspace] keeping cached conversations after refresh failure:",
-            err
-          )
-          set({ conversationsError: null })
         }
       } finally {
-        set({ conversationsLoading: false })
+        set({ conversationsLoading: false, conversationsHydrated: true })
       }
     },
 
     getFolder: (id) => get().allFolders.find((f) => f.id === id),
+
+    applyConversationRead: (id, readThroughAt) => {
+      const prev = get().conversations
+      const idx = prev.findIndex((c) => c.id === id)
+      if (idx < 0) return
+      const cur = prev[idx]
+      // Forward only: a read change that arrives after a newer one, or after
+      // a full refresh already carried it, changes nothing.
+      if (cur.read_through_at != null && cur.read_through_at >= readThroughAt) {
+        return
+      }
+      const next = prev.slice()
+      next[idx] = { ...cur, read_through_at: readThroughAt }
+      // In place, not a stat input: `stats` stays (see below).
+      set({ conversations: next })
+    },
 
     updateConversationLocal: (id, patch) => {
       const prev = get().conversations
@@ -485,7 +511,9 @@ export const useAppWorkspaceStore = create<AppWorkspaceStoreState>()(
         return
       }
       const next = prev.slice()
-      next[idx] = summary
+      // Fetched when it was emitted, so it may be older than a `read` change
+      // already applied: read state never moves back.
+      next[idx] = withLaterReadState(prev[idx], summary)
       set(withConversations(next))
     },
 

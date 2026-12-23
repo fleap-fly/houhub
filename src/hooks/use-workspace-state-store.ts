@@ -2,14 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react"
 import {
-  getFileTree,
   getWorkspaceSnapshot,
   startWorkspaceStateStream,
   stopWorkspaceStateStream,
 } from "@/lib/api"
-import { toErrorMessage as formatAppErrorMessage } from "@/lib/app-error"
 import { subscribe } from "@/lib/platform"
-import { isPsPath } from "@/workbench/space-fs"
 import type {
   FileTreeNode,
   WorkspaceDelta,
@@ -56,8 +53,21 @@ export type WorkspaceEnvelopeListener = (envelope: {
   changed_paths: string[]
 }) => void
 
+export interface WorkspaceResyncOptions {
+  /**
+   * Skip the resync while the store's stream is not running yet. Its start
+   * already loads a fresh snapshot, and a resync racing it can come back
+   * not_found and leave the store degraded. For refreshes nobody asked for
+   * (a tab coming on screen), not for the user's own Refresh.
+   */
+  ifStarted?: boolean
+}
+
 export interface WorkspaceStateResult extends WorkspaceStateView {
-  requestResync: (reason?: string) => Promise<void>
+  requestResync: (
+    reason?: string,
+    options?: WorkspaceResyncOptions
+  ) => Promise<void>
   restart: () => Promise<void>
   subscribeEnvelopes: (listener: WorkspaceEnvelopeListener) => () => void
 }
@@ -65,8 +75,6 @@ export interface WorkspaceStateResult extends WorkspaceStateView {
 const WORKSPACE_PROTOCOL_VERSION = 1
 const STORE_EVICT_DELAY_MS = 120_000
 const STORE_SHUTDOWN_GRACE_MS = 600
-// Cloud (PS) project spaces have no FS watcher; poll the tree on an interval.
-const PS_POLL_INTERVAL_MS = 15_000
 
 const EMPTY_STATE: WorkspaceStateView = {
   rootPath: "",
@@ -84,26 +92,9 @@ function normalizeComparePath(path: string): string {
   return path.replace(/\\/g, "/").replace(/\/+$/, "")
 }
 
-function toWorkspaceErrorMessage(
-  error: unknown,
-  isProjectSpace = false
-): string {
-  const message = formatAppErrorMessage(error)
-  if (!isProjectSpace) return message
-
-  if (/workbench is not signed in/i.test(message)) {
-    return "请先登录工作台后再打开项目空间。"
-  }
-
-  if (
-    /Failed to acquire connection\s*from pool/i.test(message) ||
-    /Failed to acquire connectionfrom pool/i.test(message) ||
-    /Connection pool timed out/i.test(message)
-  ) {
-    return "工作台项目空间暂时无法连接数据库：连接池超时。请稍后重试；如果持续出现，请联系管理员检查 Project System 数据库连接池。"
-  }
-
-  return message
+function toErrorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message
+  return String(error)
 }
 
 function applyDeltaToState(
@@ -206,60 +197,13 @@ class WorkspaceStateStore {
   private evictionTimer: ReturnType<typeof setTimeout> | null = null
   private shutdownTimer: ReturnType<typeof setTimeout> | null = null
   private hasBaselineSnapshot = false
-  private readonly isPs: boolean
-  private psPollTimer: ReturnType<typeof setInterval> | null = null
 
   constructor(rootPath: string) {
     this.rootPath = rootPath
     this.normalizedRootPath = normalizeComparePath(rootPath)
-    this.isPs = isPsPath(rootPath)
     this.state = {
       ...EMPTY_STATE,
       rootPath,
-      isGitRepo: !this.isPs,
-    }
-  }
-
-  // ── PS (cloud project space) support ──
-  // PS roots have no filesystem watcher; we fetch the tree via the ps-aware
-  // getFileTree and refresh it on an interval. There is no git surface.
-  private psRefreshTree = async () => {
-    try {
-      const tree = await getFileTree(this.rootPath)
-      this.patchState((prev) => ({
-        ...prev,
-        rootPath: this.rootPath,
-        tree,
-        health: "healthy",
-        error: null,
-        degraded: false,
-        isGitRepo: false,
-      }))
-    } catch (error) {
-      this.patchState((prev) => ({
-        ...prev,
-        health: "degraded",
-        error: toWorkspaceErrorMessage(error, true),
-      }))
-    }
-  }
-
-  private psStart = async (lifecycleId: number) => {
-    await this.psRefreshTree()
-    if (!this.isLifecycleActive(lifecycleId)) return
-    this.started = true
-    this.hasBaselineSnapshot = true
-    if (!this.psPollTimer) {
-      this.psPollTimer = setInterval(() => {
-        if (this.tokenCount > 0) void this.psRefreshTree()
-      }, PS_POLL_INTERVAL_MS)
-    }
-  }
-
-  private psStopPolling = () => {
-    if (this.psPollTimer) {
-      clearInterval(this.psPollTimer)
-      this.psPollTimer = null
     }
   }
 
@@ -402,8 +346,9 @@ class WorkspaceStateStore {
     })
   }
 
-  requestResync = async (reason?: string) => {
+  requestResync = async (reason?: string, options?: WorkspaceResyncOptions) => {
     void reason
+    if (options?.ifStarted && !this.started) return
     if (this.resyncInFlight) return this.resyncInFlight
 
     const run = async () => {
@@ -411,11 +356,6 @@ class WorkspaceStateStore {
         ...prev,
         health: "resyncing",
       }))
-
-      if (this.isPs) {
-        await this.psRefreshTree()
-        return
-      }
 
       try {
         const sinceSeq = this.hasBaselineSnapshot ? this.state.seq : undefined
@@ -438,7 +378,7 @@ class WorkspaceStateStore {
         this.patchState((prev) => ({
           ...prev,
           health: "degraded",
-          error: toWorkspaceErrorMessage(error),
+          error: toErrorMessage(error),
         }))
       }
     }
@@ -498,11 +438,6 @@ class WorkspaceStateStore {
         await this.stopping
       }
       if (!this.isLifecycleActive(lifecycleId)) {
-        return
-      }
-
-      if (this.isPs) {
-        await this.psStart(lifecycleId)
         return
       }
 
@@ -580,7 +515,7 @@ class WorkspaceStateStore {
         this.patchState((prev) => ({
           ...prev,
           health: "degraded",
-          error: toWorkspaceErrorMessage(error),
+          error: toErrorMessage(error),
         }))
       }
     }
@@ -595,10 +530,6 @@ class WorkspaceStateStore {
   private shutdown = async (lifecycleId: number) => {
     void lifecycleId
     this.started = false
-    if (this.isPs) {
-      this.psStopPolling()
-      return
-    }
     // Serialize with a possibly-in-flight mode transition so the final
     // stop releases the mode the backend actually holds.
     if (this.modeSync) {
@@ -803,9 +734,9 @@ export function useWorkspaceStateStore(
   )
 
   const requestResync = useCallback(
-    async (reason?: string) => {
+    async (reason?: string, options?: WorkspaceResyncOptions) => {
       if (!store) return
-      await store.requestResync(reason)
+      await store.requestResync(reason, options)
     },
     [store]
   )

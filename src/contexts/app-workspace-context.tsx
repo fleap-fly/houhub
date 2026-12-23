@@ -28,7 +28,7 @@ interface AppWorkspaceProviderProps {
  * a conversation THIS client is passively viewing back into sync (its just-
  * completed reply, streamed to whoever owns the agent, isn't on our live path).
  * The runtime store no-ops unless the conversation is open and this client is a
- * pure viewer of it -- the owner's in-memory reply is never refetched over.
+ * pure viewer of it — the owner's in-memory reply is never refetched over.
  */
 function syncOpenViewerDetail(conversationId: number): void {
   useConversationRuntimeStore
@@ -37,7 +37,7 @@ function syncOpenViewerDetail(conversationId: number): void {
 }
 
 /**
- * Event wiring for `useAppWorkspaceStore` -- state itself lives in the store
+ * Event wiring for `useAppWorkspaceStore` — state itself lives in the store
  * (components subscribe to slices via selectors, not through a context value).
  * This component owns the pieces that need a React lifecycle: initial fetches,
  * the cross-client side-channel subscriptions, and the active-folder branch
@@ -53,7 +53,7 @@ export function AppWorkspaceProvider({ children }: AppWorkspaceProviderProps) {
 
   // Subscribe to the global `conversation://changed` side-channel so any
   // client's create/rename/delete/status reaches this client's sidebar in real
-  // time -- independent of whether the conversation is open/attached anywhere.
+  // time — independent of whether the conversation is open/attached anywhere.
   useEffect(() => {
     let disposed = false
     let unlisten: (() => void) | undefined
@@ -68,12 +68,14 @@ export function AppWorkspaceProvider({ children }: AppWorkspaceProviderProps) {
             // This side-channel keeps the sidebar in sync but does NOT touch an
             // open conversation's detail. If THIS client is only viewing that
             // conversation (another client owns the live agent), a turn that
-            // just completed there has no live promotion path here -- so pull the
+            // just completed there has no live promotion path here — so pull the
             // reply from the persisted transcript. No-op unless the conversation
             // is open and this client is a pure viewer of it.
             syncOpenViewerDetail(change.summary.id)
           } else if (change.kind === "deleted") {
             store.applyConversationRemove(change.id)
+          } else if (change.kind === "read") {
+            store.applyConversationRead(change.id, change.read_through_at)
           } else {
             store.updateConversationLocal(change.id, {
               status: change.status,
@@ -88,7 +90,7 @@ export function AppWorkspaceProvider({ children }: AppWorkspaceProviderProps) {
 
     // Events fired while the WS was disconnected are dropped by the broadcaster
     // (receiver_count == 0). A full re-fetch on reconnect reconciles. Returns
-    // null on desktop IPC (no disconnect window) -> no-op there.
+    // null on desktop IPC (no disconnect window) → no-op there.
     const offReconnect = onTransportReconnect(() => {
       void useAppWorkspaceStore.getState().refreshConversations()
     })
@@ -127,7 +129,7 @@ export function AppWorkspaceProvider({ children }: AppWorkspaceProviderProps) {
 
   // Subscribe to the global `folder://changed` side-channel so a folder created
   // headlessly (e.g. an automation per-run worktree) lands in this client's
-  // workspace list in real time -- without it, a conversation produced in that
+  // workspace list in real time — without it, a conversation produced in that
   // worktree has no known folder to group under and never renders in the sidebar.
   // `deleted` closes the loop: a task worktree removed after its merge vanishes
   // from the sidebar right away instead of lingering until the next reload.
@@ -172,7 +174,7 @@ export function AppWorkspaceProvider({ children }: AppWorkspaceProviderProps) {
 
     // A folder created while the WS was disconnected is dropped by the
     // broadcaster (receiver_count == 0); a full folder re-fetch on reconnect
-    // reconciles. Returns null on desktop IPC (no disconnect window) -> no-op.
+    // reconciles. Returns null on desktop IPC (no disconnect window) → no-op.
     const offReconnect = onTransportReconnect(() => {
       void useAppWorkspaceStore.getState().fetchFolders()
     })
@@ -216,7 +218,7 @@ export function AppWorkspaceProvider({ children }: AppWorkspaceProviderProps) {
 
   // Branch polling: only poll the active folder. Subscribes to the resolved
   // path (a primitive) rather than `allFolders`, so folder-list churn doesn't
-  // restart the poll -- only an actual active-folder change does.
+  // restart the poll — only an actual active-folder change does.
   const activeFolderId = useAppWorkspaceStore((s) => s.activeFolderId)
   const activeFolderPath = useAppWorkspaceStore((s) =>
     s.activeFolderId == null

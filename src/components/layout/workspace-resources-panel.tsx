@@ -5,6 +5,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { createTauriWorkbenchSuiteHost } from "@/workbench/suite-host"
 import {
   Boxes,
   CheckCircle2,
@@ -48,7 +49,6 @@ import { openUrl } from "@/lib/platform"
 import { isDesktop, isRemoteDesktopMode } from "@/lib/transport"
 import { cn } from "@/lib/utils"
 import {
-  createTauriWorkbenchSuiteHost,
   useWorkbenchClientSuiteStore,
   useWorkbenchStore,
   type WorkbenchClientSuite,

@@ -75,10 +75,7 @@
           "minimum": 0
         }
       },
-      "required": [
-        "generation",
-        "after"
-      ],
+      "required": ["generation", "after"],
       "result": {
         "$ref": "#/$defs/ContributionDeltas"
       }
@@ -104,10 +101,7 @@
           ]
         }
       },
-      "required": [
-        "key",
-        "name"
-      ],
+      "required": ["key", "name"],
       "result": {
         "$ref": "#/$defs/CallOutcome"
       }
@@ -123,10 +117,7 @@
         },
         "args": true
       },
-      "required": [
-        "instance",
-        "command"
-      ],
+      "required": ["instance", "command"],
       "result": {
         "$ref": "#/$defs/CallOutcome"
       }
@@ -138,15 +129,10 @@
           "$ref": "#/$defs/PanelKey"
         },
         "resourceBase": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": ["string", "null"]
         }
       },
-      "required": [
-        "key"
-      ],
+      "required": ["key"],
       "result": {
         "$ref": "#/$defs/FrameDocument"
       }
@@ -155,10 +141,7 @@
       "name": "extensions_frame_resource_base",
       "params": {
         "connectionId": {
-          "type": [
-            "integer",
-            "null"
-          ],
+          "type": ["integer", "null"],
           "format": "int32"
         }
       },
@@ -188,10 +171,7 @@
           ]
         }
       },
-      "required": [
-        "frameId",
-        "method"
-      ],
+      "required": ["frameId", "method"],
       "result": {
         "$ref": "#/$defs/CallOutcome"
       }
@@ -203,9 +183,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "frameId"
-      ],
+      "required": ["frameId"],
       "result": {
         "type": "null"
       }
@@ -217,9 +195,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "locale"
-      ],
+      "required": ["locale"],
       "result": {
         "type": "null"
       }
@@ -242,9 +218,7 @@
           "$ref": "#/$defs/InstanceId"
         }
       },
-      "required": [
-        "instance"
-      ],
+      "required": ["instance"],
       "result": {
         "$ref": "#/$defs/ExtensionDetail"
       }
@@ -256,9 +230,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "input"
-      ],
+      "required": ["input"],
       "result": {
         "$ref": "#/$defs/SourceSpec"
       }
@@ -270,9 +242,7 @@
           "$ref": "#/$defs/SourceSpec"
         }
       },
-      "required": [
-        "source"
-      ],
+      "required": ["source"],
       "result": {
         "$ref": "#/$defs/InstallPreviewResponse"
       }
@@ -284,9 +254,7 @@
           "$ref": "#/$defs/ExtensionId"
         }
       },
-      "required": [
-        "id"
-      ],
+      "required": ["id"],
       "result": {
         "$ref": "#/$defs/UpdatePreviewResponse"
       }
@@ -301,10 +269,7 @@
           "$ref": "#/$defs/ConsentSha256"
         }
       },
-      "required": [
-        "previewId",
-        "consent"
-      ],
+      "required": ["previewId", "consent"],
       "result": {
         "$ref": "#/$defs/InstallConfirmResponse"
       }
@@ -316,9 +281,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "previewId"
-      ],
+      "required": ["previewId"],
       "result": {
         "type": "null"
       }
@@ -333,10 +296,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "id",
-        "enabled"
-      ],
+      "required": ["id", "enabled"],
       "result": {
         "$ref": "#/$defs/ExtensionListItem"
       }
@@ -348,9 +308,7 @@
           "$ref": "#/$defs/ExtensionId"
         }
       },
-      "required": [
-        "id"
-      ],
+      "required": ["id"],
       "result": {
         "$ref": "#/$defs/UninstallResponse"
       }
@@ -362,9 +320,7 @@
           "$ref": "#/$defs/InstanceId"
         }
       },
-      "required": [
-        "instance"
-      ],
+      "required": ["instance"],
       "result": {
         "$ref": "#/$defs/ExtensionListItem"
       }
@@ -403,18 +359,12 @@
           "minimum": 0
         },
         "waitMs": {
-          "type": [
-            "integer",
-            "null"
-          ],
+          "type": ["integer", "null"],
           "format": "uint64",
           "minimum": 0
         }
       },
-      "required": [
-        "instance",
-        "after"
-      ],
+      "required": ["instance", "after"],
       "result": {
         "$ref": "#/$defs/LogsResponse"
       }
@@ -426,9 +376,7 @@
           "$ref": "#/$defs/InstanceId"
         }
       },
-      "required": [
-        "instance"
-      ],
+      "required": ["instance"],
       "result": {
         "$ref": "#/$defs/SettingsView"
       }
@@ -447,11 +395,7 @@
           "additionalProperties": true
         }
       },
-      "required": [
-        "instance",
-        "target",
-        "values"
-      ],
+      "required": ["instance", "target", "values"],
       "result": {
         "$ref": "#/$defs/SettingsView"
       }
@@ -466,10 +410,7 @@
           "$ref": "#/$defs/SettingsTarget"
         }
       },
-      "required": [
-        "instance",
-        "target"
-      ],
+      "required": ["instance", "target"],
       "result": {
         "$ref": "#/$defs/SettingsView"
       }
@@ -487,17 +428,10 @@
           "$ref": "#/$defs/SettingKey"
         },
         "value": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": ["string", "null"]
         }
       },
-      "required": [
-        "instance",
-        "target",
-        "key"
-      ],
+      "required": ["instance", "target", "key"],
       "result": {
         "$ref": "#/$defs/SettingsView"
       }
@@ -512,10 +446,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "instance",
-        "enabled"
-      ],
+      "required": ["instance", "enabled"],
       "result": {
         "type": "null"
       }
@@ -527,9 +458,7 @@
           "$ref": "#/$defs/InstanceId"
         }
       },
-      "required": [
-        "instance"
-      ],
+      "required": ["instance"],
       "result": {
         "type": "array",
         "items": {
@@ -550,11 +479,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "instance",
-        "origin",
-        "allowed"
-      ],
+      "required": ["instance", "origin", "allowed"],
       "result": {
         "type": "array",
         "items": {
@@ -577,9 +502,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "url"
-      ],
+      "required": ["url"],
       "result": {
         "$ref": "#/$defs/IndexStatus"
       }
@@ -591,9 +514,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "url"
-      ],
+      "required": ["url"],
       "result": {
         "type": "null"
       }
@@ -602,10 +523,7 @@
       "name": "extensions_index_refresh",
       "params": {
         "url": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": ["string", "null"]
         }
       },
       "required": [],
@@ -623,9 +541,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "url"
-      ],
+      "required": ["url"],
       "result": {
         "$ref": "#/$defs/IndexListing"
       }
@@ -634,10 +550,7 @@
       "name": "extensions_npm_set_registry",
       "params": {
         "url": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": ["string", "null"]
         }
       },
       "required": [],
@@ -649,10 +562,7 @@
       "name": "extensions_npm_set_token",
       "params": {
         "token": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": ["string", "null"]
         }
       },
       "required": [],
@@ -677,9 +587,7 @@
           ]
         }
       },
-      "required": [
-        "path"
-      ],
+      "required": ["path"],
       "result": {
         "$ref": "#/$defs/DevLinkResponse"
       }
@@ -691,9 +599,7 @@
           "$ref": "#/$defs/ExtensionId"
         }
       },
-      "required": [
-        "id"
-      ],
+      "required": ["id"],
       "result": {
         "$ref": "#/$defs/DevUnlinkResponse"
       }
@@ -712,11 +618,7 @@
         },
         "input": true
       },
-      "required": [
-        "instance",
-        "kind",
-        "id"
-      ],
+      "required": ["instance", "kind", "id"],
       "result": {
         "$ref": "#/$defs/CallOutcome"
       }
@@ -728,9 +630,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "conversationId"
-      ],
+      "required": ["conversationId"],
       "result": {
         "type": "array",
         "items": {
@@ -893,11 +793,7 @@
           "description": "Which bytes it runs."
         }
       },
-      "required": [
-        "instance",
-        "activation",
-        "revision"
-      ],
+      "required": ["instance", "activation", "revision"],
       "description": "One row of the activation table."
     },
     "ActivationId": {
@@ -918,17 +814,11 @@
           "description": "Display name."
         },
         "version": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "Version label for display. What runs is pinned by `distribution`."
         },
         "description": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "One-line description."
         },
         "icon": {
@@ -943,17 +833,11 @@
           "description": "An image in the package or a Lucide icon name."
         },
         "repository": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "Source repository URL (registry metadata, display only)."
         },
         "website": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "Website URL (registry metadata, display only)."
         },
         "authors": {
@@ -964,10 +848,7 @@
           "description": "Authors (registry metadata, display only)."
         },
         "license": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "License (registry metadata, display only)."
         },
         "distribution": {
@@ -975,11 +856,7 @@
           "description": "How the agent is obtained and started."
         }
       },
-      "required": [
-        "id",
-        "name",
-        "distribution"
-      ],
+      "required": ["id", "name", "distribution"],
       "description": "An agent, in the ACP registry's entry format, with exactly one\ndistribution. Its distribution is part of what the user consents to."
     },
     "AgentDistribution": {
@@ -991,9 +868,7 @@
               "$ref": "#/$defs/NpxDistribution"
             }
           },
-          "required": [
-            "npx"
-          ],
+          "required": ["npx"],
           "additionalProperties": false,
           "description": "An npm package at an exact version, run by its `bin` entry."
         },
@@ -1004,9 +879,7 @@
               "$ref": "#/$defs/UvxDistribution"
             }
           },
-          "required": [
-            "uvx"
-          ],
+          "required": ["uvx"],
           "additionalProperties": false,
           "description": "A Python package at an exact version, run with uv."
         },
@@ -1038,9 +911,7 @@
               "additionalProperties": false
             }
           },
-          "required": [
-            "binary"
-          ],
+          "required": ["binary"],
           "additionalProperties": false,
           "description": "A downloaded archive per platform, checked against its SHA-256."
         },
@@ -1051,9 +922,7 @@
               "$ref": "#/$defs/BundledDistribution"
             }
           },
-          "required": [
-            "bundled"
-          ],
+          "required": ["bundled"],
           "additionalProperties": false,
           "description": "Files in this package."
         }
@@ -1089,17 +958,11 @@
               "description": "Environment variable names."
             },
             "cmd": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "description": "The `bin` entry to run."
             }
           },
-          "required": [
-            "kind",
-            "package"
-          ],
+          "required": ["kind", "package"],
           "description": "An npm package at an exact version."
         },
         {
@@ -1129,17 +992,11 @@
               "description": "Environment variable names."
             },
             "cmd": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "description": "The console script to run."
             }
           },
-          "required": [
-            "kind",
-            "package"
-          ],
+          "required": ["kind", "package"],
           "description": "A Python package at an exact version."
         },
         {
@@ -1175,10 +1032,7 @@
               "description": "Per platform."
             }
           },
-          "required": [
-            "kind",
-            "platforms"
-          ],
+          "required": ["kind", "platforms"],
           "description": "Downloaded archives, pinned by SHA-256."
         },
         {
@@ -1189,10 +1043,7 @@
               "const": "bundled"
             },
             "node": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "description": "The script run with Node.js."
             },
             "binary": {
@@ -1236,9 +1087,7 @@
               "description": "Environment variable names."
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "Files of the package."
         }
       ],
@@ -1256,10 +1105,7 @@
           "description": "How it is obtained and started."
         }
       },
-      "required": [
-        "id",
-        "distribution"
-      ],
+      "required": ["id", "distribution"],
       "description": "An agent as consented to."
     },
     "AttachmentItem": {
@@ -1274,17 +1120,11 @@
           "description": "Its name in the list."
         },
         "description": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "A line under the name."
         }
       },
-      "required": [
-        "id",
-        "title"
-      ],
+      "required": ["id", "title"],
       "description": "One search result of an attachment source."
     },
     "AttachmentResolveInput": {
@@ -1295,23 +1135,15 @@
           "description": "The chosen item's `id`."
         },
         "conversationId": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The conversation, when the input belongs to one that exists."
         },
         "folderId": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The workspace folder, when there is one."
         }
       },
-      "required": [
-        "itemId"
-      ],
+      "required": ["itemId"],
       "description": "Input of `attachmentResolve`."
     },
     "AttachmentResolveResult": {
@@ -1326,17 +1158,11 @@
           "description": "Its text."
         },
         "mimeType": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "Its media type; omitted = `text/plain`."
         }
       },
-      "required": [
-        "name",
-        "text"
-      ],
+      "required": ["name", "text"],
       "description": "Result of `attachmentResolve`: the text sent as an attachment with the\nprompt (at most 1 MiB)."
     },
     "AttachmentSearchInput": {
@@ -1347,23 +1173,15 @@
           "description": "What the person typed (may be empty: show suggestions)."
         },
         "conversationId": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The conversation, when the input belongs to one that exists."
         },
         "folderId": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The workspace folder, when there is one."
         }
       },
-      "required": [
-        "query"
-      ],
+      "required": ["query"],
       "description": "Input of `attachmentSearch`."
     },
     "AttachmentSearchResult": {
@@ -1377,9 +1195,7 @@
           "description": "The items, best first."
         }
       },
-      "required": [
-        "items"
-      ],
+      "required": ["items"],
       "description": "Result of `attachmentSearch`: at most 50 items."
     },
     "AttachmentSourceContribution": {
@@ -1417,10 +1233,7 @@
           "description": "The search box's placeholder."
         }
       },
-      "required": [
-        "id",
-        "title"
-      ],
+      "required": ["id", "title"],
       "description": "A searchable source in the message input's attachment menu: the process\nanswers `attachmentSearch` with a list, and `attachmentResolve` with a\ntext snapshot of the chosen item, sent as an attachment with the prompt."
     },
     "AutomationIsolation": {
@@ -1481,10 +1294,7 @@
           "description": "How it starts."
         },
         "cron": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "Five-field cron expression; required for `schedule`."
         },
         "isolation": {
@@ -1493,12 +1303,7 @@
           "default": "worktree"
         }
       },
-      "required": [
-        "id",
-        "title",
-        "prompt",
-        "trigger"
-      ],
+      "required": ["id", "title", "prompt", "trigger"],
       "description": "A template in the automation gallery: opens the automation editor\nprefilled, never saves by itself."
     },
     "AutomationTrigger": {
@@ -1551,21 +1356,14 @@
           "description": "Another name for `archive`."
         }
       },
-      "required": [
-        "sha256",
-        "cmd"
-      ],
+      "required": ["sha256", "cmd"],
       "description": "One platform's archive of `distribution.binary`.",
       "oneOf": [
         {
-          "required": [
-            "archive"
-          ]
+          "required": ["archive"]
         },
         {
-          "required": [
-            "url"
-          ]
+          "required": ["url"]
         }
       ]
     },
@@ -1600,11 +1398,7 @@
           "description": "Environment variable names."
         }
       },
-      "required": [
-        "archive",
-        "sha256",
-        "cmd"
-      ],
+      "required": ["archive", "sha256", "cmd"],
       "description": "One platform's downloaded archive, as consented to."
     },
     "BundledDistribution": {
@@ -1677,10 +1471,7 @@
               "description": "The result, as the extension returned it."
             }
           },
-          "required": [
-            "kind",
-            "value"
-          ],
+          "required": ["kind", "value"],
           "description": "The handler's result."
         },
         {
@@ -1695,10 +1486,7 @@
               "description": "The JSON-RPC error."
             }
           },
-          "required": [
-            "kind",
-            "error"
-          ],
+          "required": ["kind", "error"],
           "description": "The handler's (or the runtime's) error."
         }
       ],
@@ -1863,10 +1651,7 @@
           "description": "Keyboard shortcut, e.g. `Mod+Shift+L`. HouHub's own shortcuts win a\nconflict."
         }
       },
-      "required": [
-        "id",
-        "title"
-      ],
+      "required": ["id", "title"],
       "description": "A command the user runs from the command palette or a shortcut; the\nextension's process handles it."
     },
     "CommandRef": {
@@ -1880,9 +1665,7 @@
           "description": "Arguments passed to `command/invoke`."
         }
       },
-      "required": [
-        "id"
-      ],
+      "required": ["id"],
       "description": "One of the extension's commands, with arguments."
     },
     "ComposerActionContribution": {
@@ -1927,10 +1710,7 @@
           "description": "A menu instead (at most 16 items)."
         }
       },
-      "required": [
-        "id",
-        "title"
-      ],
+      "required": ["id", "title"],
       "description": "A button next to the message input: one action, or a menu one level deep\n(exactly one of `action` and `menu`)."
     },
     "ComposerMenuItem": {
@@ -1950,11 +1730,7 @@
           "description": "What choosing it does."
         }
       },
-      "required": [
-        "id",
-        "title",
-        "action"
-      ],
+      "required": ["id", "title", "action"],
       "description": "One item of a composer action's menu."
     },
     "ConsentSha256": {
@@ -2220,12 +1996,7 @@
           "description": "The change."
         }
       },
-      "required": [
-        "generation",
-        "seq",
-        "instance",
-        "change"
-      ],
+      "required": ["generation", "seq", "instance", "change"],
       "description": "One `seq`-numbered change: the payload of `extensions://delta`."
     },
     "ContributionDeltas": {
@@ -2247,11 +2018,7 @@
           "description": "`false` when the generation changed or the buffer no longer reaches\nback to `after + 1`: refetch the snapshot instead."
         }
       },
-      "required": [
-        "generation",
-        "deltas",
-        "complete"
-      ],
+      "required": ["generation", "deltas", "complete"],
       "description": "The deltas after a `seq`, from the backend's recent buffer."
     },
     "ContributionDeltasQuery": {
@@ -2268,10 +2035,7 @@
           "description": "The last `seq` the frontend applied."
         }
       },
-      "required": [
-        "generation",
-        "after"
-      ],
+      "required": ["generation", "after"],
       "description": "Asks for the deltas after `after` (to fill a gap without refetching the\nsnapshot)."
     },
     "ContributionId": {
@@ -2311,13 +2075,7 @@
           "description": "The active extensions, in hook chain order (by id, the installed copy\nbefore a development link)."
         }
       },
-      "required": [
-        "generation",
-        "seq",
-        "etag",
-        "activations",
-        "extensions"
-      ],
+      "required": ["generation", "seq", "etag", "activations", "extensions"],
       "description": "The frontend's view of every active extension, taken atomically at one\n`seq`. Result of the snapshot command (`extensions_contributions`)."
     },
     "ContributionsChanged": {
@@ -2334,10 +2092,7 @@
           "description": "The `seq` at the time of the change; a snapshot at or after it shows\nit."
         }
       },
-      "required": [
-        "generation",
-        "seq"
-      ],
+      "required": ["generation", "seq"],
       "description": "The payload of `extensions://changed`: refetch the snapshot."
     },
     "DeltaChange": {
@@ -2373,20 +2128,12 @@
               "description": "The new spec, when it was replaced."
             },
             "state": {
-              "type": [
-                "object",
-                "null"
-              ],
+              "type": ["object", "null"],
               "additionalProperties": true,
               "description": "The panel's whole state after the change, when it changed."
             }
           },
-          "required": [
-            "kind",
-            "activation",
-            "revision",
-            "panel"
-          ],
+          "required": ["kind", "activation", "revision", "panel"],
           "description": "A declarative panel's spec or state changed (`ui/panelPost`)."
         },
         {
@@ -2409,12 +2156,7 @@
               "description": "The item now."
             }
           },
-          "required": [
-            "kind",
-            "activation",
-            "revision",
-            "item"
-          ],
+          "required": ["kind", "activation", "revision", "item"],
           "description": "A status bar item changed (`ui/statusBar`)."
         },
         {
@@ -2437,12 +2179,7 @@
               "description": "The badge now."
             }
           },
-          "required": [
-            "kind",
-            "activation",
-            "revision",
-            "badge"
-          ],
+          "required": ["kind", "activation", "revision", "badge"],
           "description": "A navigation badge changed (`ui/navBadge`)."
         },
         {
@@ -2490,10 +2227,7 @@
               "description": "Why it was invalidated."
             }
           },
-          "required": [
-            "kind",
-            "change"
-          ],
+          "required": ["kind", "change"],
           "description": "The instance's activation changed: update the activation table."
         }
       ],
@@ -2557,10 +2291,7 @@
               "description": "What the user consents to."
             }
           },
-          "required": [
-            "kind",
-            "preview"
-          ],
+          "required": ["kind", "preview"],
           "description": "The user must trust the folder first (or again, its grants changed):\nshow the preview, then send the request again with `consent`."
         }
       ],
@@ -2586,10 +2317,7 @@
           "description": "Whether the folder is being watched (filled in by the root crate's\nhost, which owns the watcher)."
         },
         "reloadedAtMs": {
-          "type": [
-            "integer",
-            "null"
-          ],
+          "type": ["integer", "null"],
           "format": "uint64",
           "minimum": 0,
           "description": "When it last reloaded (ms since the epoch)."
@@ -2616,9 +2344,7 @@
           "description": "Whether a link was removed (`false`: there was none)."
         }
       },
-      "required": [
-        "unlinked"
-      ],
+      "required": ["unlinked"],
       "description": "Answer of [`route::DEV_UNLINK`]."
     },
     "EventName": {
@@ -2792,11 +2518,7 @@
           "description": "What confirming would do to it."
         }
       },
-      "required": [
-        "version",
-        "source",
-        "change"
-      ],
+      "required": ["version", "source", "change"],
       "description": "What is installed under the previewed id now."
     },
     "ExtError": {
@@ -2814,10 +2536,7 @@
           "description": "Structured detail, where the failing method documents one."
         }
       },
-      "required": [
-        "code",
-        "message"
-      ],
+      "required": ["code", "message"],
       "description": "A failed call, as it travels between the host and an extension, an iframe\npanel, the CLI or the frontend: the JSON-RPC 2.0 error object.\n\n`message` is for people (developers reading logs, a toast); programs branch\non `code` and, where a method documents it, on `data`.\n\nNever put a secret, a credential or a launch token into `message` or\n`data`: both reach extension code and logs. Local paths are fine."
     },
     "ExtensionContributions": {
@@ -3011,36 +2730,23 @@
           "description": "Official channel: the SRN item and revision."
         },
         "dataBytes": {
-          "type": [
-            "integer",
-            "null"
-          ],
+          "type": ["integer", "null"],
           "format": "uint64",
           "minimum": 0,
           "description": "The size of its data directory in bytes (shown when uninstalling)."
         },
         "installedAtMs": {
-          "type": [
-            "integer",
-            "null"
-          ],
+          "type": ["integer", "null"],
           "format": "uint64",
           "minimum": 0,
           "description": "When it was installed (ms since the epoch); `None` for a development\nlink."
         },
         "readme": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The package's `README.md` (Markdown, as the author wrote it; cut at a\nline end past 256 KiB), or `None` when it has none. Any package can\ncarry one, whatever its source."
         }
       },
-      "required": [
-        "item",
-        "manifest",
-        "grants"
-      ],
+      "required": ["item", "manifest", "grants"],
       "description": "The detail page of one extension."
     },
     "ExtensionId": {
@@ -3076,10 +2782,7 @@
           "description": "The manifest `description`."
         },
         "icon": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The icon as a data URL, when the manifest has one."
         },
         "channel": {
@@ -3091,10 +2794,7 @@
           "description": "Where it comes from, for the label (\"来自 npm · 未经官方审核\")."
         },
         "approved": {
-          "type": [
-            "boolean",
-            "null"
-          ],
+          "type": ["boolean", "null"],
           "description": "Official channel: whether a maintainer approved this revision (as\nfar as the last update check heard)."
         },
         "srnStatus": {
@@ -3113,10 +2813,7 @@
           "description": "The one status the row shows."
         },
         "switchingTo": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "While `status` is `switching`: the version it switches to, when\nknown (\"正在更新到 1.2.0…\")."
         },
         "runtime": {
@@ -3161,19 +2858,13 @@
           "description": "The last update check's result, when one ran."
         },
         "updateCheckedAtMs": {
-          "type": [
-            "integer",
-            "null"
-          ],
+          "type": ["integer", "null"],
           "format": "uint64",
           "minimum": 0,
           "description": "When updates were last checked (ms since the epoch)."
         },
         "autoAnswerPermissions": {
-          "type": [
-            "boolean",
-            "null"
-          ],
+          "type": ["boolean", "null"],
           "description": "The \"answer permissions automatically\" switch; `Some` only when the\nextension was granted `hooks:permission` or `permissions:respond`."
         },
         "dev": {
@@ -3229,13 +2920,7 @@
           "description": "The text."
         }
       },
-      "required": [
-        "seq",
-        "at",
-        "level",
-        "source",
-        "message"
-      ],
+      "required": ["seq", "at", "level", "source", "message"],
       "description": "One line of an extension's log."
     },
     "ExtensionNotification": {
@@ -3254,10 +2939,7 @@
           "description": "The message (the body of a system notification)."
         },
         "title": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "A title above it (always set for `system`)."
         },
         "tone": {
@@ -3276,12 +2958,7 @@
           "description": "What clicking it (or its action button) opens."
         }
       },
-      "required": [
-        "instance",
-        "kind",
-        "message",
-        "tone"
-      ],
+      "required": ["instance", "kind", "message", "tone"],
       "description": "The payload of `extensions://notify`."
     },
     "ExtensionPreview": {
@@ -3409,11 +3086,7 @@
           "description": "GitHub hosts and their accounts: every host with a configured account,\nplus the hosts of installed GitHub sources."
         }
       },
-      "required": [
-        "indexes",
-        "npm",
-        "github"
-      ],
+      "required": ["indexes", "npm", "github"],
       "description": "The \"extension sources\" settings (plan §10.4)."
     },
     "ExtensionStatus": {
@@ -3426,9 +3099,7 @@
               "const": "pendingCleanup"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "Uninstalled; its secrets are still being deleted."
         },
         {
@@ -3439,9 +3110,7 @@
               "const": "switching"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "An install, update or source switch is in progress."
         },
         {
@@ -3452,9 +3121,7 @@
               "const": "stopping"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "A stop is written and being carried out."
         },
         {
@@ -3469,10 +3136,7 @@
               "description": "Its `houhub` range."
             }
           },
-          "required": [
-            "kind",
-            "required"
-          ],
+          "required": ["kind", "required"],
           "description": "The installed revision needs a newer HouHub."
         },
         {
@@ -3483,9 +3147,7 @@
               "const": "unsupportedPlatform"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "No runtime binary for this platform."
         },
         {
@@ -3496,9 +3158,7 @@
               "const": "pausedForDevLink"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "A development link of the same id runs instead."
         },
         {
@@ -3509,9 +3169,7 @@
               "const": "disabled"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "Disabled by the user."
         },
         {
@@ -3522,9 +3180,7 @@
               "const": "settingsNeedRepair"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "Enabled, but the settings must be fixed first."
         },
         {
@@ -3539,17 +3195,11 @@
               "description": "The required range."
             },
             "found": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "description": "The version found, if any."
             }
           },
-          "required": [
-            "kind",
-            "required"
-          ],
+          "required": ["kind", "required"],
           "description": "Enabled, but the Node.js found does not satisfy `runtime.node`."
         },
         {
@@ -3564,10 +3214,7 @@
               "description": "The last error."
             }
           },
-          "required": [
-            "kind",
-            "message"
-          ],
+          "required": ["kind", "message"],
           "description": "The process crashed more often than it is restarted."
         },
         {
@@ -3578,9 +3225,7 @@
               "const": "active"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "Enabled and running (or ready to start on demand)."
         }
       ],
@@ -3605,10 +3250,7 @@
           "description": "What the check found (`None` when it failed)."
         },
         "error": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "Why it failed, when it did."
         },
         "checkedAtMs": {
@@ -3618,10 +3260,7 @@
           "description": "When it ran (ms since the epoch)."
         }
       },
-      "required": [
-        "id",
-        "checkedAtMs"
-      ],
+      "required": ["id", "checkedAtMs"],
       "description": "One extension's update check."
     },
     "ExtensionUsageAccount": {
@@ -3636,10 +3275,7 @@
           "description": "The account's name (shown masked where HouHub masks accounts)."
         },
         "plan": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The plan's name."
         },
         "windows": {
@@ -3659,10 +3295,7 @@
           "default": []
         }
       },
-      "required": [
-        "id",
-        "label"
-      ],
+      "required": ["id", "label"],
       "description": "One account of a usage source."
     },
     "ExtensionUsageBalance": {
@@ -3681,35 +3314,22 @@
           "description": "`credits`, or an ISO 4217 currency code (`USD`)."
         },
         "used": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": ["number", "null"],
           "format": "double",
           "description": "How much is used."
         },
         "remaining": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": ["number", "null"],
           "format": "double",
           "description": "How much is left."
         },
         "limit": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": ["number", "null"],
           "format": "double",
           "description": "The total."
         }
       },
-      "required": [
-        "id",
-        "label",
-        "unit"
-      ],
+      "required": ["id", "label", "unit"],
       "description": "A balance: money or credits."
     },
     "ExtensionUsageWindow": {
@@ -3729,28 +3349,18 @@
           "description": "How much is used, 0–100."
         },
         "resetsAt": {
-          "type": [
-            "integer",
-            "null"
-          ],
+          "type": ["integer", "null"],
           "format": "int64",
           "description": "When it resets (Unix epoch milliseconds)."
         },
         "durationMins": {
-          "type": [
-            "integer",
-            "null"
-          ],
+          "type": ["integer", "null"],
           "format": "uint32",
           "minimum": 0,
           "description": "How long the window is, in minutes."
         }
       },
-      "required": [
-        "id",
-        "label",
-        "usedPercent"
-      ],
+      "required": ["id", "label", "usedPercent"],
       "description": "A usage window: how much of a limit that resets is used."
     },
     "FileViewerContribution": {
@@ -3781,12 +3391,7 @@
           "description": "Whether the panel may edit the file."
         }
       },
-      "required": [
-        "id",
-        "title",
-        "patterns",
-        "panel"
-      ],
+      "required": ["id", "title", "patterns", "panel"],
       "description": "Opens matching files in one of the extension's frame panels. With\n`writable`, edits go through HouHub's editor buffer and save flow, checked\nagainst the buffer's revision; the panel never writes the disk itself."
     },
     "FileViewerDocument": {
@@ -3811,12 +3416,7 @@
           "description": "Whether the viewer may write (its declaration says `writable` and the\nfile is not read-only)."
         }
       },
-      "required": [
-        "path",
-        "content",
-        "revision",
-        "writable"
-      ],
+      "required": ["path", "content", "revision", "writable"],
       "description": "The file a viewer shows, as the editor buffer has it now."
     },
     "FileViewerReadParams": {
@@ -3842,10 +3442,7 @@
           "default": false
         }
       },
-      "required": [
-        "content",
-        "baseRevision"
-      ],
+      "required": ["content", "baseRevision"],
       "description": "Params of `fileViewer/write`."
     },
     "FileViewerWriteResult": {
@@ -3858,9 +3455,7 @@
           "description": "The buffer's new revision."
         }
       },
-      "required": [
-        "revision"
-      ],
+      "required": ["revision"],
       "description": "Result of `fileViewer/write`."
     },
     "FrameDocument": {
@@ -3923,10 +3518,7 @@
               "description": "Its name."
             }
           },
-          "required": [
-            "kind",
-            "name"
-          ],
+          "required": ["kind", "name"],
           "description": "No ref given: the default branch."
         },
         {
@@ -3941,10 +3533,7 @@
               "description": "Its name."
             }
           },
-          "required": [
-            "kind",
-            "name"
-          ],
+          "required": ["kind", "name"],
           "description": "A branch."
         },
         {
@@ -3959,10 +3548,7 @@
               "description": "Its name."
             }
           },
-          "required": [
-            "kind",
-            "name"
-          ],
+          "required": ["kind", "name"],
           "description": "A tag."
         },
         {
@@ -3973,9 +3559,7 @@
               "const": "commit"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "A commit SHA."
         },
         {
@@ -3990,10 +3574,7 @@
               "description": "The release's tag."
             }
           },
-          "required": [
-            "kind",
-            "tag"
-          ],
+          "required": ["kind", "tag"],
           "description": "No ref given and the latest release has a `houhub-extension.zip`."
         }
       ],
@@ -4007,23 +3588,15 @@
           "description": "`github.com` or a GitHub Enterprise host."
         },
         "username": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The account's login; `None` = anonymous access."
         },
         "problem": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The account exists but cannot be used (its token cannot be read)."
         }
       },
-      "required": [
-        "host"
-      ],
+      "required": ["host"],
       "description": "A GitHub host and the account HouHub uses for it."
     },
     "GrantDiff": {
@@ -4058,12 +3631,7 @@
           "description": "High-impact permissions the new set has and the old did not."
         }
       },
-      "required": [
-        "added",
-        "removed",
-        "changed",
-        "newHighImpact"
-      ],
+      "required": ["added", "removed", "changed", "newHighImpact"],
       "description": "What changed between two grant sets, for the \"consent again\" dialog."
     },
     "GrantItem": {
@@ -4080,10 +3648,7 @@
               "description": "Which."
             }
           },
-          "required": [
-            "kind",
-            "capability"
-          ],
+          "required": ["kind", "capability"],
           "description": "A capability."
         },
         {
@@ -4098,10 +3663,7 @@
               "description": "Which."
             }
           },
-          "required": [
-            "kind",
-            "event"
-          ],
+          "required": ["kind", "event"],
           "description": "A hook."
         },
         {
@@ -4116,10 +3678,7 @@
               "description": "Which."
             }
           },
-          "required": [
-            "kind",
-            "event"
-          ],
+          "required": ["kind", "event"],
           "description": "An event subscription."
         },
         {
@@ -4134,10 +3693,7 @@
               "description": "Which."
             }
           },
-          "required": [
-            "kind",
-            "surface"
-          ],
+          "required": ["kind", "surface"],
           "description": "An execution surface."
         },
         {
@@ -4152,10 +3708,7 @@
               "description": "Its id."
             }
           },
-          "required": [
-            "kind",
-            "id"
-          ],
+          "required": ["kind", "id"],
           "description": "An MCP server declaration."
         },
         {
@@ -4170,10 +3723,7 @@
               "description": "Its id."
             }
           },
-          "required": [
-            "kind",
-            "id"
-          ],
+          "required": ["kind", "id"],
           "description": "An agent declaration."
         },
         {
@@ -4188,10 +3738,7 @@
               "description": "Its id."
             }
           },
-          "required": [
-            "kind",
-            "id"
-          ],
+          "required": ["kind", "id"],
           "description": "A model tool declaration."
         }
       ],
@@ -4260,9 +3807,7 @@
           "description": "Model tool declarations, by id."
         }
       },
-      "required": [
-        "format"
-      ],
+      "required": ["format"],
       "description": "What the user consents to (see the module documentation for the exact\nderivation). Collections are in their canonical order."
     },
     "HighImpact": {
@@ -4304,18 +3849,13 @@
           "default": "pass"
         },
         "timeoutMs": {
-          "type": [
-            "integer",
-            "null"
-          ],
+          "type": ["integer", "null"],
           "format": "uint32",
           "minimum": 0,
           "description": "Time limit in milliseconds, at most 10000. Default 3000."
         }
       },
-      "required": [
-        "event"
-      ],
+      "required": ["event"],
       "description": "A hook the extension handles."
     },
     "HookEvent": {
@@ -4401,10 +3941,7 @@
           "description": "Description."
         },
         "icon": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "An icon URL."
         },
         "versions": {
@@ -4416,10 +3953,7 @@
           "default": []
         }
       },
-      "required": [
-        "id",
-        "title"
-      ],
+      "required": ["id", "title"],
       "description": "One extension in an index."
     },
     "IndexExpectation": {
@@ -4434,10 +3968,7 @@
           "description": "The manifest `version` it must have."
         }
       },
-      "required": [
-        "id",
-        "version"
-      ],
+      "required": ["id", "version"],
       "description": "What an index entry promises about the package it points at; the package\nmust match or the install is refused (\"索引与包不一致\")."
     },
     "IndexListing": {
@@ -4448,10 +3979,7 @@
           "description": "The index's URL."
         },
         "name": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The name to show: the subscription's, else the index's own `name`."
         },
         "entries": {
@@ -4462,10 +3990,7 @@
           "description": "Its entries."
         }
       },
-      "required": [
-        "url",
-        "entries"
-      ],
+      "required": ["url", "entries"],
       "description": "One index's extensions, for the discovery page."
     },
     "IndexListingEntry": {
@@ -4487,47 +4012,30 @@
           "description": "The `{kind: \"index\", …}` spec of its newest version, ready for\n`extensions_preview_install`; `None` when no version has a usable\nsource."
         },
         "installedVersion": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The version installed under this id now, if any."
         }
       },
-      "required": [
-        "entry"
-      ],
+      "required": ["entry"],
       "description": "One entry of an index listing."
     },
     "IndexSource": {
       "type": "object",
       "properties": {
         "npm": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "`@scope/pkg@1.2.0` (an exact version is expected)."
         },
         "github": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "`owner/repo[/subdir][#ref]`."
         },
         "archive": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "An archive URL."
         },
         "sha256": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The archive's SHA-256."
         }
       },
@@ -4541,10 +4049,7 @@
           "description": "The index as stored."
         },
         "indexName": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The index's own `name` from the last successful fetch (in this run,\nelse the one kept with the subscription); shown when the user gave\nthe subscription no name."
         },
         "insecure": {
@@ -4552,35 +4057,23 @@
           "description": "`http://`: shown as \"not encrypted\"."
         },
         "entries": {
-          "type": [
-            "integer",
-            "null"
-          ],
+          "type": ["integer", "null"],
           "format": "uint32",
           "minimum": 0,
           "description": "How many extensions it listed at the last successful fetch."
         },
         "fetchedAtMs": {
-          "type": [
-            "integer",
-            "null"
-          ],
+          "type": ["integer", "null"],
           "format": "uint64",
           "minimum": 0,
           "description": "When it was last fetched successfully (ms since the epoch)."
         },
         "error": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "Why the last fetch failed, when it did."
         }
       },
-      "required": [
-        "subscription",
-        "insecure"
-      ],
+      "required": ["subscription", "insecure"],
       "description": "One added index and its last fetch."
     },
     "IndexSubscription": {
@@ -4591,17 +4084,11 @@
           "description": "The index's URL (`http://` allowed; the interface marks it\n\"unencrypted\")."
         },
         "name": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The name to show, when the user gave one (else the index's own)."
         },
         "indexName": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The index's own `name` as of its last successful fetch, kept so the\nindex is named before this run fetched it (the fetches themselves are\nonly kept in memory)."
         },
         "addedAtMs": {
@@ -4611,10 +4098,7 @@
           "description": "When it was added (ms since the epoch)."
         }
       },
-      "required": [
-        "url",
-        "addedAtMs"
-      ],
+      "required": ["url", "addedAtMs"],
       "description": "An index a backend follows (kept in its system settings)."
     },
     "IndexVersion": {
@@ -4629,10 +4113,7 @@
           "description": "Where to get it."
         }
       },
-      "required": [
-        "version",
-        "source"
-      ],
+      "required": ["version", "source"],
       "description": "One version of an indexed extension."
     },
     "InstallChannel": {
@@ -4670,19 +4151,11 @@
           "description": "Whether it waits for the user to fix its settings before it can run."
         },
         "notRunning": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "Installed and enabled, but it did not start: why (e.g. the system\nkeychain its secret settings live in is not available, or no Node.js).\nThe extension list shows the same as its status."
         }
       },
-      "required": [
-        "id",
-        "version",
-        "enabled",
-        "settingsNeedRepair"
-      ],
+      "required": ["id", "version", "enabled", "settingsNeedRepair"],
       "description": "Answer of [`route::INSTALL_CONFIRM`]: installed."
     },
     "InstallPreviewResponse": {
@@ -4703,11 +4176,7 @@
           "description": "What the user consents to."
         }
       },
-      "required": [
-        "previewId",
-        "expiresInMs",
-        "preview"
-      ],
+      "required": ["previewId", "expiresInMs", "preview"],
       "description": "A staged preview, ready to confirm."
     },
     "InstallsChanged": {
@@ -4829,12 +4298,7 @@
           "description": "What the runtime is doing."
         }
       },
-      "required": [
-        "lines",
-        "next",
-        "gap",
-        "runtime"
-      ],
+      "required": ["lines", "next", "gap", "runtime"],
       "description": "Answer of [`route::LOGS`]."
     },
     "Manifest": {
@@ -4921,14 +4385,7 @@
           "description": "Other Harness items to suggest after installing (never installed\nautomatically)."
         }
       },
-      "required": [
-        "format",
-        "id",
-        "version",
-        "houhub",
-        "api",
-        "title"
-      ],
+      "required": ["format", "id", "version", "houhub", "api", "title"],
       "description": "The extension manifest, `houhub-extension.json`.\n\nEvery user-visible string is `{locale: text}`. An extension without\n`runtime` is declarative: it runs no process."
     },
     "McpAgents": {
@@ -4981,11 +4438,7 @@
           "description": "`\"all\"` or the sorted agent ids."
         }
       },
-      "required": [
-        "id",
-        "command",
-        "agents"
-      ],
+      "required": ["id", "command", "agents"],
       "description": "An MCP server as consented to."
     },
     "McpServerContribution": {
@@ -5020,10 +4473,7 @@
           "default": "all"
         }
       },
-      "required": [
-        "id",
-        "command"
-      ],
+      "required": ["id", "command"],
       "description": "An MCP server in the package. HouHub starts it for each session that gets\nit; the agent talks to it through HouHub's launcher. Its command, arguments\nand environment variable names are part of what the user consents to."
     },
     "MountAction": {
@@ -5056,10 +4506,7 @@
           "description": "Open this panel (one of `contributes.panels`)."
         },
         "insertText": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "Insert this text into the message input at the cursor (composer\nactions only). Nothing is sent."
         }
       },
@@ -5180,11 +4627,7 @@
           "description": "The color."
         }
       },
-      "required": [
-        "panel",
-        "count",
-        "tone"
-      ],
+      "required": ["panel", "count", "tone"],
       "description": "A navigation badge as the frontend draws it."
     },
     "NavBadgeTone": {
@@ -5213,10 +4656,7 @@
           "description": "The value chosen (an option's `value`, or `true`/`false` for a\ntoggle)."
         }
       },
-      "required": [
-        "draft",
-        "value"
-      ],
+      "required": ["draft", "value"],
       "description": "Input of `newWorkspaceApply`."
     },
     "NewWorkspaceApplyResult": {
@@ -5258,31 +4698,19 @@
           "description": "Which form."
         },
         "path": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The folder or worktree path so far."
         },
         "branch": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The worktree's branch so far (worktree form)."
         },
         "baseRef": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "What the worktree starts from (worktree form)."
         },
         "repositoryPath": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The repository the worktree is made from (worktree form)."
         },
         "values": {
@@ -5292,9 +4720,7 @@
           "default": {}
         }
       },
-      "required": [
-        "target"
-      ],
+      "required": ["target"],
       "description": "The new-workspace (or new-worktree) form as it is now."
     },
     "NewWorkspaceItemContribution": {
@@ -5332,11 +4758,7 @@
           "description": "Which forms; omitted = both."
         }
       },
-      "required": [
-        "id",
-        "title",
-        "control"
-      ],
+      "required": ["id", "title", "control"],
       "description": "A field in the new-workspace (or new-worktree) form. Choosing a value asks\nthe process (`newWorkspaceApply`) for a patch to the form's draft (path,\nbranch, base); HouHub checks the patch before applying it."
     },
     "NewWorkspaceOption": {
@@ -5350,17 +4772,11 @@
           "description": "Its label."
         },
         "description": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "A line under the label."
         }
       },
-      "required": [
-        "value",
-        "title"
-      ],
+      "required": ["value", "title"],
       "description": "One option of a select or search field."
     },
     "NewWorkspaceOptionsInput": {
@@ -5371,16 +4787,11 @@
           "description": "The form now."
         },
         "query": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "What the person typed into a search field."
         }
       },
-      "required": [
-        "draft"
-      ],
+      "required": ["draft"],
       "description": "Input of `newWorkspaceOptions`."
     },
     "NewWorkspaceOptionsResult": {
@@ -5394,33 +4805,22 @@
           "description": "The options."
         }
       },
-      "required": [
-        "options"
-      ],
+      "required": ["options"],
       "description": "Result of `newWorkspaceOptions`: at most 100 options."
     },
     "NewWorkspacePatch": {
       "type": "object",
       "properties": {
         "path": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "A new path."
         },
         "branch": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "A new branch name (worktree form)."
         },
         "baseRef": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "A new starting point (worktree form)."
         }
       },
@@ -5470,10 +4870,7 @@
               "description": "The conversation's id."
             }
           },
-          "required": [
-            "kind",
-            "conversationId"
-          ],
+          "required": ["kind", "conversationId"],
           "description": "A conversation."
         },
         {
@@ -5488,10 +4885,7 @@
               "description": "The task's id."
             }
           },
-          "required": [
-            "kind",
-            "taskId"
-          ],
+          "required": ["kind", "taskId"],
           "description": "A board task."
         },
         {
@@ -5506,10 +4900,7 @@
               "description": "The panel's `id` in the manifest."
             }
           },
-          "required": [
-            "kind",
-            "panel"
-          ],
+          "required": ["kind", "panel"],
           "description": "One of this extension's panels."
         },
         {
@@ -5524,10 +4915,7 @@
               "description": "An `http` or `https` URL."
             }
           },
-          "required": [
-            "kind",
-            "url"
-          ],
+          "required": ["kind", "url"],
           "description": "A web page, in the system browser."
         }
       ],
@@ -5537,10 +4925,7 @@
       "type": "object",
       "properties": {
         "url": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The configured registry; `None` = npm's public registry."
         },
         "effectiveUrl": {
@@ -5552,10 +4937,7 @@
           "description": "Whether a token is stored for the registry in effect (the token itself\nnever leaves the backend)."
         }
       },
-      "required": [
-        "effectiveUrl",
-        "tokenSet"
-      ],
+      "required": ["effectiveUrl", "tokenSet"],
       "description": "The npm registry setting."
     },
     "NpmSelector": {
@@ -5572,10 +4954,7 @@
               "description": "The version."
             }
           },
-          "required": [
-            "kind",
-            "version"
-          ],
+          "required": ["kind", "version"],
           "description": "An exact version: never moves, never offered updates."
         },
         {
@@ -5590,10 +4969,7 @@
               "description": "The tag."
             }
           },
-          "required": [
-            "kind",
-            "tag"
-          ],
+          "required": ["kind", "tag"],
           "description": "A dist-tag (`latest` when the user wrote none): moves; updates follow\nit."
         }
       ],
@@ -5622,16 +4998,11 @@
           "description": "Environment variables."
         },
         "cmd": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "Which of the package's `bin` entries to run, when it has several."
         }
       },
-      "required": [
-        "package"
-      ],
+      "required": ["package"],
       "description": "`distribution.npx`."
     },
     "OpenPanelRequest": {
@@ -5653,16 +5024,11 @@
           "description": "Where to open it; omitted = its first placement."
         },
         "folderId": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The workspace folder to open it in (workspace placement)."
         }
       },
-      "required": [
-        "key"
-      ],
+      "required": ["key"],
       "description": "The payload of `extensions://open-panel`."
     },
     "PackagePath": {
@@ -5703,28 +5069,18 @@
           "description": "The id of one of `contributes.commands` the button runs (without\narguments). Absent: the page's iframe gets `frame/action`."
         }
       },
-      "required": [
-        "id",
-        "title",
-        "icon"
-      ],
+      "required": ["id", "title", "icon"],
       "description": "An icon button in HouHub's top-right corner while the panel is shown as a\npage (API 1.3). With `command`, a click runs that command; without, the\npage's iframe gets `frame/action` (only for `ui: \"frame\"`). The frame sets\nits badge, disabled and busy state with `ui/setPageAction`."
     },
     "PanelContext": {
       "type": "object",
       "properties": {
         "folderId": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The workspace folder the window shows, if any. In chat mode (a\nconversation without a workspace folder) there is none."
         },
         "conversationId": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The conversation the window shows, if any."
         }
       },
@@ -5794,12 +5150,7 @@
           "description": "API 1.3: icon buttons in HouHub's top-right corner while the panel is\nshown as a page (never in the workspace side panel), in this order.\nAt most 3; needs the `page` placement."
         }
       },
-      "required": [
-        "id",
-        "title",
-        "placements",
-        "ui"
-      ],
+      "required": ["id", "title", "placements", "ui"],
       "description": "A panel."
     },
     "PanelKey": {
@@ -5846,18 +5197,12 @@
           "description": "The elements by key: `{type, props, children?, slots?, visible?, on?,\nrepeat?, watch?}` as json-render defines them."
         },
         "state": {
-          "type": [
-            "object",
-            "null"
-          ],
+          "type": ["object", "null"],
           "additionalProperties": true,
           "description": "The initial state the elements read and write. Its `houhub` key is\nHouHub's: `/houhub/context` is the window's folder and conversation\n(`PanelContext`), read-only to the panel."
         }
       },
-      "required": [
-        "root",
-        "elements"
-      ],
+      "required": ["root", "elements"],
       "description": "A json-render spec: a flat map of elements and the key of the root one,\noptionally with an initial state."
     },
     "PanelUi": {
@@ -5898,18 +5243,12 @@
           "description": "The current spec of a declarative panel: the last one pushed, else\nthe one in its `entry` file. Absent for an iframe panel, and for a\ndeclarative panel waiting for its process to push one."
         },
         "state": {
-          "type": [
-            "object",
-            "null"
-          ],
+          "type": ["object", "null"],
           "additionalProperties": true,
           "description": "The current state of a declarative panel (the spec's initial state\nwith every patch since applied)."
         }
       },
-      "required": [
-        "key",
-        "panel"
-      ],
+      "required": ["key", "panel"],
       "description": "A panel and what it shows now."
     },
     "QuickMessageContribution": {
@@ -5929,11 +5268,7 @@
           "description": "The text put into the input."
         }
       },
-      "required": [
-        "id",
-        "title",
-        "content"
-      ],
+      "required": ["id", "title", "content"],
       "description": "A quick message for the message input."
     },
     "Recommendation": {
@@ -5945,9 +5280,7 @@
           "description": "The item's Harness reference, `<publisher>/<name>`."
         }
       },
-      "required": [
-        "ref"
-      ],
+      "required": ["ref"],
       "description": "A suggested Harness item: `{ \"ref\": \"<publisher>/<name>\" }`."
     },
     "RecordGeneration": {
@@ -5968,26 +5301,17 @@
           "description": "Its download URL."
         },
         "size": {
-          "type": [
-            "integer",
-            "null"
-          ],
+          "type": ["integer", "null"],
           "format": "uint64",
           "minimum": 0,
           "description": "Its size, when the API gave one."
         },
         "sha256": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "SHA-256 of the download, once fetched (recorded, then pinned)."
         }
       },
-      "required": [
-        "name",
-        "url"
-      ],
+      "required": ["name", "url"],
       "description": "A release asset used instead of the source tarball."
     },
     "ResolvedSource": {
@@ -6014,10 +5338,7 @@
               "description": "The revision."
             },
             "version": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "description": "The version label."
             },
             "archiveSha256": {
@@ -6025,10 +5346,7 @@
               "description": "The hosted archive's SHA-256."
             },
             "stateSha256": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "description": "`/resolve`'s `stateSha256` for this revision."
             }
           },
@@ -6099,10 +5417,7 @@
               "description": "The repository."
             },
             "subdir": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "description": "The package's subdirectory."
             },
             "gitRef": {
@@ -6125,14 +5440,7 @@
               "description": "The release asset, when one is used instead of the source."
             }
           },
-          "required": [
-            "kind",
-            "host",
-            "owner",
-            "repo",
-            "gitRef",
-            "commit"
-          ],
+          "required": ["kind", "host", "owner", "repo", "gitRef", "commit"],
           "description": "A GitHub commit (or a release asset)."
         },
         {
@@ -6147,10 +5455,7 @@
               "description": "The absolute path it was copied from."
             }
           },
-          "required": [
-            "kind",
-            "path"
-          ],
+          "required": ["kind", "path"],
           "description": "A directory snapshot."
         },
         {
@@ -6165,17 +5470,11 @@
               "description": "The URL."
             },
             "sha256": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "description": "The pinned SHA-256 (given, or computed from the first download)."
             }
           },
-          "required": [
-            "kind",
-            "url"
-          ],
+          "required": ["kind", "url"],
           "description": "An archive URL."
         },
         {
@@ -6202,13 +5501,7 @@
               "description": "What the entry's source resolved to."
             }
           },
-          "required": [
-            "kind",
-            "indexUrl",
-            "id",
-            "version",
-            "inner"
-          ],
+          "required": ["kind", "indexUrl", "id", "version", "inner"],
           "description": "An index entry."
         }
       ],
@@ -6228,10 +5521,7 @@
               "description": "The revision's tree hash (its directory name)."
             }
           },
-          "required": [
-            "kind",
-            "contentSha256"
-          ],
+          "required": ["kind", "contentSha256"],
           "description": "An installed revision, named by its tree hash."
         },
         {
@@ -6246,10 +5536,7 @@
               "description": "The link's generation."
             }
           },
-          "required": [
-            "kind",
-            "linkGeneration"
-          ],
+          "required": ["kind", "linkGeneration"],
           "description": "A linked development folder, as of one link generation."
         }
       ],
@@ -6352,10 +5639,7 @@
           "description": "Node.js: the bundled entry script, e.g. `dist/index.js`."
         },
         "binary": {
-          "type": [
-            "object",
-            "null"
-          ],
+          "type": ["object", "null"],
           "additionalProperties": false,
           "properties": {
             "darwin-aarch64": {
@@ -6392,9 +5676,7 @@
               "const": "notRunning"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "No process: not active, declarative, or on demand and idle."
         },
         {
@@ -6405,9 +5687,7 @@
               "const": "starting"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "Starting and handshaking."
         },
         {
@@ -6418,18 +5698,13 @@
               "const": "running"
             },
             "pid": {
-              "type": [
-                "integer",
-                "null"
-              ],
+              "type": ["integer", "null"],
               "format": "uint32",
               "minimum": 0,
               "description": "The process id, when known."
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "Running."
         },
         {
@@ -6446,10 +5721,7 @@
               "description": "Which restart, from 1."
             }
           },
-          "required": [
-            "kind",
-            "attempt"
-          ],
+          "required": ["kind", "attempt"],
           "description": "Restarting after a crash (at most 3 times: 0.5 s, 2 s, 5 s)."
         },
         {
@@ -6460,9 +5732,7 @@
               "const": "stopping"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "Shutting down."
         },
         {
@@ -6477,10 +5747,7 @@
               "description": "What went wrong."
             }
           },
-          "required": [
-            "kind",
-            "message"
-          ],
+          "required": ["kind", "message"],
           "description": "Crashed too often, or failed to start; stays stopped."
         },
         {
@@ -6495,17 +5762,11 @@
               "description": "The manifest's `runtime.node` range."
             },
             "found": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "description": "The version found, if any."
             }
           },
-          "required": [
-            "kind",
-            "required"
-          ],
+          "required": ["kind", "required"],
           "description": "Needs a Node.js the host does not have."
         }
       ],
@@ -6546,11 +5807,7 @@
           "description": "What it does (`command` or `panel`)."
         }
       },
-      "required": [
-        "id",
-        "title",
-        "action"
-      ],
+      "required": ["id", "title", "action"],
       "description": "An action on a conversation, in its header and/or its context menu. The\ncommand or panel gets the `conversationId`."
     },
     "SessionActionPlacement": {
@@ -6610,18 +5867,12 @@
           "description": "The value when none is stored. Not allowed on secret fields."
         },
         "enum": {
-          "type": [
-            "array",
-            "null"
-          ],
+          "type": ["array", "null"],
           "items": true,
           "description": "The only values allowed, shown as a choice."
         },
         "enumTitles": {
-          "type": [
-            "array",
-            "null"
-          ],
+          "type": ["array", "null"],
           "items": {
             "$ref": "#/$defs/LocalizedText"
           },
@@ -6640,25 +5891,15 @@
           "description": "The extension cannot run until this setting has a value."
         },
         "min": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": ["number", "null"],
           "description": "Smallest allowed number (number and integer fields)."
         },
         "max": {
-          "type": [
-            "number",
-            "null"
-          ],
+          "type": ["number", "null"],
           "description": "Largest allowed number (number and integer fields)."
         }
       },
-      "required": [
-        "key",
-        "type",
-        "title"
-      ],
+      "required": ["key", "type", "title"],
       "description": "One setting."
     },
     "SettingKey": {
@@ -6695,10 +5936,7 @@
       "type": "object",
       "properties": {
         "key": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The key, or `None` for the settings as a whole."
         },
         "problem": {
@@ -6706,9 +5944,7 @@
           "description": "What is wrong."
         }
       },
-      "required": [
-        "problem"
-      ],
+      "required": ["problem"],
       "description": "A setting value problem and the key it concerns."
     },
     "SettingsProblem": {
@@ -6721,9 +5957,7 @@
               "const": "notAnObject"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "The settings are not a JSON object."
         },
         {
@@ -6734,9 +5968,7 @@
               "const": "unknownKey"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "No field has this key."
         },
         {
@@ -6747,9 +5979,7 @@
               "const": "secretInValues"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "A secret field among the plain values (secrets are written one at a\ntime, and never come back from a migration)."
         },
         {
@@ -6764,10 +5994,7 @@
               "description": "The field's type."
             }
           },
-          "required": [
-            "kind",
-            "expected"
-          ],
+          "required": ["kind", "expected"],
           "description": "The value has another type than the field."
         },
         {
@@ -6778,9 +6005,7 @@
               "const": "notAllowed"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "The value is not one of the field's `enum`."
         },
         {
@@ -6795,10 +6020,7 @@
               "description": "The minimum."
             }
           },
-          "required": [
-            "kind",
-            "min"
-          ],
+          "required": ["kind", "min"],
           "description": "The number is below `min`."
         },
         {
@@ -6813,10 +6035,7 @@
               "description": "The maximum."
             }
           },
-          "required": [
-            "kind",
-            "max"
-          ],
+          "required": ["kind", "max"],
           "description": "The number is above `max`."
         },
         {
@@ -6827,9 +6046,7 @@
               "const": "required"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "A required field has no value."
         },
         {
@@ -6840,9 +6057,7 @@
               "const": "secretRequired"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "A required secret field is not set."
         }
       ],
@@ -6871,9 +6086,7 @@
           "default": []
         }
       },
-      "required": [
-        "version"
-      ],
+      "required": ["version"],
       "description": "The extension's settings: a versioned list of fields."
     },
     "SettingsTarget": {
@@ -6890,10 +6103,7 @@
               "description": "The record generation the form was read at."
             }
           },
-          "required": [
-            "kind",
-            "record"
-          ],
+          "required": ["kind", "record"],
           "description": "An installed extension at this install record generation."
         },
         {
@@ -6908,10 +6118,7 @@
               "description": "The link generation the form was read at."
             }
           },
-          "required": [
-            "kind",
-            "link"
-          ],
+          "required": ["kind", "link"],
           "description": "A local development link at this link generation."
         }
       ],
@@ -6963,17 +6170,11 @@
           "default": []
         },
         "revision": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "An opaque value that changes whenever a settings write succeeds,\nsecret writes included (which change none of the fields above):\ncompare it for equality only. `None` from a host that does not keep\none. Added in phase two (CCR B2-2)."
         }
       },
-      "required": [
-        "instance",
-        "target"
-      ],
+      "required": ["instance", "target"],
       "description": "What the settings form shows for one instance."
     },
     "SidebarViewContribution": {
@@ -7004,11 +6205,7 @@
           "description": "The panel shown as the sidebar's content."
         }
       },
-      "required": [
-        "id",
-        "title",
-        "panel"
-      ],
+      "required": ["id", "title", "panel"],
       "description": "An entry of the sidebar's view switch whose content is one of the\nextension's panels."
     },
     "SlashCommandContribution": {
@@ -7043,11 +6240,7 @@
           "description": "Where it is offered; omitted = everywhere."
         }
       },
-      "required": [
-        "id",
-        "name",
-        "title"
-      ],
+      "required": ["id", "name", "title"],
       "description": "A `/name` command of the message input, handled in HouHub, never sent to\nthe agent: the process answers `contrib/request` `slashCommand` by\ninserting or replacing draft text, running a command or opening a panel."
     },
     "SlashCommandInput": {
@@ -7062,24 +6255,15 @@
           "description": "The whole draft."
         },
         "conversationId": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The conversation, when the input belongs to one that exists."
         },
         "folderId": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The workspace folder, when there is one."
         }
       },
-      "required": [
-        "args",
-        "draft"
-      ],
+      "required": ["args", "draft"],
       "description": "Input of `slashCommand`."
     },
     "SlashCommandResult": {
@@ -7092,9 +6276,7 @@
               "const": "clear"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "Remove the `/name args` text and do nothing else."
         },
         {
@@ -7109,10 +6291,7 @@
               "description": "The text."
             }
           },
-          "required": [
-            "kind",
-            "text"
-          ],
+          "required": ["kind", "text"],
           "description": "Replace the `/name args` text with this (at most 256 KiB)."
         },
         {
@@ -7127,10 +6306,7 @@
               "description": "The text."
             }
           },
-          "required": [
-            "kind",
-            "text"
-          ],
+          "required": ["kind", "text"],
           "description": "Replace the whole draft with this (at most 256 KiB)."
         },
         {
@@ -7148,10 +6324,7 @@
               "description": "Its arguments."
             }
           },
-          "required": [
-            "kind",
-            "command"
-          ],
+          "required": ["kind", "command"],
           "description": "Run one of the extension's commands."
         },
         {
@@ -7166,10 +6339,7 @@
               "description": "The panel's id."
             }
           },
-          "required": [
-            "kind",
-            "panel"
-          ],
+          "required": ["kind", "panel"],
           "description": "Open one of the extension's panels."
         }
       ],
@@ -7209,19 +6379,13 @@
               "description": "`publisher/name`."
             },
             "revision": {
-              "type": [
-                "integer",
-                "null"
-              ],
+              "type": ["integer", "null"],
               "format": "uint64",
               "minimum": 0,
               "description": "A revision, or `None` for the latest."
             }
           },
-          "required": [
-            "kind",
-            "itemRef"
-          ],
+          "required": ["kind", "itemRef"],
           "description": "SRN: an item picked in the discovery page."
         },
         {
@@ -7244,10 +6408,7 @@
               }
             }
           },
-          "required": [
-            "kind",
-            "package"
-          ],
+          "required": ["kind", "package"],
           "description": "An npm package."
         },
         {
@@ -7270,26 +6431,15 @@
               "description": "The repository (without `.git`)."
             },
             "subdir": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "description": "The package's directory inside the repository."
             },
             "ref": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "description": "A branch, tag or commit; `None` for the default branch or, when it\nhas a `houhub-extension.zip` asset, the latest release."
             }
           },
-          "required": [
-            "kind",
-            "host",
-            "owner",
-            "repo"
-          ],
+          "required": ["kind", "host", "owner", "repo"],
           "description": "A GitHub repository, optionally a subdirectory of it."
         },
         {
@@ -7304,10 +6454,7 @@
               "description": "The path as written."
             }
           },
-          "required": [
-            "kind",
-            "path"
-          ],
+          "required": ["kind", "path"],
           "description": "A directory on the backend's machine (absolute path)."
         },
         {
@@ -7322,17 +6469,11 @@
               "description": "The URL without the `#sha256=` fragment."
             },
             "sha256": {
-              "type": [
-                "string",
-                "null"
-              ],
+              "type": ["string", "null"],
               "description": "Expected SHA-256 of the download (from `#sha256=` or an index)."
             }
           },
-          "required": [
-            "kind",
-            "url"
-          ],
+          "required": ["kind", "url"],
           "description": "An archive URL."
         },
         {
@@ -7355,12 +6496,7 @@
               "description": "What the entry promises."
             }
           },
-          "required": [
-            "kind",
-            "indexUrl",
-            "inner",
-            "expect"
-          ],
+          "required": ["kind", "indexUrl", "inner", "expect"],
           "description": "An index entry: resolve and fetch `inner`, then require the package\nto be `expect`."
         }
       ],
@@ -7378,17 +6514,11 @@
           "description": "The source as the user wrote it."
         },
         "resolved": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "What it resolved to (a version, a commit, a URL), when resolved."
         },
         "index": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "For an index source, the index's name."
         },
         "official": {
@@ -7396,11 +6526,7 @@
           "description": "Whether it is the official channel (SRN); everything else is \"not\nreviewed by HouHub\"."
         }
       },
-      "required": [
-        "kind",
-        "spec",
-        "official"
-      ],
+      "required": ["kind", "spec", "official"],
       "description": "Where a package comes from, for display."
     },
     "SrnItemView": {
@@ -7421,11 +6547,7 @@
           "description": "Whether a maintainer approved it."
         }
       },
-      "required": [
-        "itemRef",
-        "revision",
-        "approved"
-      ],
+      "required": ["itemRef", "revision", "approved"],
       "description": "The SRN item an official extension came from."
     },
     "SrnStatus": {
@@ -7438,9 +6560,7 @@
               "const": "notChecked"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "No answer about this revision yet (installed since the last check,\nor the catalog is switched off)."
         },
         {
@@ -7451,9 +6571,7 @@
               "const": "ok"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "SRN lists the item and the revision, and withdrew nothing."
         },
         {
@@ -7464,9 +6582,7 @@
               "const": "itemUnavailable"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "The item was retired, removed or is unavailable."
         },
         {
@@ -7477,9 +6593,7 @@
               "const": "revisionWithdrawn"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "The installed revision was yanked or blocked."
         },
         {
@@ -7490,9 +6604,7 @@
               "const": "approvalWithdrawn"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "The maintainer's approval of this code revision was withdrawn."
         },
         {
@@ -7503,9 +6615,7 @@
               "const": "consentMismatch"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "SRN's consent fingerprint of the revision is not the one agreed to."
         },
         {
@@ -7520,10 +6630,7 @@
               "description": "The advisory's id."
             }
           },
-          "required": [
-            "kind",
-            "id"
-          ],
+          "required": ["kind", "id"],
           "description": "An advisory asks to disable or remove the revision."
         }
       ],
@@ -7556,11 +6663,20 @@
           "$ref": "#/$defs/StatusBarAlignment",
           "description": "Which side it sits on.",
           "default": "right"
+        },
+        "popover": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ContributionId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional panel id (`contributes.panels`) opened as an anchored popover\nabove this status bar item on click."
         }
       },
-      "required": [
-        "id"
-      ],
+      "required": ["id"],
       "description": "A status bar item; the process sets its text, icon, tone, tooltip and\ncommand with `ui/statusBar`."
     },
     "StatusBarItem": {
@@ -7578,11 +6694,12 @@
           "type": "string",
           "description": "The text."
         },
+        "compactText": {
+          "type": ["string", "null"],
+          "description": "Shorter text shown in compact/narrow status bars."
+        },
         "icon": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "A Lucide icon name."
         },
         "tone": {
@@ -7590,10 +6707,7 @@
           "description": "The color."
         },
         "tooltip": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "Shown on hover."
         },
         "command": {
@@ -7607,18 +6721,16 @@
           ],
           "description": "The command a click runs."
         },
+        "popover": {
+          "type": ["string", "null"],
+          "description": "Panel id (`contributes.panels`) shown in an anchored popover on click\n(from the manifest)."
+        },
         "hidden": {
           "type": "boolean",
           "description": "Whether the item is hidden."
         }
       },
-      "required": [
-        "id",
-        "alignment",
-        "text",
-        "tone",
-        "hidden"
-      ],
+      "required": ["id", "alignment", "text", "tone", "hidden"],
       "description": "A status bar item as the frontend draws it."
     },
     "StatusBarTone": {
@@ -7711,10 +6823,7 @@
           "description": "Colors in dark mode."
         }
       },
-      "required": [
-        "id",
-        "title"
-      ],
+      "required": ["id", "title"],
       "description": "A terminal color scheme for light mode, dark mode, or both."
     },
     "ThemeContribution": {
@@ -7738,10 +6847,7 @@
           "description": "Values in dark mode."
         }
       },
-      "required": [
-        "id",
-        "title"
-      ],
+      "required": ["id", "title"],
       "description": "An interface theme: token values for light mode, dark mode, or both."
     },
     "ThemeTokens": {
@@ -7797,9 +6903,7 @@
           "description": "The conversation whose extension items changed."
         }
       },
-      "required": [
-        "conversationId"
-      ],
+      "required": ["conversationId"],
       "description": "Payload of [`TIMELINE_CHANGED_EVENT`]."
     },
     "TimelineItem": {
@@ -7881,10 +6985,7 @@
           "description": "A frame panel of this extension (`ui: \"frame\"`)."
         }
       },
-      "required": [
-        "id",
-        "title"
-      ],
+      "required": ["id", "title"],
       "description": "A kind of item the extension adds to conversation timelines with\n`conversations/appendTimelineItem` (needs `timeline:write`). Drawn by a\njson-render spec in the package (the item's `data` is its state) or by\none of the extension's frame panels (the item is its input): exactly one\nof `spec` and `panel`."
     },
     "TimelineItemReadParams": {
@@ -7935,11 +7036,7 @@
           "description": "JSON Schema of the structured output: an object schema."
         }
       },
-      "required": [
-        "id",
-        "description",
-        "input"
-      ],
+      "required": ["id", "description", "input"],
       "description": "A method of the extension's process offered to agents as a tool (through\nHouHub's own MCP companion). Its description and schemas are part of what\nthe user consents to."
     },
     "ToolGrant": {
@@ -7960,21 +7057,14 @@
           "description": "The output schema."
         }
       },
-      "required": [
-        "id",
-        "description",
-        "input"
-      ],
+      "required": ["id", "description", "input"],
       "description": "A model tool as consented to: what the model is told and may send."
     },
     "ToolRenderCall": {
       "type": "object",
       "properties": {
         "name": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The tool's name, when the agent gave one (`mcp__jira__search`)."
         },
         "kind": {
@@ -7998,10 +7088,7 @@
           "default": false
         },
         "output": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "The call's text output so far, cut to 16 KB."
         },
         "outputTruncated": {
@@ -8010,11 +7097,7 @@
           "default": false
         }
       },
-      "required": [
-        "kind",
-        "title",
-        "status"
-      ],
+      "required": ["kind", "title", "status"],
       "description": "The tool call a renderer is asked about."
     },
     "ToolRenderInput": {
@@ -8037,12 +7120,7 @@
           "description": "The call."
         }
       },
-      "required": [
-        "conversationId",
-        "toolCallId",
-        "phase",
-        "tool"
-      ],
+      "required": ["conversationId", "toolCallId", "phase", "tool"],
       "description": "Input of `toolRender`."
     },
     "ToolRenderPhase": {
@@ -8070,9 +7148,7 @@
               "const": "keep"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "Show it as HouHub would."
         },
         {
@@ -8083,9 +7159,7 @@
               "const": "omit"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "Hide it."
         },
         {
@@ -8100,10 +7174,7 @@
               "description": "The spec."
             }
           },
-          "required": [
-            "kind",
-            "spec"
-          ],
+          "required": ["kind", "spec"],
           "description": "Show this json-render spec instead (at most 256 KiB)."
         }
       ],
@@ -8139,9 +7210,7 @@
           "description": "When to ask; omitted = both phases."
         }
       },
-      "required": [
-        "id"
-      ],
+      "required": ["id"],
       "description": "Changes how matching tool calls look in HouHub (never what the agent\ngets): the process answers `contrib/request` `toolRender` with `keep`,\n`omit` or `replace` and a json-render spec. Matches by tool name, by\nHouHub's tool kind, or both (at least one of `tools` and `kinds`)."
     },
     "UninstallResponse": {
@@ -8152,9 +7221,7 @@
           "description": "Whether something was removed (`false`: not installed)."
         }
       },
-      "required": [
-        "removed"
-      ],
+      "required": ["removed"],
       "description": "Answer of [`route::UNINSTALL`]."
     },
     "UpdateCheck": {
@@ -8167,9 +7234,7 @@
               "const": "upToDate"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "Nothing newer."
         },
         {
@@ -8195,10 +7260,7 @@
               "description": "What it resolves to now."
             }
           },
-          "required": [
-            "kind",
-            "resolved"
-          ],
+          "required": ["kind", "resolved"],
           "description": "Something newer; installing it goes through preview and consent."
         },
         {
@@ -8209,9 +7271,7 @@
               "const": "pinned"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "The source is pinned (exact npm version, tag, commit, archive with a\nhash): no updates are offered."
         },
         {
@@ -8222,9 +7282,7 @@
               "const": "notChecked"
             }
           },
-          "required": [
-            "kind"
-          ],
+          "required": ["kind"],
           "description": "The source cannot be checked (a directory, an archive URL)."
         }
       ],
@@ -8244,10 +7302,7 @@
               "description": "The installed version."
             }
           },
-          "required": [
-            "kind",
-            "version"
-          ],
+          "required": ["kind", "version"],
           "description": "Nothing newer: the installed version is current (or the source is\npinned to it)."
         },
         {
@@ -8262,10 +7317,7 @@
               "description": "The staged preview."
             }
           },
-          "required": [
-            "kind",
-            "staged"
-          ],
+          "required": ["kind", "staged"],
           "description": "An update is staged."
         }
       ],
@@ -8286,9 +7338,7 @@
           "description": "The accounts."
         }
       },
-      "required": [
-        "accounts"
-      ],
+      "required": ["accounts"],
       "description": "Result of `usageReport`: at most 16 accounts, each with at most 32\nwindows plus balances."
     },
     "UsageSourceContribution": {
@@ -8315,10 +7365,7 @@
           "description": "A Lucide icon name or a package image."
         }
       },
-      "required": [
-        "id",
-        "title"
-      ],
+      "required": ["id", "title"],
       "description": "A source of subscription usage (accounts, windows, balances) shown on the\nusage page and in the status bar. The process answers `usageReport`; it\nmay query a real service."
     },
     "UvxDistribution": {
@@ -8344,16 +7391,11 @@
           "description": "Environment variables."
         },
         "cmd": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "Which of the package's console scripts to run."
         }
       },
-      "required": [
-        "package"
-      ],
+      "required": ["package"],
       "description": "`distribution.uvx`."
     },
     "VersionRange": {
@@ -8389,11 +7431,7 @@
           "description": "What it does (`command` or `panel`)."
         }
       },
-      "required": [
-        "id",
-        "title",
-        "action"
-      ],
+      "required": ["id", "title", "action"],
       "description": "A button in the workspace header (in a menu on narrow screens). The\ncommand or panel gets the `folderId`."
     },
     "WorkspaceBadge": {
@@ -8409,16 +7447,11 @@
           "default": "neutral"
         },
         "tooltip": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "description": "More detail on hover."
         }
       },
-      "required": [
-        "text"
-      ],
+      "required": ["text"],
       "description": "One workspace row's badge."
     },
     "WorkspaceBadgeContribution": {
@@ -8434,10 +7467,7 @@
           "description": "What the badges mean, for screen readers and the tooltip."
         }
       },
-      "required": [
-        "id",
-        "title"
-      ],
+      "required": ["id", "title"],
       "description": "A short badge at the end of workspace rows in the sidebar: HouHub asks the\nprocess (`workspaceBadges`) for the visible rows in one batch."
     },
     "WorkspaceBadgesInput": {
@@ -8451,9 +7481,7 @@
           "description": "The visible workspace rows' folders (at most 200)."
         }
       },
-      "required": [
-        "folderIds"
-      ],
+      "required": ["folderIds"],
       "description": "Input of `workspaceBadges`."
     },
     "WorkspaceBadgesResult": {
@@ -8467,9 +7495,7 @@
           "description": "Folder id → badge."
         }
       },
-      "required": [
-        "badges"
-      ],
+      "required": ["badges"],
       "description": "Result of `workspaceBadges`: a badge per folder id (folders without one\nare left out)."
     }
   }

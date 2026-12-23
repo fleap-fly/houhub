@@ -811,7 +811,7 @@ mod tests {
             ("", "gear", "red"),
             ("0f3a9c", "gear", "yellow"),
             ("a", "rocket", "brown"),
-            // Renamed from upstream's "codeg": the string is hashed, so the
+            // Renamed from upstream's product name: the string is hashed, so the
             // frozen face follows the new name.
             ("houhub", "cursor", "green"),
             ("3f1c2b9d8e7a4f60b1c2d3e4f5a6b7c8", "file", "orange"),

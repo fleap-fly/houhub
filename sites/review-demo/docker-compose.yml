@@ -1,0 +1,54 @@
+# HouHub App Review demo computer: a houhub-server with the scripted demo agent
+# and a sample project. Runs next to the relay on one node; Caddy (from the
+# relay's compose project) is attached to the `demo` network and serves it.
+# The demo network is internal (Caddy reaches the container there); the
+# egress network lets it out to the internet (push.houhub.app, update
+# checks), only to HTTPS and DNS: ./firewall.sh keys its rules on the
+# bridge name set below. It shares no network with the relay's own
+# containers.
+name: houhub-demo
+services:
+  houhub:
+    image: ghcr.io/fleap-fly/houhub:0.57.0
+    container_name: houhub-demo
+    restart: unless-stopped
+    # Fails closed: the server starts only once ./firewall.sh has set and
+    # checked its rules since the node booted (Docker retries until then).
+    entrypoint:
+      - sh
+      - -c
+      - |
+        if [ ! -e /firewall/firewall-ok ]; then
+          echo "houhub-demo: egress firewall not set, not starting" >&2
+          sleep 10
+          exit 1
+        fi
+        exec docker-entrypoint.sh "$$@"
+      - gate
+    command: [houhub-server, --supervise]
+    environment:
+      - HOUHUB_TOKEN=${HOUHUB_TOKEN:?set HOUHUB_TOKEN}
+      - HOME=/data/home
+    volumes:
+      - data:/data
+      - ./agent/houhub-demo-agent:/usr/local/bin/houhub-demo-agent:ro
+      - /run/houhub-demo:/firewall:ro
+    networks: [demo, egress]
+    mem_limit: 384m
+    pids_limit: 256
+    cpus: 0.5
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+volumes:
+  data:
+networks:
+  demo:
+    name: houhub-demo
+    internal: true
+  egress:
+    name: houhub-demo-egress
+    driver_opts:
+      com.docker.network.bridge.name: houhub-demo-eg

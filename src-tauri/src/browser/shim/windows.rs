@@ -29,80 +29,68 @@
 //! keep a webview alive past its tab.
 
 use std::cell::{Cell, RefCell};
-
 use std::collections::HashMap;
-
 use std::rc::Rc;
 
 use serde_json::{json, Value};
-
 use tauri::{Url, WebviewWindow};
-
 use tauri_runtime_wry::wry::{self, WebViewExtWindows};
-
 use webview2_com::Microsoft::Web::WebView2::Win32::{
     ICoreWebView2, ICoreWebView2Controller, ICoreWebView2DevToolsProtocolEventReceivedEventArgs2,
-    ICoreWebView2DevToolsProtocolEventReceiver, ICoreWebView2Environment15, ICoreWebView2Find,
-    ICoreWebView2Frame, ICoreWebView2Frame2, ICoreWebView2Frame7,
-    ICoreWebView2PermissionRequestedEventArgs3, ICoreWebView2Settings2, ICoreWebView2_28,
-    ICoreWebView2_4, COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT,
-    COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_JPEG, COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG,
-    COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC, COREWEBVIEW2_PERMISSION_KIND,
-    COREWEBVIEW2_PERMISSION_KIND_MULTIPLE_AUTOMATIC_DOWNLOADS, COREWEBVIEW2_PERMISSION_STATE_ALLOW,
-    COREWEBVIEW2_PERMISSION_STATE_DENY, COREWEBVIEW2_WEB_ERROR_STATUS,
+    ICoreWebView2DevToolsProtocolEventReceiver, ICoreWebView2Environment15,
+    ICoreWebView2Find, ICoreWebView2Frame, ICoreWebView2Frame2, ICoreWebView2Frame7,
+    ICoreWebView2PermissionRequestedEventArgs3,
+    ICoreWebView2Settings2, ICoreWebView2_28, ICoreWebView2_4,
+    COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT, COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_JPEG,
+    COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC,
+    COREWEBVIEW2_PERMISSION_KIND, COREWEBVIEW2_PERMISSION_KIND_MULTIPLE_AUTOMATIC_DOWNLOADS,
+    COREWEBVIEW2_PERMISSION_STATE_ALLOW, COREWEBVIEW2_PERMISSION_STATE_DENY,
+    COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG, COREWEBVIEW2_WEB_ERROR_STATUS,
     COREWEBVIEW2_WEB_ERROR_STATUS_CERTIFICATE_COMMON_NAME_IS_INCORRECT,
     COREWEBVIEW2_WEB_ERROR_STATUS_CERTIFICATE_EXPIRED,
     COREWEBVIEW2_WEB_ERROR_STATUS_CERTIFICATE_IS_INVALID,
     COREWEBVIEW2_WEB_ERROR_STATUS_CERTIFICATE_REVOKED,
     COREWEBVIEW2_WEB_ERROR_STATUS_CLIENT_CERTIFICATE_CONTAINS_ERRORS,
     COREWEBVIEW2_WEB_ERROR_STATUS_HOST_NAME_NOT_RESOLVED,
-    COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_DOCUMENT,
+    COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED,
+    COREWEBVIEW2_WEB_RESOURCE_CONTEXT_DOCUMENT,
 };
-
 use webview2_com::{
     take_pwstr, CallDevToolsProtocolMethodCompletedHandler, CapturePreviewCompletedHandler,
-    DevToolsProtocolEventReceivedEventHandler, FindStartCompletedHandler,
-    FrameChildFrameCreatedEventHandler, FrameCreatedEventHandler,
-    FrameNavigationStartingEventHandler, NavigationCompletedEventHandler,
+    DevToolsProtocolEventReceivedEventHandler, FindStartCompletedHandler, FrameChildFrameCreatedEventHandler,
+    FrameCreatedEventHandler, FrameNavigationStartingEventHandler, NavigationCompletedEventHandler,
     NavigationStartingEventHandler, PermissionRequestedEventHandler,
     WebResourceRequestedEventHandler, WindowCloseRequestedEventHandler,
 };
-
 use windows::core::{Interface, BOOL, HSTRING, PWSTR};
-
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
-
-use windows::Win32::System::Com::{IStream, STREAM_SEEK_SET};
-
-use windows::Win32::UI::Shell::{
-    DefSubclassProc, GetWindowSubclass, RemoveWindowSubclass, SHCreateMemStream, SetWindowSubclass,
+use windows::Win32::Graphics::Gdi::{
+    CombineRgn, CreateRectRgn, CreateRoundRectRgn, DeleteObject, GetWindowRgnBox, SetWindowRgn,
+    RGN_ERROR, RGN_OR,
 };
-
+use windows::Win32::System::Com::{IStream, STREAM_SEEK_SET};
+use windows::Win32::UI::HiDpi::GetDpiForWindow;
+use windows::Win32::UI::Shell::{
+    DefSubclassProc, GetWindowSubclass, RemoveWindowSubclass, SetWindowSubclass, SHCreateMemStream,
+};
 use windows::Win32::UI::WindowsAndMessaging::{
     GetClientRect, SetWindowPos, SIZE_MINIMIZED, SWP_ASYNCWINDOWPOS, SWP_NOACTIVATE, SWP_NOZORDER,
     WM_ENTERSIZEMOVE, WM_MOVE, WM_MOVING, WM_NCDESTROY, WM_SETFOCUS, WM_SIZE,
 };
 
 use super::super::agent::PointerButton;
-
 use super::super::channel::MessageSink;
-
 use super::super::console;
-
+use super::super::corners::{self, Rounding};
 use super::super::hooks::LoadFailure;
-
 use super::super::profile;
-
 use super::super::surface::{PointerFailure, PointerGesture};
-
 use super::super::types::BrowserErrorKind;
-
 pub use super::{NavigationEvent, NavigationSink, PageCloseSink};
 
 /// Name of the isolated world the helper and the binding live in. Must match
 /// nothing a page can name: CDP worlds are addressed by this string alone.
 pub const WORLD_NAME: &str = "houhub";
-
 /// The function `Runtime.addBinding` exposes in that world; the helper's send
 /// primitive (`src/browser-injected/helper.js` looks for exactly this name).
 pub const BINDING_NAME: &str = "__houhubSend";
@@ -117,7 +105,8 @@ pub type FrameNavigationSink = std::sync::Arc<dyn Fn(&str) -> bool + Send + Sync
 /// `false` refuses. Answered by the host so the engine keeps its own prompt
 /// — drawn inside the page's rectangle, in nobody's design language, and
 /// invisible to houhub — out of an embedded tab.
-pub type DownloadPermissionSink = std::sync::Arc<dyn Fn(&str, bool) -> bool + Send + Sync>;
+pub type DownloadPermissionSink =
+    std::sync::Arc<dyn Fn(&str, bool) -> bool + Send + Sync>;
 
 /// A page-world execution context: the frame it belongs to and the origin
 /// the engine reported for it (`None` when opaque).
@@ -204,6 +193,9 @@ struct SurfaceState {
 thread_local! {
     /// State by `ICoreWebView2` pointer. Main thread only.
     static STATES: RefCell<HashMap<usize, Rc<SurfaceState>>> = RefCell::new(HashMap::new());
+    /// The window region `round_corners` last left on each surface's host
+    /// window, by the same key and forgotten with the state. Main thread only.
+    static REGIONS: RefCell<HashMap<usize, AppliedRegion>> = RefCell::new(HashMap::new());
 }
 
 /// The state of a webview, cloned out so no borrow of the map is held while a
@@ -447,14 +439,15 @@ fn call_async(
     let name = HSTRING::from(method);
     let params = HSTRING::from(params);
     let method = method.to_string();
-    let handler =
-        CallDevToolsProtocolMethodCompletedHandler::create(Box::new(move |result, json| {
+    let handler = CallDevToolsProtocolMethodCompletedHandler::create(Box::new(
+        move |result, json| {
             match result {
                 Ok(()) => done(Ok(json)),
                 Err(err) => done(Err(format!("{method} failed: {err}"))),
             }
             Ok(())
-        }));
+        },
+    ));
     // SAFETY: main thread, live webview; WebView2 owns the handler until it
     // has called it.
     unsafe { webview.CallDevToolsProtocolMethod(&name, &params, &handler) }
@@ -520,10 +513,8 @@ fn on_event(key: usize, event: &str, session: &str, raw: &str) {
     // A console line the size of a novel is cut to a few kilobytes further
     // on; the one cost it could still impose is parsing it here, on the
     // main thread, so it is not parsed.
-    if matches!(
-        event,
-        "Runtime.consoleAPICalled" | "Runtime.exceptionThrown"
-    ) && raw.len() > console::CDP_MAX_EVENT_BYTES
+    if matches!(event, "Runtime.consoleAPICalled" | "Runtime.exceptionThrown")
+        && raw.len() > console::CDP_MAX_EVENT_BYTES
     {
         tracing::debug!("[browser] dropped a {} byte console event", raw.len());
         return;
@@ -618,8 +609,8 @@ fn on_event(key: usize, event: &str, session: &str, raw: &str) {
             let Some(PageContext { frame, origin }) = located else {
                 return;
             };
-            let main_frame =
-                session.is_empty() && state.main_frame.borrow().as_deref() == Some(frame.as_str());
+            let main_frame = session.is_empty()
+                && state.main_frame.borrow().as_deref() == Some(frame.as_str());
             let at = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map(|d| d.as_millis() as i64)
@@ -736,7 +727,9 @@ fn recover_world(webview: &ICoreWebView2, key: usize) {
                 None => false,
             };
             let context = answer.ok().and_then(|json| {
-                serde_json::from_str::<Value>(&json).ok()?["executionContextId"].as_i64()
+                serde_json::from_str::<Value>(&json)
+                    .ok()?["executionContextId"]
+                    .as_i64()
             });
             if let Some(context) = context {
                 tracing::debug!("[browser] page channel recovered in context {context}");
@@ -824,7 +817,9 @@ fn main_world_context(state: &SurfaceState) -> Option<i64> {
         .contexts
         .borrow()
         .iter()
-        .find_map(|((session, id), frame)| (session.is_empty() && *frame == main).then_some(*id))
+        .find_map(|((session, id), frame)| {
+            (session.is_empty() && *frame == main).then_some(*id)
+        })
 }
 
 /// Evaluate `expression` in the `houhub` world of the main frame. The result
@@ -897,12 +892,7 @@ pub fn dispatch_pointer(
     let webview2 = core(webview);
     let steps = match gesture {
         PointerGesture::Move { x, y } => vec![mouse_event("mouseMoved", x, y, "none", 0)],
-        PointerGesture::Click {
-            x,
-            y,
-            button,
-            count,
-        } => {
+        PointerGesture::Click { x, y, button, count } => {
             let name = match button {
                 PointerButton::Left => "left",
                 PointerButton::Right => "right",
@@ -940,22 +930,17 @@ fn run_input_steps(
         return;
     };
     let next = webview.clone();
-    let issued = call_async(
-        &webview,
-        "Input.dispatchMouseEvent",
-        &params,
-        move |answer| {
-            match answer {
-                Ok(_) => run_input_steps(next, steps, done),
-                Err(error) => done(Err(PointerFailure {
-                    // Step 0 is the move; a button event has reached the page
-                    // only once a later step has run.
-                    delivered: index > 0,
-                    error,
-                })),
-            }
-        },
-    );
+    let issued = call_async(&webview, "Input.dispatchMouseEvent", &params, move |answer| {
+        match answer {
+            Ok(_) => run_input_steps(next, steps, done),
+            Err(error) => done(Err(PointerFailure {
+                // Step 0 is the move; a button event has reached the page
+                // only once a later step has run.
+                delivered: index > 0,
+                error,
+            })),
+        }
+    });
     if let Err(err) = issued {
         tracing::warn!("[browser] Input.dispatchMouseEvent could not be issued: {err}");
     }
@@ -1218,8 +1203,7 @@ fn default_user_agent(state: &SurfaceState, settings: &ICoreWebView2Settings2) -
 /// changed.
 fn apply_user_agent(webview: &ICoreWebView2, key: usize, url: &Url) {
     // SAFETY: main thread, live webview.
-    let Ok(settings) =
-        (unsafe { webview.Settings() }).and_then(|s| s.cast::<ICoreWebView2Settings2>())
+    let Ok(settings) = (unsafe { webview.Settings() }).and_then(|s| s.cast::<ICoreWebView2Settings2>())
     else {
         return;
     };
@@ -1331,9 +1315,7 @@ pub fn install_navigation_hooks(
     *state.navigation.borrow_mut() = Some(navigation);
     // Read the engine's own identity before anything can override it.
     // SAFETY: main thread, live webview.
-    if let Ok(settings) =
-        (unsafe { webview2.Settings() }).and_then(|s| s.cast::<ICoreWebView2Settings2>())
-    {
+    if let Ok(settings) = (unsafe { webview2.Settings() }).and_then(|s| s.cast::<ICoreWebView2Settings2>()) {
         default_user_agent(&state, &settings);
     }
 
@@ -1454,6 +1436,7 @@ pub fn install_navigation_hooks(
 pub fn forget_navigation_delegate(webview: &wry::WebView) {
     let key = webview_pointer(webview);
     STATES.with(|states| states.borrow_mut().remove(&key));
+    REGIONS.with(|regions| regions.borrow_mut().remove(&key));
 }
 
 /// Hook `window.close()`. WebView2 raises `WindowCloseRequested` when the
@@ -1631,11 +1614,7 @@ fn on_navigation_completed(
     // The navigation that replaced it owns the flag, the address, and the
     // identity set for where IT is going; the one on its way out may not take
     // any of them back.
-    if state
-        .navigation_id
-        .get()
-        .is_some_and(|id| id != navigation_id)
-    {
+    if state.navigation_id.get().is_some_and(|id| id != navigation_id) {
         tracing::debug!("[browser] navigation {navigation_id} was superseded ({status:?})");
         return;
     }
@@ -1710,6 +1689,120 @@ fn classify_web_error(status: COREWEBVIEW2_WEB_ERROR_STATUS) -> Option<BrowserEr
         return Some(BrowserErrorKind::Tls);
     }
     Some(BrowserErrorKind::Failed)
+}
+
+/// What [`round_corners`] last left on a surface's host window: which window
+/// (its handle's value) and the region it has, `None` for none.
+#[derive(PartialEq)]
+struct AppliedRegion {
+    host: usize,
+    plan: Option<corners::RegionPlan>,
+}
+
+/// Round the surface's corners named by `rounding` (`None` = square them all)
+/// with a window region on the window wry hosts the engine in — the
+/// controller's parent, which is also what wry moves and sizes for a tab's
+/// bounds. The engine's own window is a child of it, and a child is clipped to
+/// its parent's region.
+///
+/// A region is in the window's device pixels and is sized to it, so this runs
+/// after every move (`surface_child::set_webview_bounds`): the size is read
+/// back from the window rather than recomputed, and the radius is scaled by the
+/// window's DPI — the bounds and the radius arrive in logical pixels. Most of
+/// those calls are moves (a divider dragged, a sidebar sliding: one a frame)
+/// that leave the size, the DPI and the corners as they were, so the region
+/// the window was last given is remembered and only a different one is
+/// built and set — setting one repaints the whole window.
+pub fn round_corners(webview: &wry::WebView, rounding: Option<Rounding>) {
+    let controller = WebViewExtWindows::controller(webview);
+    let mut host = HWND::default();
+    // SAFETY: main thread, live controller.
+    if unsafe { controller.ParentWindow(&mut host) }.is_err() || host.is_invalid() {
+        return;
+    }
+    let mut client = RECT::default();
+    // SAFETY: main thread; `host` is wry's window, alive with the webview.
+    if unsafe { GetClientRect(host, &mut client) }.is_err() {
+        return;
+    }
+    // SAFETY: as above. 0 = the call failed; read as 96 DPI (scale 1).
+    let dpi = unsafe { GetDpiForWindow(host) };
+    let scale = if dpi == 0 { 1.0 } else { f64::from(dpi) / 96.0 };
+    let wanted = AppliedRegion {
+        host: host.0 as usize,
+        plan: corners::region_plan(
+            rounding,
+            client.right - client.left,
+            client.bottom - client.top,
+            scale,
+        ),
+    };
+    let key = webview_pointer(webview);
+    if REGIONS.with(|regions| regions.borrow().get(&key) == Some(&wanted)) {
+        return;
+    }
+    // No borrow held across the call: setting a region sends the window
+    // messages synchronously.
+    let applied = set_window_region(host, wanted.plan.as_ref());
+    REGIONS.with(|regions| {
+        let mut regions = regions.borrow_mut();
+        if applied {
+            regions.insert(key, wanted);
+        } else {
+            // Unknown now: the next call tries again.
+            regions.remove(&key);
+        }
+    });
+}
+
+/// Give `host` the region `plan` describes (`None` = none, the whole window);
+/// `true` when the window has it now. Main thread only, with `host` the live
+/// window of [`round_corners`].
+fn set_window_region(host: HWND, plan: Option<&corners::RegionPlan>) -> bool {
+    // SAFETY: main thread, live window (above). GDI regions created and
+    // combined here and handed to the window, which owns one once
+    // `SetWindowRgn` takes it (it must not be deleted after that); every
+    // region the window did not take is deleted here.
+    unsafe {
+        let Some(plan) = plan else {
+            // No region: the whole window. Only when it has one, so a square
+            // tab (most of them) is not repainted for nothing; nothing to
+            // free — the window deletes the region it had.
+            let mut had = RECT::default();
+            if GetWindowRgnBox(host, &mut had) != RGN_ERROR {
+                return SetWindowRgn(host, None, true) != 0;
+            }
+            return true;
+        };
+        // `CreateRoundRectRgn` leaves out its right and bottom edges, so the
+        // full window needs one past each.
+        let region = CreateRoundRectRgn(
+            0,
+            0,
+            plan.width + 1,
+            plan.height + 1,
+            plan.diameter,
+            plan.diameter,
+        );
+        if region.is_invalid() {
+            return false;
+        }
+        for &[left, top, right, bottom] in &plan.square_patches {
+            let patch = CreateRectRgn(left, top, right, bottom);
+            if patch.is_invalid() {
+                continue;
+            }
+            if CombineRgn(Some(region), Some(region), Some(patch), RGN_OR) == RGN_ERROR {
+                tracing::debug!("[browser] a square corner was not patched back");
+            }
+            let _ = DeleteObject(patch.into());
+        }
+        if SetWindowRgn(host, Some(region), true) == 0 {
+            let _ = DeleteObject(region.into());
+            return false;
+        }
+        true
+    }
 }
 
 /// Subclass id of the hook below. A subclass is named by (procedure, id) and
@@ -1964,7 +2057,11 @@ mod tests {
         assert!(!surface.spoke_as_main_frame_in(3, "S-2"));
         assert_eq!(main_world_context(&state_of(surface.key)), Some(3));
         // Its renderer goes; the page's context 3 is not the one destroyed.
-        surface.session_event("Runtime.executionContextsCleared", "S-2", json!({}));
+        surface.session_event(
+            "Runtime.executionContextsCleared",
+            "S-2",
+            json!({}),
+        );
         assert!(surface.spoke_as_main_frame(3));
         // And when the page's own goes, the id is nobody's.
         surface.event(
@@ -2031,11 +2128,7 @@ mod tests {
         assert!(needs_world(&state, Some("https://example.com/popup"), true));
         // That look is still not a way around the binding.
         state.binding_ready.set(false);
-        assert!(!needs_world(
-            &state,
-            Some("https://example.com/popup"),
-            true
-        ));
+        assert!(!needs_world(&state, Some("https://example.com/popup"), true));
     }
 
     /// The engine's statuses, by kind — and the one that is NOT a page failure.

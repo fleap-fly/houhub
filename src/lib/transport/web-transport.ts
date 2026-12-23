@@ -12,6 +12,8 @@ import {
 import { buildHouhubWebSocketProtocols } from "./ws-auth"
 import { parseJsonOrThrow } from "../json-parse-error"
 import { connectRelayShell, isRelayEmbedded } from "../relay/embedded"
+import { subscribeNativeEvents } from "../native-shell"
+import { isNativeShell } from "./detect"
 import { shellHttp, shellHttpLink, wantsShellHttp } from "../relay/shell-http"
 import { ShellWebSocket } from "../relay/shell-websocket"
 import {
@@ -167,6 +169,8 @@ export class WebTransport implements Transport {
   // stop listening.
   private shellTunnelListening = false
   private shellTunnelOff: (() => void) | null = null
+  // Inside the HouHub mobile app: how to stop listening to its events.
+  private nativeEventsOff: (() => void) | null = null
 
   constructor(
     baseUrl: string,
@@ -388,6 +392,24 @@ export class WebTransport implements Transport {
   }
 
   /**
+   * HouHub: a fresh sign-in clears a previous 401. `markUnauthorized` parks the
+   * transport in `unauthorized` and drops the socket; after signing in again
+   * that state has to go, or the workspace stays on the re-login screen with a
+   * fresh token in hand.
+   */
+  clearUnauthorized(): void {
+    if (this.destroyed) return
+    if (
+      this.connState !== "unauthorized" &&
+      this.connState !== "proxyUnauthorized"
+    ) {
+      return
+    }
+    this.setConnState("connected")
+    void this.connectWs()
+  }
+
+  /**
    * Manual "Reconnect now": cancel any pending backoff, drop the stale
    * socket, reset the backoff counter so the next cadence starts short, and
    * fire an immediate health probe. Safe to call from any state.
@@ -422,24 +444,6 @@ export class WebTransport implements Transport {
     this.invalidateProbe()
     this.teardownWs()
     this.setConnState(source === "proxy" ? "proxyUnauthorized" : "unauthorized")
-  }
-
-  /**
-   * HouHub: a fresh sign-in clears a previous 401. `markUnauthorized` parks the
-   * transport in `unauthorized` and drops the socket; after the user signs in
-   * again that state has to go, or the workspace stays on the re-login screen
-   * with a fresh token in hand.
-   */
-  clearUnauthorized(): void {
-    if (this.destroyed) return
-    if (
-      this.connState !== "unauthorized" &&
-      this.connState !== "proxyUnauthorized"
-    ) {
-      return
-    }
-    this.setConnState("connected")
-    void this.connectWs()
   }
 
   // Bump the epoch (so a pending probe's post-await guard bails) and abort its
@@ -569,6 +573,25 @@ export class WebTransport implements Transport {
     this.reconnectNow()
   }
 
+  // Inside the HouHub mobile app, the app says when it is back in the
+  // foreground (its sockets may have gone meanwhile) and when its relay
+  // tunnel is back. A socket that is not open then — dropped and waiting out
+  // its backoff, or an attempt from before the app was put away — reconnects
+  // now; the reconnect's `__ready__` refetches what was missed
+  // (`onReconnect`). An open socket and a session-expired dialog stay.
+  private listenForNativeShell(): void {
+    if (this.nativeEventsOff || this.destroyed || !isNativeShell()) return
+    this.nativeEventsOff = subscribeNativeEvents(() => this.onNativeEvent())
+  }
+
+  private onNativeEvent(): void {
+    if (this.destroyed) return
+    if (this.connState === "unauthorized") return
+    if (this.connState === "proxyUnauthorized") return
+    if (this.ws && this.ws.readyState === WS_OPEN) return
+    this.reconnectNow()
+  }
+
   // Returns false when there are no credentials to connect with (caller decides how to
   // surface that — probeHealth treats it as unauthorized rather than a silent
   // dead-end). Returns true once a socket has been created.
@@ -593,6 +616,7 @@ export class WebTransport implements Transport {
     // moved on and corrupt the state machine / schedule a duplicate backoff.
     this.teardownWs()
     this.listenForShellTunnel()
+    this.listenForNativeShell()
 
     // Inside the relay Shell only the path and query reach the Host; the
     // origin is the relay's.
@@ -820,6 +844,8 @@ export class WebTransport implements Transport {
     this.invalidateProbe()
     this.shellTunnelOff?.()
     this.shellTunnelOff = null
+    this.nativeEventsOff?.()
+    this.nativeEventsOff = null
     // Detach handlers + close via the shared teardown so the browser's async
     // onclose can't resurrect the state machine on an instance the caller
     // already discarded. The `destroyed` guard covers any handler already

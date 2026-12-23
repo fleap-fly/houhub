@@ -1,15 +1,15 @@
 # ZCode
 
-HouHub connects to [official ZCode](https://github.com/zai-org/ZCode) through the community [zcode-acp-server](https://github.com/william0wang/zcode-acp) bridge. The bundled registry pins the bridge to `0.79.1`.
+HouHub connects to [official ZCode](https://github.com/zai-org/ZCode) through the community [zcode-acp-server](https://github.com/william0wang/zcode-acp) bridge. The bundled registry pins the bridge to `0.118.5`.
 
 ## Setup
 
 1. Install official ZCode and sign in there.
-2. Install Node.js 22 or newer with `node:sqlite` available.
+2. Install Node.js 22.16 or newer (Bun is not supported).
 3. In HouHub Agent Settings, select ZCode and install its ACP adapter. The adapter installation does not install or update official ZCode.
 4. Check the preflight results, then select ZCode in a workspace.
 
-HouHub discovers the official desktop bundle or the `zcode` command on PATH, and uses the first Node.js on PATH or in a Node version manager that can load `node:sqlite`. For a nonstandard installation, set `ZCODE_BIN` to the official JavaScript entry (`resources/glm/zcode.cjs` inside the ZCode installation) and `ZCODE_NODE` to a Node executable in the agent environment editor. Use absolute paths or command names on PATH; a relative path is refused because each workspace would resolve it differently. Paths with spaces are supported; do not put extra shell quotes around values. An invalid explicit override fails instead of selecting another installation. npm and pnpm launchers and Unix links are resolved to their JavaScript target, for both the CLI and the bridge.
+HouHub discovers the official desktop bundle or the `zcode` command on PATH, and uses the first Node.js on PATH or in a Node version manager that can run the ZCode CLI (Node.js 22.16 or newer). For a nonstandard installation, set `ZCODE_BIN` to the official JavaScript entry (`resources/glm/zcode.cjs` inside the ZCode installation) and `ZCODE_NODE` to a Node executable in the agent environment editor. Use absolute paths or command names on PATH; a relative path is refused because each workspace would resolve it differently. Paths with spaces are supported; do not put extra shell quotes around values. An invalid explicit override fails instead of selecting another installation. npm and pnpm launchers and Unix links are resolved to their JavaScript target, for both the CLI and the bridge.
 
 HouHub runs the bridge and the official CLI on that same Node. The bridge would otherwise move itself to Bun 1.4 or newer when it finds one; set `ZCODE_ACP_RUNTIME` in the agent environment to choose its runtime yourself.
 
@@ -71,9 +71,11 @@ A new session explicitly confirms Build mode before sending its first prompt. A 
 
 The bridge writes a disabled sandbox template to `.zcode/acp/sandbox.json` in a workspace only while its sandbox is enabled globally, through `sandbox.enabled` in the bridge's user configuration or `ZCODE_ACP_SANDBOX=1`. HouHub sets neither, so unless you enable the sandbox yourself, the bridge does not create that file.
 
-From bridge 0.76.3 the scheduling tools `CronCreate`, `CronList`, `CronUpdate` and `CronDelete` are removed from every session the bridge creates or restores, on a ZCode backend that accepts its tool denylist. HouHub sets neither `ZCODE_ENABLE_AUTOMATION_TOOLS` nor `ZCODE_DISALLOWED_TOOLS`. To give the model those tools again, add `ZCODE_ENABLE_AUTOMATION_TOOLS=1` to ZCode's environment variables in HouHub's agent settings.
+From bridge 0.76.3 the scheduling tools `CronCreate`, `CronList`, `CronUpdate` and `CronDelete` are removed from every session the bridge creates or restores, on a ZCode backend that accepts its tool denylist. From bridge 0.81.0 `CronPauseSelf` is removed as well. HouHub sets neither `ZCODE_ENABLE_AUTOMATION_TOOLS` nor `ZCODE_DISALLOWED_TOOLS`. To give the model those tools again, add `ZCODE_ENABLE_AUTOMATION_TOOLS=1` to ZCode's environment variables in HouHub's agent settings.
 
 From bridge 0.79.0 a model request that fails with a network error, or with a provider error the bridge treats as a passing gateway fault, is sent again up to five times over about 15 seconds. Each retry shows a "[Network error, retrying …]" line in the reply. If the last attempt also fails, the reply ends with a "[Request failed: …]" line instead of an error, and the conversation stays usable: send the message again to retry. An error the bridge does not retry, such as a full context window, still fails the prompt at once.
+
+From bridge 0.80.1 the `/rename <title>` command renames the ZCode session, and the conversation in HouHub takes the new title, unless you renamed the conversation in HouHub yourself.
 
 HouHub records its own ACP transcripts for ZCode, including messages, thoughts, tools and usage. These transcripts support history and reconnecting to sessions created in HouHub. Existing custom ZCode entries keep their registration, launch configuration and history; the built-in option records its history separately. This integration does not scan ZCode's native SQLite sessions.
 

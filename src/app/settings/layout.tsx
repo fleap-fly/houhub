@@ -1,3 +1,9 @@
+"use client"
+
+// HouHub keeps `/settings` as a route (upstream moved settings into a
+// modal), and this layout mounts stores and providers that use hooks, so
+// the whole subtree is a client boundary.
+
 import { Suspense } from "react"
 import { SettingsShell } from "@/components/settings/settings-shell"
 import { RemoteConnectionGate } from "@/contexts/remote-connection-context"

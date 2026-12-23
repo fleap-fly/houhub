@@ -7,7 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 vi.mock("@/lib/transport", async () =>
   (await import("@/lib/extensions/mock-transport")).mockTransportModule()
 )
-const h = vi.hoisted(() => ({ mobile: false, toastError: vi.fn() }))
+const h = vi.hoisted(() => ({
+  mobile: false,
+  enabled: true,
+  toastError: vi.fn(),
+}))
+vi.mock("@/lib/extensions/experimental", () => ({
+  useExtensionsEnabled: () => h.enabled,
+}))
 vi.mock("sonner", () => ({ toast: { error: h.toastError } }))
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => h.mobile }))
 // The built-in items, as the status bar's own test stands them in.
@@ -32,17 +39,17 @@ vi.mock("@/components/layout/status-bar-update", () => ({
 vi.mock("@/components/layout/command-dropdown", () => ({
   CommandDropdown: () => null,
 }))
-// HouHub leads the bar with its own account menu instead of upstream's SRN
-// entry; the real one reads the Houflow/workbench stores, which this suite
-// does not mount.
-vi.mock("@/components/layout/houhub-account-menu", () => ({
-  HouhubAccountMenu: () => <span data-testid="houhub-account" />,
-}))
 vi.mock("@/components/layout/status-bar-srn", () => ({
   StatusBarSrn: () => <span data-testid="srn" />,
 }))
 vi.mock("@/components/layout/status-bar-remote-access", () => ({
   StatusBarRemoteAccess: () => null,
+}))
+
+// HouHub leads the bar with its own account menu instead of upstream's SRN
+// entry; the real one reads stores this suite does not mount.
+vi.mock("@/components/layout/houhub-account-menu", () => ({
+  HouhubAccountMenu: () => <span data-testid="houhub-account" />,
 }))
 
 import { StatusBar } from "@/components/layout/status-bar"
@@ -61,6 +68,46 @@ import {
 } from "@/stores/extensions-store"
 
 import { StatusBarExtensions } from "./status-bar-items"
+
+const U5 = {
+  loading: "Loading the panel…",
+  empty: "Nothing to show yet.",
+  problem: {
+    title: "This panel can't be shown",
+    invalid: "Its layout is not one HouHub can draw.",
+    invalidElement:
+      "Its layout is not one HouHub can draw: element “{element}” is malformed or names an element that is not there.",
+    forbidden: "It reaches into a protected property: {path}",
+    cycle: "Its elements contain each other in a loop.",
+    tooManyElements: "It has more than {max} elements.",
+    overBudget:
+      "It would take too much work to draw (the limit is {max} steps).",
+    crashed: "It stopped with an error.",
+    loadFailed:
+      "The panel's code could not be loaded. If HouHub was just updated, reload the window.",
+    retry: "Try again",
+    reload: "Reload window",
+  },
+  notice: {
+    forbidden:
+      "An update was refused: it reaches into a protected property ({path}).",
+    overBudget:
+      "An update was not shown: the panel would take too much work to draw.",
+    dismiss: "Dismiss",
+  },
+  action: {
+    invalid: "The panel's action is missing what it needs",
+    failed: "The panel's action failed",
+    unavailable: "This can't be opened here",
+    noComposer: "There is no message box to fill",
+    copied: "Copied",
+    copyFailed: "Could not copy",
+    unsupportedUrl: "This link can't be opened",
+    launchTooLarge: "The panel's launch data is too large (at most 4 KB)",
+    launchFailed: "That panel can't be opened here",
+  },
+  confirm: { confirm: "Confirm", cancel: "Cancel" },
+}
 
 const m = fragment.en
 
@@ -113,6 +160,7 @@ const guard = extension("acme.guard", "Guard", [
 ])
 
 function show(list: ExtensionContributions[], enabled = true) {
+  h.enabled = enabled
   useExtensionsStore.setState({
     enabled,
     phase: "ready",
@@ -122,7 +170,10 @@ function show(list: ExtensionContributions[], enabled = true) {
 
 function Intl({ children }: { children: ReactNode }) {
   return (
-    <NextIntlClientProvider locale="en" messages={{ extensions: { U3: m } }}>
+    <NextIntlClientProvider
+      locale="en"
+      messages={{ extensions: { U3: m, U5: U5 } }}
+    >
       {children}
     </NextIntlClientProvider>
   )
@@ -133,6 +184,7 @@ let backend: MockTransport
 beforeEach(() => {
   backend = createMockTransport()
   h.mobile = false
+  h.enabled = true
   h.toastError.mockReset()
 })
 
@@ -251,6 +303,134 @@ describe("StatusBarExtensions", () => {
     expect(
       within(zone as HTMLElement).getByText("3 blocked today")
     ).toHaveClass("max-w-16")
+  })
+
+  it("keeps compactText visible in compact mode even when an icon is set", () => {
+    h.mobile = true
+    const gpu = extension("acme.gpu", "GPU", [
+      item("speed", {
+        text: "G4 · 378 tok/s · 981 CU",
+        compactText: "378t/s",
+        icon: "cpu",
+        tone: "success",
+      }),
+    ])
+    show([gpu])
+    render(
+      <Intl>
+        <StatusBar />
+      </Intl>
+    )
+    const zone = document.querySelector<HTMLElement>(
+      "[data-extension-status-items]"
+    )
+    expect(within(zone as HTMLElement).getByText("378t/s")).toBeInTheDocument()
+  })
+
+  it("opens an anchored popover panel on click when popover is declared", async () => {
+    // Loaded first: the panel draws itself with a module it loads on opening,
+    // which can take longer than `waitFor` waits.
+    await import("@/components/extensions/declarative-panel/renderer")
+    const user = userEvent.setup()
+    const ext: ExtensionContributions = {
+      ...extension("acme.gpu", "GPU", [
+        item("speed", {
+          text: "378 tok/s",
+          icon: "cpu",
+          popover: "quick",
+          command: { id: "should-not-run" },
+        }),
+      ]),
+      panels: [
+        {
+          key: "ext:acme.gpu:quick",
+          panel: {
+            id: "quick",
+            title: { en: "GPU Quick" },
+            placements: [],
+            ui: "declarative",
+          },
+          spec: {
+            root: "root",
+            elements: {
+              root: {
+                type: "Text",
+                props: { text: "Live GPU Popover Content" },
+                children: [],
+              },
+            },
+          },
+        },
+      ],
+    }
+    show([ext])
+    render(
+      <Intl>
+        <StatusBarExtensions />
+      </Intl>
+    )
+    await user.click(screen.getByRole("button", { name: /378 tok\/s/ }))
+    await waitFor(() => {
+      expect(screen.getByText("Live GPU Popover Content")).toBeInTheDocument()
+    })
+    expect(backend.calls).toEqual([])
+  })
+
+  it("runs the popover panel's actions with the window context", async () => {
+    backend.answer("extensions_panel_request", { kind: "ok", value: null })
+    const user = userEvent.setup()
+    const ext: ExtensionContributions = {
+      ...extension("acme.gpu", "GPU", [
+        item("speed", { text: "378 tok/s", icon: "cpu", popover: "quick" }),
+      ]),
+      panels: [
+        {
+          key: "ext:acme.gpu:quick",
+          panel: {
+            id: "quick",
+            title: { en: "GPU Quick" },
+            placements: [],
+            ui: "declarative",
+          },
+          spec: {
+            root: "reset",
+            elements: {
+              reset: {
+                type: "Button",
+                props: { label: "Reset counters" },
+                on: {
+                  press: {
+                    action: "houhub.request",
+                    params: { name: "reset" },
+                  },
+                },
+              },
+            },
+          },
+        },
+      ],
+    }
+    show([ext])
+    render(
+      <Intl>
+        <StatusBarExtensions />
+      </Intl>
+    )
+    await user.click(screen.getByRole("button", { name: /378 tok\/s/ }))
+    await user.click(
+      await screen.findByRole("button", { name: "Reset counters" })
+    )
+
+    // An open popover is on screen: the press is not held back as it would
+    // be for a `workspace` panel whose aux tab is not the active one.
+    await waitFor(() =>
+      expect(backend.callsTo("extensions_panel_request")).toHaveLength(1)
+    )
+    expect(backend.lastCall("extensions_panel_request")?.args).toMatchObject({
+      key: "ext:acme.gpu:quick",
+      name: "reset",
+      context: { folderId: null, conversationId: null },
+    })
   })
 
   it("renders nothing while the switch is off", () => {

@@ -7,7 +7,10 @@
 //! - [`link`] — one relay: login, heartbeat, reconnect, data connections.
 //! - [`srn`] — Houflow registration and relay tokens.
 //! - [`srn_regions`] — Houflow's region config: built in, fetched, cached.
-//! - [`push`] — Web Push to the paired devices.
+//! - `srn_tickets` — Houflow pairing tickets: the account pairings of
+//!   the mobile app, checked against Houflow's keys and let in once.
+//! - [`push`] — Web Push to the paired devices, and the HouHub app's native
+//!   push through HouHub's gateway.
 //! - [`runtime`] — all of it together: links, pairing, approvals, devices,
 //!   status and events. One per process ([`runtime()`]).
 //! - `session` — one Device connection: handshake, approval, tunnel.
@@ -26,6 +29,7 @@ pub mod runtime;
 mod session;
 pub mod srn;
 pub mod srn_regions;
+mod srn_tickets;
 pub mod tunnel;
 
 use std::sync::atomic::{AtomicBool, Ordering};

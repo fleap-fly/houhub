@@ -5,6 +5,7 @@ pub mod codex_catalog;
 pub use houhub_core::commands::config_sync;
 pub use houhub_core::commands::conversation_ops;
 pub use houhub_core::commands::folders;
+pub mod inbox;
 pub use houhub_core::commands::logging;
 pub mod mcp;
 pub mod mcp_engine;

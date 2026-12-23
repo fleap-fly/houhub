@@ -31,8 +31,21 @@
 # database, no tauri. The relay is a web server (axum, tokio) but has no
 # database and no tauri.
 #
-# Checks the normal and build dependencies (not dev-dependencies) of every
-# target platform, so a macOS- or Windows-only edge is caught on Linux too.
+# The push gateway (`apps/houhub-push`) is released on its own like the relay
+# and reaches no other workspace package at all: it only seals tokens and
+# forwards ciphertext to APNs and FCM. No database, no tauri. Nothing depends
+# on it but the app's package, as a dev-dependency of its end-to-end tests
+# (`tests/push_e2e.rs`, which also drive the phone's `houhub-mobile-core`):
+# neither the desktop nor the server build contains the gateway or the
+# phone's core.
+#
+# The Device side of the relay protocol (`crates/houhub-relay-client`) is
+# linked into the mobile app (iOS, Android): it builds on the protocol crate
+# (and may use `houhub-base`) and reaches no other houhub crate, no web
+# server, no database and no tauri.
+#
+# Checks the normal and build dependencies (not dev-dependencies, but for who
+# may use the gateway) of every target platform, so a macOS- or Windows-only edge is caught on Linux too.
 # Only resolves the graph: nothing is compiled.
 #
 # Run from anywhere; CI runs it in the Linux `crates` cell.
@@ -46,7 +59,7 @@ mid='houhub(-core|-acp|-work|-harness|-personal-agent)? v'
 forbidden="^($mid|tauri|wry v|axum|sea-orm)"
 forbidden_with_sea_orm="^($mid|tauri|wry v|axum)"
 # Every houhub crate other than the relay's own two.
-other_houhub='houhub(-(base|protocol|db-schema|history|macros|extension|core|acp|work|harness|personal-agent|mcp|cli|computer-helper))? v'
+other_houhub='houhub(-(base|protocol|db-schema|history|macros|extension|core|acp|work|harness|personal-agent|mcp|cli|computer-helper|push))? v'
 
 status=0
 
@@ -75,6 +88,55 @@ done
 # The relay and its protocol crate.
 check houhub-relay-proto "^($other_houhub|tauri|wry v|axum|sea-orm|tokio)"
 check houhub-relay "^($other_houhub|tauri|wry v|sea-orm)"
+check houhub-relay-client "^(houhub(-(protocol|db-schema|history|macros|extension|core|acp|work|harness|personal-agent|mcp|cli|computer-helper|relay|push))? v|tauri|wry v|axum|sea-orm)"
+
+# The push gateway: no houhub package but itself (its own line starts the
+# tree), no tauri, no database.
+push_tree="$(cargo tree --locked -p houhub-push -e normal,build --target all --prefix none)"
+push_hits="$(grep -E '^(houhub|tauri|wry v|sea-orm)' <<<"$push_tree" | grep -v '^houhub-push v' | sort -u || true)"
+if [ -n "$push_hits" ]; then
+  echo "::error::houhub-push depends on crates it must not reach (see the workspace section of CLAUDE.md):"
+  echo "$push_hits"
+  status=1
+else
+  echo "houhub-push: ok"
+fi
+
+# Who depends on the gateway: through normal or build edges nobody; through a
+# dev edge only the app's package (its end-to-end tests). `-i … --depth 1`
+# lists the gateway and the packages that name it directly.
+push_rdeps="$(cargo tree --locked --workspace -i houhub-push -e normal,build --target all --prefix none --depth 1)"
+push_dev_rdeps="$(cargo tree --locked --workspace -i houhub-push -e normal,build,dev --target all --prefix none --depth 1)"
+push_users="$(grep -v '^houhub-push v' <<<"$push_rdeps" | sort -u || true)"
+push_dev_users="$(grep -Ev '^houhub(-push)? v' <<<"$push_dev_rdeps" | sort -u || true)"
+if [ -n "$push_users$push_dev_users" ]; then
+  echo "::error::only the app's package may depend on houhub-push, and only as a dev-dependency:"
+  printf '%s\n' "$push_users" "$push_dev_users" | grep -v '^$' | sort -u
+  status=1
+else
+  echo "houhub-push dependents: ok"
+fi
+
+# The desktop build (default features) contains neither the gateway nor the
+# phone's core; the server build is checked with its tauri check below.
+desktop_tree="$(cargo tree --locked -p houhub -e normal,build --target all --prefix none)"
+desktop_hits="$(grep -E '^houhub-(push|mobile-core) v' <<<"$desktop_tree" | sort -u || true)"
+if [ -n "$desktop_hits" ]; then
+  echo "::error::the desktop build (houhub) contains test-only packages:"
+  echo "$desktop_hits"
+  status=1
+else
+  echo "houhub (desktop build): ok"
+fi
+
+# The mobile app (`apps/houhub-mobile`, a Tauri app of its own) and its core
+# (`crates/houhub-mobile-core`, the loopback proxy, free of Tauri so the
+# crates cell tests it) reach no houhub crate but the relay's device side
+# (`houhub-relay-client`, `houhub-relay-proto`): the app shows each computer's
+# own page and never links the computer's code (nor the relay server's).
+mobile_other_houhub='houhub(-(base|protocol|db-schema|history|macros|extension|core|acp|work|harness|personal-agent|mcp|cli|computer-helper|relay|push))? v'
+check houhub-mobile-core "^($mobile_other_houhub|tauri|wry v|axum|sea-orm)"
+check houhub-mobile "^($mobile_other_houhub|axum|sea-orm)"
 
 # The middle layer: no edge upward or sideways. Each pattern is what the
 # crate must not reach (its own line in `cargo tree` starts the tree, so the
@@ -85,11 +147,12 @@ check houhub-work '^houhub(-harness|-personal-agent)? v'
 check houhub-harness '^houhub(-work|-personal-agent)? v'
 check houhub-personal-agent '^houhub(-harness)? v'
 
-# The server build: no tauri anywhere in it.
+# The server build: no tauri anywhere in it, nor the test-only push gateway
+# and phone core.
 server_tree="$(cargo tree --locked -p houhub --no-default-features --features server-bin -e normal,build --target all --prefix none)"
-tauri_hits="$(grep -E '^(tauri|wry v)' <<<"$server_tree" | sort -u || true)"
+tauri_hits="$(grep -E '^(tauri|wry v|houhub-push v|houhub-mobile-core v)' <<<"$server_tree" | sort -u || true)"
 if [ -n "$tauri_hits" ]; then
-  echo "::error::the server build (houhub --no-default-features --features server-bin) contains the desktop runtime:"
+  echo "::error::the server build (houhub --no-default-features --features server-bin) contains the desktop runtime or test-only packages:"
   echo "$tauri_hits"
   status=1
 else

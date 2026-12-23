@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import type { ComposerAgentPicker } from "@/components/chat/settings-agent-rail"
 import { getAgentLabel } from "@/lib/custom-agents"
 import { isDesktop } from "@/lib/platform"
 import Image from "next/image"
@@ -202,7 +203,8 @@ import { useComposerChromeFocus } from "@/components/chat/composer/use-composer-
 import {
   composerBoxMinHeight,
   composerEditableMinHeight,
-} from "@/components/chat/composer/composer-sizing"
+} from "@/components/chat/composer/composer-floor"
+import { COMPOSER_EDITOR_MAX_HEIGHT } from "@/components/chat/composer/composer-sizing"
 import {
   buildKnownInvocations,
   commandInvocationToken,
@@ -312,6 +314,12 @@ interface MessageInputProps {
    */
   isAdmitting?: boolean
   conversationId?: number | null
+  /**
+   * Upstream 0.57.0 renders the agent entry inside the session-settings
+   * picker; the fork keeps its own selectors, so this is accepted (the
+   * call sites pass it) and unused.
+   */
+  agentPicker?: ComposerAgentPicker | null
   onEnqueue?: (draft: PromptDraft, modeId: string | null) => void
   /** Id of the queue item being edited — the stable key for (re)hydration, so
    *  switching between two items with identical display text still reloads. */
@@ -3513,7 +3521,7 @@ export function MessageInput({
   const showDragActive = isDragActive && !disabled
 
   // The box's floor and the editable area's are two halves of one number — see
-  // composer-sizing.ts for the arithmetic and for why stating both is what
+  // composer-floor.ts for the arithmetic and for why stating both is what
   // keeps the layout off free-space distribution (#746).
   const boxMinHeight = composerBoxMinHeight(tall)
   const editableMinHeight = composerEditableMinHeight(tall, hasImageAttachments)
@@ -4065,7 +4073,13 @@ export function MessageInput({
                 // collapses it to 0px there and strands the action row at the
                 // top of the box (#746). `editableMinHeight` states its floor
                 // (see above); RichComposer explains the basis.
-                className={cn("grow", editableMinHeight)}
+                // The ceiling sits on the editor, never on the box: a cap on
+                // the box would clip the text instead of scrolling it.
+                className={cn(
+                  "grow",
+                  editableMinHeight,
+                  COMPOSER_EDITOR_MAX_HEIGHT
+                )}
               />
               <div className="flex shrink-0 items-end justify-between gap-1 px-2 pb-2">
                 <div className="flex min-w-0 items-end gap-1">

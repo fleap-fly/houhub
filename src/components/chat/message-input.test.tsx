@@ -217,7 +217,7 @@ import { MessageInput } from "./message-input"
 import {
   composerBoxMinHeight,
   composerEditableMinHeight,
-} from "./composer/composer-sizing"
+} from "./composer/composer-floor"
 
 const CAPS: PromptCapabilitiesInfo = {
   image: true,

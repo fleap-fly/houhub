@@ -1,0 +1,4 @@
+/* Permission prompts; the English text is also in Info.ios.plist. */
+"NSCameraUsageDescription" = "HouHub 需要扫描电脑上显示的配对二维码来添加这台电脑。";
+"NSLocalNetworkUsageDescription" = "HouHub 通过局域网连接你电脑上的 HouHub。";
+"NSPhotoLibraryAddUsageDescription" = "HouHub 会把你选择保存的图片存入照片图库。";
