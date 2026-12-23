@@ -702,7 +702,7 @@ mod tests {
                 LegacyServer {
                     id: "8a7b6c5d-4e3f-4a1b-8c2d-0e1f2a3b4c5d".into(),
                     name: "家里的 Mac".into(),
-                    address: "https://houhub.example.org".into(),
+                    address: "https://codeg.example.org".into(),
                 },
             ]
         );
