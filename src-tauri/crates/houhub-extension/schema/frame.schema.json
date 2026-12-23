@@ -206,7 +206,10 @@
           "description": "Minor version; grows as methods and fields are added."
         }
       },
-      "required": ["major", "minor"],
+      "required": [
+        "major",
+        "minor"
+      ],
       "description": "A host API version: major and minor."
     },
     "EmptyResult": {
@@ -228,7 +231,10 @@
           "description": "Structured detail, where the failing method documents one."
         }
       },
-      "required": ["code", "message"],
+      "required": [
+        "code",
+        "message"
+      ],
       "description": "A failed call, as it travels between the host and an extension, an iframe\npanel, the CLI or the frontend: the JSON-RPC 2.0 error object.\n\n`message` is for people (developers reading logs, a toast); programs branch\non `code` and, where a method documents it, on `data`.\n\nNever put a secret, a credential or a launch token into `message` or\n`data`: both reach extension code and logs. Local paths are fine."
     },
     "FileViewerDocument": {
@@ -253,7 +259,12 @@
           "description": "Whether the viewer may write (its declaration says `writable` and the\nfile is not read-only)."
         }
       },
-      "required": ["path", "content", "revision", "writable"],
+      "required": [
+        "path",
+        "content",
+        "revision",
+        "writable"
+      ],
       "description": "The file a viewer shows, as the editor buffer has it now."
     },
     "FileViewerReadParams": {
@@ -279,7 +290,10 @@
           "default": false
         }
       },
-      "required": ["content", "baseRevision"],
+      "required": [
+        "content",
+        "baseRevision"
+      ],
       "description": "Params of `fileViewer/write`."
     },
     "FileViewerWriteResult": {
@@ -292,7 +306,9 @@
           "description": "The buffer's new revision."
         }
       },
-      "required": ["revision"],
+      "required": [
+        "revision"
+      ],
       "description": "Result of `fileViewer/write`."
     },
     "FrameActionParams": {
@@ -303,7 +319,9 @@
           "description": "The action's `id` in the manifest."
         }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "Params of `frame/action` (API 1.3): the user clicked the page header\naction `id` (one without `command`) of the panel this frame shows as a\npage."
     },
     "FrameBootstrap": {
@@ -320,7 +338,10 @@
           "description": "A one-time credential: send it in the hello message. It works once,\nfor this iframe only."
         }
       },
-      "required": ["version", "credential"],
+      "required": [
+        "version",
+        "credential"
+      ],
       "description": "What the host injects into the panel's document, as JSON in\n`<script type=\"application/json\" id=\"houhub-frame-bootstrap\">`."
     },
     "FrameContext": {
@@ -368,7 +389,10 @@
           "description": "What the panel was last launched with (`ui/launchPanel`,\n`houhub.launchPanel`), if it was. Each launch has a new `id`: act on\nan `id` once, however often it comes again."
         }
       },
-      "required": ["theme", "locale"],
+      "required": [
+        "theme",
+        "locale"
+      ],
       "description": "What the panel is shown in: the params of `frame/context`, and part of\n`frame/ready`."
     },
     "FrameConversation": {
@@ -379,11 +403,16 @@
           "description": "The conversation's id."
         },
         "title": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Its title, once it has one."
         }
       },
-      "required": ["conversationId"],
+      "required": [
+        "conversationId"
+      ],
       "description": "A conversation, as a frame sees it."
     },
     "FrameFont": {
@@ -398,7 +427,10 @@
           "description": "The font's Latin subset (variable weight) as a\n`data:font/woff2;base64,…` URL."
         }
       },
-      "required": ["family", "data"],
+      "required": [
+        "family",
+        "data"
+      ],
       "description": "One of HouHub's built-in interface fonts, for the panel to register."
     },
     "FrameLaunch": {
@@ -412,7 +444,10 @@
           "description": "The `launch` value, as the caller sent it."
         }
       },
-      "required": ["id", "data"],
+      "required": [
+        "id",
+        "data"
+      ],
       "description": "A launch of the panel: the `launch` value of `ui/launchPanel` or\n`houhub.launchPanel`."
     },
     "FrameReadyParams": {
@@ -446,7 +481,14 @@
           "description": "The panel's context."
         }
       },
-      "required": ["api", "instance", "panel", "frameId", "methods", "context"],
+      "required": [
+        "api",
+        "instance",
+        "panel",
+        "frameId",
+        "methods",
+        "context"
+      ],
       "description": "Params of `frame/ready`: the port is accepted."
     },
     "FrameRequestParams": {
@@ -460,7 +502,9 @@
           "description": "The request's input."
         }
       },
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "description": "Params of `frame/request`: `houhub.request(name, input)` in the frame.\nThe host forwards it to the extension's process as `panel/request` for\nthis panel; the process's result (or error) is the response."
     },
     "FrameResizeParams": {
@@ -474,7 +518,9 @@
           "maximum": 10000
         }
       },
-      "required": ["height"],
+      "required": [
+        "height"
+      ],
       "description": "Params of `frame/resize`: the height the frame's content needs."
     },
     "FrameRevokeReason": {
@@ -505,7 +551,9 @@
           "description": "Why."
         }
       },
-      "required": ["reason"],
+      "required": [
+        "reason"
+      ],
       "description": "Params of `frame/revoked`: the port is about to close; calls on it fail\nfrom now on."
     },
     "FrameTheme": {
@@ -523,7 +571,10 @@
           "description": "HouHub's CSS custom properties and their current values, e.g.\n`{\"--background\": \"oklch(1 0 0)\"}`. Includes `--font-sans` (the\ninterface font) and, only while HouHub shows a workspace background,\n`--ws-surface-alpha` (the panels' opacity, 0–1)."
         },
         "zoom": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint16",
           "minimum": 80,
           "maximum": 300,
@@ -541,7 +592,10 @@
           "description": "The interface font's file, when it is one of HouHub's built-in fonts\n(the panel cannot load HouHub's copy itself). Register it under its\n`family` with `FontFace` (the SDK's `applyTheme` does), and\n`--font-sans` uses it. Absent when the interface font is a system or\nuser-installed one (the panel has it already), and from older HouHub\nversions."
         }
       },
-      "required": ["mode", "variables"],
+      "required": [
+        "mode",
+        "variables"
+      ],
       "description": "HouHub's theme, for the panel to match."
     },
     "FrameWindowMessage": {
@@ -564,7 +618,11 @@
               "description": "The bootstrap's credential."
             }
           },
-          "required": ["type", "version", "credential"],
+          "required": [
+            "type",
+            "version",
+            "credential"
+          ],
           "description": "Hands the host one end of a `MessageChannel` (transferred with the\nmessage) and proves which iframe it comes from."
         }
       ],
@@ -586,7 +644,11 @@
           "description": "Its absolute path on the backend's machine."
         }
       },
-      "required": ["folderId", "name", "path"],
+      "required": [
+        "folderId",
+        "name",
+        "path"
+      ],
       "description": "A workspace folder, as a frame sees it."
     },
     "InstanceId": {
@@ -616,7 +678,9 @@
           "description": "Handed to an iframe panel as `FrameContext.launch.data` (at most\n4096 bytes as JSON): in `frame/ready` when the panel opens, in a\n`frame/context` when it is open already."
         }
       },
-      "required": ["panel"],
+      "required": [
+        "panel"
+      ],
       "description": "Params of `ui/launchPanel` (and of the declarative action\n`houhub.launchPanel`)."
     },
     "Message": {
@@ -649,7 +713,10 @@
           "description": "The params: an object; may be left out when the method takes none."
         }
       },
-      "required": ["jsonrpc", "method"],
+      "required": [
+        "jsonrpc",
+        "method"
+      ],
       "description": "A notification: a call without an `id`, which gets no response."
     },
     "OpenTargetKind": {
@@ -684,7 +751,10 @@
           "description": "Its id (`conversationId`, `taskId` or `folderId`)."
         }
       },
-      "required": ["kind", "id"],
+      "required": [
+        "kind",
+        "id"
+      ],
       "description": "Params of `ui/open`."
     },
     "OpenUrlParams": {
@@ -695,7 +765,9 @@
           "description": "The address: `http:`, `https:`, `mailto:` or `tel:`. HouHub shows it in\nfull and asks the user first, unless they always allow its web site\nfor this extension (`mailto:` and `tel:` are asked every time). Other\nschemes are refused."
         }
       },
-      "required": ["url"],
+      "required": [
+        "url"
+      ],
       "description": "Params of `ui/openUrl`."
     },
     "OpenUrlResult": {
@@ -706,7 +778,9 @@
           "description": "`true` when it was opened; `false` when the user said no, or a newer\n`ui/openUrl` from the same frame took the question's place."
         }
       },
-      "required": ["opened"],
+      "required": [
+        "opened"
+      ],
       "description": "Result of `ui/openUrl`."
     },
     "PanelPlacement": {
@@ -755,7 +829,11 @@
           "description": "API 1.4, extension → host calls only: the `id` of the `hook/run`\nrequest this call is made on behalf of, when it is made while that\nhook's handler runs. Meaningful only from a process whose `initialize`\nanswer set `hookScopedCalls`: HouHub then holds a call to the hook rule\n(`crate::api`, \"When a method may be called\") only while the\n`hook/run` it names is unanswered, so a call made elsewhere in the\nprocess meanwhile (an event handler, a command) is not. A member of\nthe envelope rather than of `params`, so no method's params change."
         }
       },
-      "required": ["jsonrpc", "id", "method"],
+      "required": [
+        "jsonrpc",
+        "id",
+        "method"
+      ],
       "description": "A request: a call that gets exactly one response with the same `id`."
     },
     "RequestId": {
@@ -787,7 +865,11 @@
             },
             "result": true
           },
-          "required": ["jsonrpc", "id", "result"]
+          "required": [
+            "jsonrpc",
+            "id",
+            "result"
+          ]
         },
         {
           "type": "object",
@@ -810,7 +892,11 @@
               "$ref": "#/$defs/ExtError"
             }
           },
-          "required": ["jsonrpc", "id", "error"]
+          "required": [
+            "jsonrpc",
+            "id",
+            "error"
+          ]
         }
       ]
     },
@@ -822,21 +908,32 @@
           "description": "The action's `id` in the panel's `actions`."
         },
         "badge": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint32",
           "minimum": 0,
           "description": "The count shown on the button (more than 99 shows `99+`); `0` or\n`null` removes it."
         },
         "disabled": {
-          "type": ["boolean", "null"],
+          "type": [
+            "boolean",
+            "null"
+          ],
           "description": "Whether the button is disabled."
         },
         "busy": {
-          "type": ["boolean", "null"],
+          "type": [
+            "boolean",
+            "null"
+          ],
           "description": "Whether the button shows a spinner in place of its icon (and cannot\nbe clicked)."
         }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "Params of `ui/setPageAction` (API 1.3): the state of one of the page's\nheader actions. A field left out keeps its value; every action starts\nwith no badge, enabled and not busy, and starts so again when the frame\nis rebuilt or closed."
     },
     "ThemeMode": {

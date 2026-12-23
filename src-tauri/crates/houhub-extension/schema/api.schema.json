@@ -15,7 +15,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/ListConversationsParams"
@@ -32,7 +35,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/GetConversationParams"
@@ -49,7 +55,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/ListMessagesParams"
@@ -66,7 +75,10 @@
       "sideEffects": true,
       "allowedInHook": false,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/CreateConversationParams"
@@ -83,7 +95,10 @@
       "sideEffects": true,
       "allowedInHook": false,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/SendPromptParams"
@@ -100,7 +115,10 @@
       "sideEffects": true,
       "allowedInHook": false,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/CancelConversationParams"
@@ -117,7 +135,9 @@
       "sideEffects": true,
       "allowedInHook": false,
       "allowedInMigration": false,
-      "surfaces": ["process"],
+      "surfaces": [
+        "process"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/RespondPermissionParams"
@@ -134,7 +154,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/ListFoldersParams"
@@ -151,7 +174,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/GetFolderParams"
@@ -168,7 +194,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/GitStatusParams"
@@ -185,7 +214,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/GitHeadParams"
@@ -202,7 +234,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/ListTasksParams"
@@ -219,7 +254,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/GetTaskParams"
@@ -236,7 +274,10 @@
       "sideEffects": true,
       "allowedInHook": false,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/CreateTaskParams"
@@ -253,7 +294,10 @@
       "sideEffects": true,
       "allowedInHook": false,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/StartTaskParams"
@@ -270,7 +314,10 @@
       "sideEffects": true,
       "allowedInHook": false,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/CancelTaskParams"
@@ -287,7 +334,10 @@
       "sideEffects": true,
       "allowedInHook": false,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/AddTaskNoteParams"
@@ -304,7 +354,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/ListAutomationsParams"
@@ -321,7 +374,10 @@
       "sideEffects": true,
       "allowedInHook": false,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/CreateAutomationParams"
@@ -338,7 +394,10 @@
       "sideEffects": true,
       "allowedInHook": false,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/RunAutomationParams"
@@ -355,7 +414,10 @@
       "sideEffects": true,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/SystemNotificationParams"
@@ -372,7 +434,10 @@
       "sideEffects": true,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/ToastParams"
@@ -389,7 +454,10 @@
       "sideEffects": true,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/ChannelMessageParams"
@@ -406,7 +474,10 @@
       "sideEffects": true,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/OpenPanelParams"
@@ -423,7 +494,9 @@
       "sideEffects": true,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process"],
+      "surfaces": [
+        "process"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/PanelPost"
@@ -437,7 +510,9 @@
       "sideEffects": true,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process"],
+      "surfaces": [
+        "process"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/StatusBarItemUpdate"
@@ -451,7 +526,9 @@
       "sideEffects": true,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process"],
+      "surfaces": [
+        "process"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/NavBadgeUpdate"
@@ -465,7 +542,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/StorageGetParams"
@@ -482,7 +562,10 @@
       "sideEffects": true,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/StorageSetParams"
@@ -499,7 +582,10 @@
       "sideEffects": true,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/StorageDeleteParams"
@@ -516,7 +602,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/StorageKeysParams"
@@ -533,7 +622,9 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": true,
-      "surfaces": ["process"],
+      "surfaces": [
+        "process"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/SettingsGetParams"
@@ -550,7 +641,9 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process"],
+      "surfaces": [
+        "process"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/SecretGetParams"
@@ -567,7 +660,9 @@
       "sideEffects": true,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process"],
+      "surfaces": [
+        "process"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/SecretSetParams"
@@ -584,7 +679,9 @@
       "sideEffects": true,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process"],
+      "surfaces": [
+        "process"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/SecretDeleteParams"
@@ -601,7 +698,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/ListAgentsParams"
@@ -618,7 +718,10 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": false,
-      "surfaces": ["process", "frame"],
+      "surfaces": [
+        "process",
+        "frame"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/UsageSummaryParams"
@@ -635,7 +738,9 @@
       "sideEffects": false,
       "allowedInHook": true,
       "allowedInMigration": true,
-      "surfaces": ["process"],
+      "surfaces": [
+        "process"
+      ],
       "since": 0,
       "params": {
         "$ref": "#/$defs/LogParams"
@@ -649,7 +754,9 @@
       "sideEffects": true,
       "allowedInHook": false,
       "allowedInMigration": false,
-      "surfaces": ["process"],
+      "surfaces": [
+        "process"
+      ],
       "since": 1,
       "params": {
         "$ref": "#/$defs/AppendTimelineItemParams"
@@ -666,7 +773,9 @@
       "sideEffects": true,
       "allowedInHook": false,
       "allowedInMigration": false,
-      "surfaces": ["process"],
+      "surfaces": [
+        "process"
+      ],
       "since": 1,
       "params": {
         "$ref": "#/$defs/RemoveTimelineItemParams"
@@ -742,7 +851,10 @@
           "description": "The note."
         }
       },
-      "required": ["id", "text"],
+      "required": [
+        "id",
+        "text"
+      ],
       "description": "Params of `tasks/addNote`: a note for the next run of a task waiting to\nrun again (to do, or queued). The next run gives it to the agent."
     },
     "AgentList": {
@@ -756,7 +868,9 @@
           "description": "The agents, in the order the user arranged them."
         }
       },
-      "required": ["agents"],
+      "required": [
+        "agents"
+      ],
       "description": "Result of `agents/list`."
     },
     "AgentModel": {
@@ -771,7 +885,10 @@
           "description": "Its display name."
         }
       },
-      "required": ["id", "name"],
+      "required": [
+        "id",
+        "name"
+      ],
       "description": "A model an agent offers."
     },
     "AgentSummary": {
@@ -794,7 +911,10 @@
           "description": "Whether the user has it enabled."
         },
         "version": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The installed version, when known."
         },
         "extension": {
@@ -816,7 +936,13 @@
           "description": "The models HouHub knows the agent offers (from its sessions so far);\nempty when it has not seen any yet."
         }
       },
-      "required": ["agent", "name", "available", "enabled", "models"],
+      "required": [
+        "agent",
+        "name",
+        "available",
+        "enabled",
+        "models"
+      ],
       "description": "An agent HouHub can run."
     },
     "AppendTimelineItemParams": {
@@ -838,7 +964,12 @@
           "description": "What the renderer shows: the declarative spec's state, or the frame\npanel's input. At most 64 KiB of JSON."
         }
       },
-      "required": ["conversationId", "kind", "id", "data"],
+      "required": [
+        "conversationId",
+        "kind",
+        "id",
+        "data"
+      ],
       "description": "Params of `conversations/appendTimelineItem`."
     },
     "AppendTimelineItemResult": {
@@ -849,7 +980,9 @@
           "description": "`true` when the item is new, `false` when an existing one was\nreplaced."
         }
       },
-      "required": ["created"],
+      "required": [
+        "created"
+      ],
       "description": "Result of `conversations/appendTimelineItem`."
     },
     "Automation": {
@@ -872,7 +1005,10 @@
           "description": "How it is triggered."
         },
         "cron": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Its cron expression (trigger `schedule`)."
         },
         "timezone": {
@@ -880,7 +1016,10 @@
           "description": "The IANA time zone its cron expression is read in."
         },
         "nextRunAt": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "int64",
           "description": "When it runs next (Unix epoch milliseconds), when scheduled."
         },
@@ -889,7 +1028,10 @@
           "description": "The agent each run uses."
         },
         "folderId": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The workspace folder each run works in."
         },
         "isolation": {
@@ -897,11 +1039,17 @@
           "description": "Whether each run gets its own git worktree."
         },
         "branch": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The branch runs start from, when set."
         },
         "lastRunAt": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "int64",
           "description": "When it last ran (Unix epoch milliseconds)."
         },
@@ -917,7 +1065,10 @@
           "description": "How its last run ended, or `running`."
         },
         "lastRunConversationId": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The conversation of its last run."
         },
         "createdAt": {
@@ -970,7 +1121,9 @@
           "description": "The automations."
         }
       },
-      "required": ["automations"],
+      "required": [
+        "automations"
+      ],
       "description": "Result of `automations/list`."
     },
     "AutomationRunStatus": {
@@ -1011,11 +1164,16 @@
           "description": "A five-field cron expression, e.g. `0 9 * * 1-5`."
         },
         "timezone": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The IANA time zone it is read in; omitted = the backend's."
         }
       },
-      "required": ["cron"],
+      "required": [
+        "cron"
+      ],
       "description": "When a scheduled automation runs."
     },
     "AutomationTrigger": {
@@ -1041,7 +1199,9 @@
           "description": "The conversation's id."
         }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "Params of `conversations/cancel`."
     },
     "CancelConversationResult": {
@@ -1052,7 +1212,9 @@
           "description": "`true` when a running turn was cancelled; `false` when none was\nrunning."
         }
       },
-      "required": ["cancelled"],
+      "required": [
+        "cancelled"
+      ],
       "description": "Result of `conversations/cancel`."
     },
     "CancelTaskParams": {
@@ -1063,11 +1225,16 @@
           "description": "The task's id."
         },
         "reason": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Why, shown on the task."
         }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "Params of `tasks/cancel`."
     },
     "ChannelMessageParams": {
@@ -1079,11 +1246,16 @@
           "maxLength": 4000
         },
         "channelId": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The channel to send to; omitted = every channel the user enabled."
         }
       },
-      "required": ["text"],
+      "required": [
+        "text"
+      ],
       "description": "Params of `notify/channel`."
     },
     "CommandRef": {
@@ -1097,7 +1269,9 @@
           "description": "Arguments passed to `command/invoke`."
         }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "One of the extension's commands, with arguments."
     },
     "Conversation": {
@@ -1112,7 +1286,10 @@
           "description": "The workspace folder it belongs to."
         },
         "title": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Its title, once it has one."
         },
         "agent": {
@@ -1128,11 +1305,17 @@
           "description": "What kind of conversation it is."
         },
         "model": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The model it last ran with, when known."
         },
         "gitBranch": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The git branch it started on, when the folder is a repository."
         },
         "messageCount": {
@@ -1142,7 +1325,10 @@
           "description": "How many messages it has."
         },
         "parentId": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The conversation it is nested under (a delegated sub-session, or a\nquestion asked about another conversation)."
         },
         "createdAt": {
@@ -1219,11 +1405,16 @@
           "description": "The conversations, most recently updated first."
         },
         "nextCursor": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Pass it as `cursor` for the next page; absent on the last page."
         }
       },
-      "required": ["conversations"],
+      "required": [
+        "conversations"
+      ],
       "description": "One page of `conversations/list`."
     },
     "ConversationMessage": {
@@ -1243,12 +1434,18 @@
           "description": "When it started (Unix epoch milliseconds)."
         },
         "completedAt": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "int64",
           "description": "When it finished, when known (Unix epoch milliseconds)."
         },
         "model": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The model that wrote it (assistant messages)."
         },
         "usage": {
@@ -1263,7 +1460,10 @@
           "description": "Its token usage, when the agent reported it."
         },
         "durationMs": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0,
           "description": "How long it took to generate, in milliseconds, when known."
@@ -1284,7 +1484,13 @@
           "description": "Whether the host cut this message's text to fit the protocol's message\nlimit: its text, thinking and error blocks and tool previews share\n1 MB, and `text` is cut to 1 MB on its own (both on character\nboundaries). The 16 KB cut of each tool preview alone does not set it."
         }
       },
-      "required": ["id", "role", "timestamp", "text", "blocks"],
+      "required": [
+        "id",
+        "role",
+        "timestamp",
+        "text",
+        "blocks"
+      ],
       "description": "One message (a turn) of a conversation."
     },
     "ConversationStatus": {
@@ -1328,7 +1534,10 @@
           "description": "The agent each run uses."
         },
         "folderId": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The workspace folder each run works in."
         },
         "schedule": {
@@ -1354,23 +1563,39 @@
           "description": "Where runs work; omitted = `worktree`, a fresh git worktree per run\n(the folder must be a git repository; use `shared` otherwise)."
         },
         "branch": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The branch runs start from; omitted = the folder's current branch."
         },
         "enabled": {
-          "type": ["boolean", "null"],
+          "type": [
+            "boolean",
+            "null"
+          ],
           "description": "Whether the schedule starts active; omitted = `true`."
         },
         "model": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The model, as the agent names it; omitted = the default."
         },
         "mode": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The agent mode; omitted = the default."
         }
       },
-      "required": ["name", "prompt", "agent"],
+      "required": [
+        "name",
+        "prompt",
+        "agent"
+      ],
       "description": "Params of `automations/create`."
     },
     "CreateConversationParams": {
@@ -1385,19 +1610,31 @@
           "description": "The agent's id: `claude_code`, `codex`, … or `custom:<id>` (see\n`agents/list`)."
         },
         "model": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The model to run, as the agent names it; omitted = the agent's\ndefault."
         },
         "mode": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The agent mode to run in (e.g. `plan`); omitted = the agent's default."
         },
         "title": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "A title; omitted = HouHub titles it from the first prompt."
         }
       },
-      "required": ["folderId", "agent"],
+      "required": [
+        "folderId",
+        "agent"
+      ],
       "description": "Params of `conversations/create`."
     },
     "CreateConversationResult": {
@@ -1408,7 +1645,9 @@
           "description": "The new conversation's id."
         }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "Result of `conversations/create`."
     },
     "CreateTaskParams": {
@@ -1427,19 +1666,31 @@
           "description": "Its work order: the prompt the agent gets."
         },
         "agent": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The agent to run it with; omitted = the folder's task settings."
         },
         "model": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The model, as the agent names it; omitted = the default."
         },
         "mode": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The agent mode; omitted = the default."
         },
         "baseBranch": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The branch its worktree starts from and its work lands on; omitted =\nwhatever the folder has checked out when the task starts."
         },
         "source": {
@@ -1454,7 +1705,10 @@
           "description": "What the task is about (an issue in another system), shown on its\ncard and detail and named in the pull request its delivery opens.\nHouHub records which extension created the task either way\n(`Task.createdBy`)."
         },
         "branchHint": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The start of its work branch's name, at most 80 characters, only\nASCII letters, digits, `.`, `_`, `/` and `-`, and valid in a git\nbranch name. HouHub appends `-` and six random characters\n(`WEB-142-fix-login-k3x9qa`), drawn once and kept, so another HouHub\nhandling the same issue is very unlikely to push the same branch.\nThe name used\nis `Task.workBranch`. Omitted = `task/<id>`.",
           "minLength": 1,
           "maxLength": 80
@@ -1471,7 +1725,11 @@
           "description": "What its work order produces; omitted = `changes`. A `report` task's\nagent is told to answer in its reply and not to commit."
         }
       },
-      "required": ["folderId", "title", "prompt"],
+      "required": [
+        "folderId",
+        "title",
+        "prompt"
+      ],
       "description": "Params of `tasks/create`. The task lands in the to-do column; call\n`tasks/start` to run it."
     },
     "DeleteResult": {
@@ -1482,7 +1740,9 @@
           "description": "`true` when the entry existed and is gone now; `false` when there was\nnothing to delete."
         }
       },
-      "required": ["deleted"],
+      "required": [
+        "deleted"
+      ],
       "description": "Whether a delete found something to delete."
     },
     "EmptyResult": {
@@ -1511,19 +1771,31 @@
           "description": "The directory's absolute path."
         },
         "alias": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The display name the user gave it, when set."
         },
         "gitBranch": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The git branch HouHub last saw checked out; use `git/head` for the\ncurrent one."
         },
         "parentId": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "For a worktree folder, the folder of the repository it was created\nfrom."
         },
         "defaultAgent": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The agent new conversations in it use by default, when set."
         },
         "lastOpenedAt": {
@@ -1532,7 +1804,12 @@
           "description": "When it was last opened (Unix epoch milliseconds)."
         }
       },
-      "required": ["id", "name", "path", "lastOpenedAt"],
+      "required": [
+        "id",
+        "name",
+        "path",
+        "lastOpenedAt"
+      ],
       "description": "A workspace folder: a directory on the machine HouHub's backend runs on."
     },
     "FolderList": {
@@ -1546,7 +1823,9 @@
           "description": "The open folders, in the sidebar's order. Worktree folders follow the\nrepository they were created from."
         }
       },
-      "required": ["folders"],
+      "required": [
+        "folders"
+      ],
       "description": "Result of `folders/list`."
     },
     "GetConversationParams": {
@@ -1557,7 +1836,9 @@
           "description": "The conversation's id."
         }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "Params of `conversations/get`."
     },
     "GetFolderParams": {
@@ -1568,7 +1849,9 @@
           "description": "The folder's id."
         }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "Params of `folders/get`."
     },
     "GetTaskParams": {
@@ -1579,7 +1862,9 @@
           "description": "The task's id."
         }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "Params of `tasks/get`."
     },
     "GitHead": {
@@ -1590,7 +1875,10 @@
           "description": "Whether the folder is a git work tree."
         },
         "branch": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The checked-out branch (also right after `git init`, before the first\ncommit); absent when detached or not a repository."
         },
         "detached": {
@@ -1598,11 +1886,17 @@
           "description": "Whether HEAD points at a commit rather than a branch."
         },
         "shortSha": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The short hash of the detached commit, when there is one."
         }
       },
-      "required": ["isRepo", "detached"],
+      "required": [
+        "isRepo",
+        "detached"
+      ],
       "description": "Result of `git/head`: what the folder's work tree has checked out."
     },
     "GitHeadParams": {
@@ -1613,7 +1907,9 @@
           "description": "The folder's id."
         }
       },
-      "required": ["folderId"],
+      "required": [
+        "folderId"
+      ],
       "description": "Params of `git/head`."
     },
     "GitStatusEntry": {
@@ -1628,7 +1924,10 @@
           "description": "git's two-letter porcelain status with surrounding spaces trimmed:\n`M`, `A`, `D`, `R`, `??`, `MM`, `AM`, …"
         }
       },
-      "required": ["path", "status"],
+      "required": [
+        "path",
+        "status"
+      ],
       "description": "One changed or untracked file."
     },
     "GitStatusParams": {
@@ -1639,7 +1938,9 @@
           "description": "The folder's id."
         }
       },
-      "required": ["folderId"],
+      "required": [
+        "folderId"
+      ],
       "description": "Params of `git/status`."
     },
     "GitStatusResult": {
@@ -1661,7 +1962,11 @@
           "description": "API 1.4: whether the work tree has more changed and untracked files\nthan the 10,000 in `entries` (the rest are left out)."
         }
       },
-      "required": ["isRepo", "entries", "truncated"],
+      "required": [
+        "isRepo",
+        "entries",
+        "truncated"
+      ],
       "description": "Result of `git/status`."
     },
     "InstanceId": {
@@ -1687,18 +1992,27 @@
       "type": "object",
       "properties": {
         "folderId": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Only conversations of this workspace folder."
         },
         "limit": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint32",
           "minimum": 1,
           "description": "Page size, 1 to 200 (default 50).",
           "maximum": 200
         },
         "cursor": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The `nextCursor` of the previous page; omit for the first page."
         }
       },
@@ -1716,25 +2030,36 @@
           "description": "The conversation's id."
         },
         "limit": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint32",
           "minimum": 1,
           "description": "Page size, 1 to 200 (default 50).",
           "maximum": 200
         },
         "cursor": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The `nextCursor` of the previous page; omit for the newest page."
         }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "Params of `conversations/messages`."
     },
     "ListTasksParams": {
       "type": "object",
       "properties": {
         "folderId": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Only the tasks of this workspace folder."
         },
         "includeArchived": {
@@ -1742,14 +2067,20 @@
           "description": "Also list archived tasks (default: no)."
         },
         "limit": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint32",
           "minimum": 1,
           "description": "Page size, 1 to 200 (default 50).",
           "maximum": 200
         },
         "cursor": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The `nextCursor` of the previous page; omit for the first page."
         }
       },
@@ -1800,7 +2131,10 @@
           "description": "Structured detail, logged as JSON next to the message."
         }
       },
-      "required": ["level", "message"],
+      "required": [
+        "level",
+        "message"
+      ],
       "description": "Params of the `log` notification."
     },
     "MessageBlock": {
@@ -1817,7 +2151,10 @@
               "description": "The text."
             }
           },
-          "required": ["kind", "text"],
+          "required": [
+            "kind",
+            "text"
+          ],
           "description": "Text."
         },
         {
@@ -1832,7 +2169,10 @@
               "description": "The reasoning text."
             }
           },
-          "required": ["kind", "text"],
+          "required": [
+            "kind",
+            "text"
+          ],
           "description": "The agent's reasoning."
         },
         {
@@ -1847,11 +2187,17 @@
               "description": "The image's MIME type."
             },
             "uri": {
-              "type": ["string", "null"],
+              "type": [
+                "string",
+                "null"
+              ],
               "description": "Where it came from, when it has a URI."
             }
           },
-          "required": ["kind", "mimeType"],
+          "required": [
+            "kind",
+            "mimeType"
+          ],
           "description": "An image. Its bytes are not included."
         },
         {
@@ -1862,7 +2208,10 @@
               "const": "toolUse"
             },
             "toolUseId": {
-              "type": ["string", "null"],
+              "type": [
+                "string",
+                "null"
+              ],
               "description": "The agent's id for the call."
             },
             "toolName": {
@@ -1870,15 +2219,24 @@
               "description": "The tool's name."
             },
             "inputPreview": {
-              "type": ["string", "null"],
+              "type": [
+                "string",
+                "null"
+              ],
               "description": "The call's input, as text, cut to 16 KB."
             },
             "status": {
-              "type": ["string", "null"],
+              "type": [
+                "string",
+                "null"
+              ],
               "description": "The call's status as the agent recorded it (`pending`,\n`in_progress`, `completed`, `failed`); absent when unknown."
             }
           },
-          "required": ["kind", "toolName"],
+          "required": [
+            "kind",
+            "toolName"
+          ],
           "description": "A tool call the agent made."
         },
         {
@@ -1889,11 +2247,17 @@
               "const": "toolResult"
             },
             "toolUseId": {
-              "type": ["string", "null"],
+              "type": [
+                "string",
+                "null"
+              ],
               "description": "The id of the call it answers."
             },
             "outputPreview": {
-              "type": ["string", "null"],
+              "type": [
+                "string",
+                "null"
+              ],
               "description": "The output, as text, cut to 16 KB."
             },
             "isError": {
@@ -1901,12 +2265,18 @@
               "description": "Whether the tool failed."
             },
             "exitCode": {
-              "type": ["integer", "null"],
+              "type": [
+                "integer",
+                "null"
+              ],
               "format": "int64",
               "description": "The exit code of the command it ran, when recorded."
             }
           },
-          "required": ["kind", "isError"],
+          "required": [
+            "kind",
+            "isError"
+          ],
           "description": "The result of a tool call."
         },
         {
@@ -1921,7 +2291,10 @@
               "description": "The error message."
             }
           },
-          "required": ["kind", "message"],
+          "required": [
+            "kind",
+            "message"
+          ],
           "description": "The turn failed; the agent's own words."
         }
       ],
@@ -1938,11 +2311,16 @@
           "description": "The messages, oldest first."
         },
         "nextCursor": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Pass it as `cursor` for the older messages; absent when there are no\nolder ones."
         }
       },
-      "required": ["messages"],
+      "required": [
+        "messages"
+      ],
       "description": "One page of `conversations/messages`.\n\nWithout a cursor the page holds the newest messages; each `nextCursor`\nreaches further back. Within a page the messages are oldest first. The host\nmay return fewer than `limit` messages to keep the response under the\nprotocol's 4 MB message limit; follow `nextCursor` for the rest."
     },
     "MessageRole": {
@@ -1988,7 +2366,10 @@
           "description": "The panel's `id` in the manifest."
         },
         "count": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint32",
           "minimum": 0,
           "description": "The count; `0` or omitted hides the badge."
@@ -2005,7 +2386,9 @@
           "description": "The color; omitted = `attention`."
         }
       },
-      "required": ["panel"],
+      "required": [
+        "panel"
+      ],
       "description": "Params of `ui/navBadge`: set the count badge of the sidebar navigation\nrow of a panel that declares `nav: {badge: true}`."
     },
     "NotifyTarget": {
@@ -2022,7 +2405,10 @@
               "description": "The conversation's id."
             }
           },
-          "required": ["kind", "conversationId"],
+          "required": [
+            "kind",
+            "conversationId"
+          ],
           "description": "A conversation."
         },
         {
@@ -2037,7 +2423,10 @@
               "description": "The task's id."
             }
           },
-          "required": ["kind", "taskId"],
+          "required": [
+            "kind",
+            "taskId"
+          ],
           "description": "A board task."
         },
         {
@@ -2052,7 +2441,10 @@
               "description": "The panel's `id` in the manifest."
             }
           },
-          "required": ["kind", "panel"],
+          "required": [
+            "kind",
+            "panel"
+          ],
           "description": "One of this extension's panels."
         },
         {
@@ -2067,7 +2459,10 @@
               "description": "An `http` or `https` URL."
             }
           },
-          "required": ["kind", "url"],
+          "required": [
+            "kind",
+            "url"
+          ],
           "description": "A web page, in the system browser."
         }
       ],
@@ -2092,11 +2487,16 @@
           "description": "Where to open it (one of its placements); omitted = its first one."
         },
         "folderId": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "For the `workspace` placement: the folder whose side panel shows it;\nomitted = the folder the window shows."
         }
       },
-      "required": ["panel"],
+      "required": [
+        "panel"
+      ],
       "description": "Params of `ui/openPanel`."
     },
     "PanelHostAction": {
@@ -2189,7 +2589,9 @@
           "description": "Writes into the panel's state."
         }
       },
-      "required": ["panel"],
+      "required": [
+        "panel"
+      ],
       "description": "Params of `ui/panelPost`: replace a declarative panel's spec, write into\nits state, or both (the spec first, then the state patch)."
     },
     "PanelSpec": {
@@ -2205,12 +2607,18 @@
           "description": "The elements by key: `{type, props, children?, slots?, visible?, on?,\nrepeat?, watch?}` as json-render defines them."
         },
         "state": {
-          "type": ["object", "null"],
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": true,
           "description": "The initial state the elements read and write. Its `houhub` key is\nHouHub's: `/houhub/context` is the window's folder and conversation\n(`PanelContext`), read-only to the panel."
         }
       },
-      "required": ["root", "elements"],
+      "required": [
+        "root",
+        "elements"
+      ],
       "description": "A json-render spec: a flat map of elements and the key of the root one,\noptionally with an initial state."
     },
     "PanelStatePatch": {
@@ -2264,7 +2672,11 @@
           "description": "The item's id."
         }
       },
-      "required": ["conversationId", "kind", "id"],
+      "required": [
+        "conversationId",
+        "kind",
+        "id"
+      ],
       "description": "Params of `conversations/removeTimelineItem`."
     },
     "RespondPermissionParams": {
@@ -2275,7 +2687,10 @@
           "description": "The request's id, from the `permission.requested` event or the\n`permission.request` hook."
         },
         "conversationId": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The conversation the request belongs to, when known; lets HouHub find\nthe request without searching every session."
         },
         "decision": {
@@ -2283,11 +2698,17 @@
           "description": "The answer."
         },
         "reason": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Why, for the user; shown with a rejection."
         }
       },
-      "required": ["requestId", "decision"],
+      "required": [
+        "requestId",
+        "decision"
+      ],
       "description": "Params of `permissions/respond`.\n\nErrors: `not_found` when no such request is pending; `invalid_state` when\nthe answer cannot take effect now (the switch is off, an explicit policy\nowns the session, an allow on a request that cannot be allowed by an\nextension, or no single option matches the decision); `invalid_params` for\n`ask`, which answers nothing."
     },
     "RespondPermissionResult": {
@@ -2298,7 +2719,9 @@
           "description": "The option of the request the decision was answered with."
         }
       },
-      "required": ["optionId"],
+      "required": [
+        "optionId"
+      ],
       "description": "Result of `permissions/respond`: the answer took effect."
     },
     "RunAutomationParams": {
@@ -2309,7 +2732,9 @@
           "description": "The automation's id."
         }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "Params of `automations/runNow`."
     },
     "RunAutomationResult": {
@@ -2320,7 +2745,9 @@
           "description": "The run's id, as `automation.run.started` and\n`automation.run.finished` report it."
         }
       },
-      "required": ["runId"],
+      "required": [
+        "runId"
+      ],
       "description": "Result of `automations/runNow`: the run started."
     },
     "SecretDeleteParams": {
@@ -2331,7 +2758,9 @@
           "description": "The key."
         }
       },
-      "required": ["key"],
+      "required": [
+        "key"
+      ],
       "description": "Params of `secrets/delete`."
     },
     "SecretGetParams": {
@@ -2342,14 +2771,19 @@
           "description": "The key: 1 to 128 characters of `A-Z a-z 0-9 _ . -`."
         }
       },
-      "required": ["key"],
+      "required": [
+        "key"
+      ],
       "description": "Params of `secrets/get`."
     },
     "SecretGetResult": {
       "type": "object",
       "properties": {
         "value": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The secret, when one is stored under the key."
         }
       },
@@ -2367,7 +2801,10 @@
           "description": "The secret, at most 2048 bytes of UTF-8."
         }
       },
-      "required": ["key", "value"],
+      "required": [
+        "key",
+        "value"
+      ],
       "description": "Params of `secrets/set`."
     },
     "SendPromptAttachment": {
@@ -2388,7 +2825,11 @@
               "description": "Its bytes, base64-encoded."
             }
           },
-          "required": ["kind", "mimeType", "data"],
+          "required": [
+            "kind",
+            "mimeType",
+            "data"
+          ],
           "description": "An image."
         },
         {
@@ -2403,7 +2844,10 @@
               "description": "Absolute, or relative to the conversation's folder."
             }
           },
-          "required": ["kind", "path"],
+          "required": [
+            "kind",
+            "path"
+          ],
           "description": "A file on the machine HouHub's backend runs on, sent as a link the\nagent reads itself."
         },
         {
@@ -2422,7 +2866,11 @@
               "description": "The text."
             }
           },
-          "required": ["kind", "name", "text"],
+          "required": [
+            "kind",
+            "name",
+            "text"
+          ],
           "description": "Text sent along as a named resource."
         }
       ],
@@ -2447,7 +2895,10 @@
           "description": "Attachments, in order."
         }
       },
-      "required": ["id", "text"],
+      "required": [
+        "id",
+        "text"
+      ],
       "description": "Params of `conversations/sendPrompt`.\n\nThe prompt goes through every extension's `prompt.before` hook (the\nsender's own included) like any other prompt. It fails with\n`invalid_state` while a turn is running: wait for `turn.completed`."
     },
     "SendPromptResult": {
@@ -2460,11 +2911,16 @@
               "const": "sent"
             },
             "messageId": {
-              "type": ["string", "null"],
+              "type": [
+                "string",
+                "null"
+              ],
               "description": "The id of the user message it became, when known."
             }
           },
-          "required": ["kind"],
+          "required": [
+            "kind"
+          ],
           "description": "The prompt went to the agent; `turn.completed` reports the end of the\nturn."
         },
         {
@@ -2490,7 +2946,10 @@
               "description": "The extension that refused."
             }
           },
-          "required": ["kind", "reason"],
+          "required": [
+            "kind",
+            "reason"
+          ],
           "description": "An extension's `prompt.before` hook refused it. Nothing was sent."
         }
       ],
@@ -2505,7 +2964,10 @@
       "type": "object",
       "properties": {
         "keys": {
-          "type": ["array", "null"],
+          "type": [
+            "array",
+            "null"
+          ],
           "items": {
             "$ref": "#/$defs/SettingKey"
           },
@@ -2523,7 +2985,9 @@
           "description": "Values by setting key. A setting without a value and without a default\nis absent."
         }
       },
-      "required": ["values"],
+      "required": [
+        "values"
+      ],
       "description": "The extension's settings: the result of `settings/get`, and the params of\nthe `settings/changed` notification."
     },
     "StartTaskParams": {
@@ -2534,7 +2998,9 @@
           "description": "The task's id."
         }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "Params of `tasks/start`."
     },
     "StatusBarItemUpdate": {
@@ -2549,11 +3015,17 @@
           "description": "The text, at most 64 characters."
         },
         "compactText": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Shorter text shown in compact/narrow status bars instead of collapsing\nto an icon alone, at most 24 characters."
         },
         "icon": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "A Lucide icon name shown before the text, e.g. `bug`."
         },
         "tone": {
@@ -2568,7 +3040,10 @@
           "description": "The color; omitted = `neutral`."
         },
         "tooltip": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Shown on hover, at most 512 characters."
         },
         "command": {
@@ -2587,7 +3062,9 @@
           "description": "Hide the item (until the next update)."
         }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "description": "Params of `ui/statusBar`: set one of the status bar items the manifest\ndeclares (`contributes.statusBar`). Each call replaces the item's whole\nstate."
     },
     "StatusBarTone": {
@@ -2630,7 +3107,9 @@
           "maxLength": 256
         }
       },
-      "required": ["key"],
+      "required": [
+        "key"
+      ],
       "description": "Params of `storage/delete`."
     },
     "StorageGetParams": {
@@ -2643,7 +3122,9 @@
           "maxLength": 256
         }
       },
-      "required": ["key"],
+      "required": [
+        "key"
+      ],
       "description": "Params of `storage/get`."
     },
     "StorageGetResult": {
@@ -2657,14 +3138,19 @@
           "description": "The value, when found."
         }
       },
-      "required": ["found"],
+      "required": [
+        "found"
+      ],
       "description": "Result of `storage/get`."
     },
     "StorageKeysParams": {
       "type": "object",
       "properties": {
         "prefix": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Only keys starting with this prefix."
         }
       },
@@ -2681,7 +3167,9 @@
           "description": "The keys, sorted."
         }
       },
-      "required": ["keys"],
+      "required": [
+        "keys"
+      ],
       "description": "Result of `storage/keys`."
     },
     "StorageSetParams": {
@@ -2697,7 +3185,10 @@
           "description": "Any JSON value, at most 256 KB as JSON text."
         }
       },
-      "required": ["key", "value"],
+      "required": [
+        "key",
+        "value"
+      ],
       "description": "Params of `storage/set`. Fails with `invalid_params` when the value is\nlarger than 256 KB, and with `rate_limited` when it would take the\nextension's storage past 5 MB."
     },
     "SystemNotificationParams": {
@@ -2725,7 +3216,10 @@
           "description": "What clicking it opens, where the platform reports clicks."
         }
       },
-      "required": ["title", "body"],
+      "required": [
+        "title",
+        "body"
+      ],
       "description": "Params of `notify/system`."
     },
     "Task": {
@@ -2752,53 +3246,86 @@
           "description": "Where it stands."
         },
         "agent": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The agent that runs (or ran) it, when one is configured."
         },
         "conversationId": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The conversation of its current run."
         },
         "worktreeFolderId": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The folder of its worktree, once created."
         },
         "baseBranch": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The branch its worktree started from."
         },
         "workBranch": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The branch its work is on."
         },
         "failureReason": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Why it failed (status `failed`)."
         },
         "resultSummary": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The agent's summary of the result, once it finished a run."
         },
         "filesChanged": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint32",
           "minimum": 0,
           "description": "Files changed by its work."
         },
         "additions": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint32",
           "minimum": 0,
           "description": "Lines added by its work."
         },
         "deletions": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint32",
           "minimum": 0,
           "description": "Lines removed by its work."
         },
         "scheduledAt": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "int64",
           "description": "When it is planned to start (Unix epoch milliseconds)."
         },
@@ -2817,12 +3344,18 @@
           "description": "When it last changed (Unix epoch milliseconds)."
         },
         "startedAt": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "int64",
           "description": "When its current run started (Unix epoch milliseconds)."
         },
         "finishedAt": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "int64",
           "description": "When it finished (Unix epoch milliseconds)."
         },
@@ -2871,7 +3404,10 @@
           "description": "How it was completed (status `done`); absent while it is not, and on\ntasks completed before HouHub recorded it."
         },
         "mergeCommit": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "The commit its work was merged as (completion `merged`)."
         },
         "deliverable": {
@@ -2924,7 +3460,10 @@
           "description": "Which copy of it: the installed one, or the development link."
         }
       },
-      "required": ["extension", "instance"],
+      "required": [
+        "extension",
+        "instance"
+      ],
       "description": "The extension that created a task."
     },
     "TaskDeliverable": {
@@ -2953,11 +3492,16 @@
           "description": "The tasks, in the board's order."
         },
         "nextCursor": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Pass it as `cursor` for the next page; absent on the last page."
         }
       },
-      "required": ["tasks"],
+      "required": [
+        "tasks"
+      ],
       "description": "One page of `tasks/list`."
     },
     "TaskPullRequest": {
@@ -2968,13 +3512,18 @@
           "description": "Its web address."
         },
         "number": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "uint64",
           "minimum": 0,
           "description": "Its number, when HouHub recorded it."
         }
       },
-      "required": ["url"],
+      "required": [
+        "url"
+      ],
       "description": "A pull request (or merge request) a task's work went into."
     },
     "TaskSource": {
@@ -2993,11 +3542,17 @@
           "maxLength": 80
         },
         "url": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Where the item is: an `http` or `https` URL of at most 2048 bytes."
         }
       },
-      "required": ["label", "key"],
+      "required": [
+        "label",
+        "key"
+      ],
       "description": "What a task created by an extension is about: an item in another system\n(`WEB-142` in Jira). Shown on the task's card and detail, and named in\nthe description of a pull request its delivery opens."
     },
     "TaskStatus": {
@@ -3064,7 +3619,10 @@
           "maxLength": 4000
         },
         "title": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "A title above it, at most 200 characters.",
           "maxLength": 200
         },
@@ -3091,7 +3649,9 @@
           "description": "What its action button opens."
         }
       },
-      "required": ["message"],
+      "required": [
+        "message"
+      ],
       "description": "Params of `notify/toast`."
     },
     "ToastTone": {
@@ -3171,19 +3731,29 @@
           "description": "Its totals."
         }
       },
-      "required": ["key", "label", "totals"],
+      "required": [
+        "key",
+        "label",
+        "totals"
+      ],
       "description": "The totals of one agent or one model."
     },
     "UsageRange": {
       "type": "object",
       "properties": {
         "start": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "int64",
           "description": "Start, inclusive (Unix epoch milliseconds); omitted = from the first\nrecorded turn."
         },
         "end": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "int64",
           "description": "End, exclusive (Unix epoch milliseconds); omitted = up to now."
         }
@@ -3220,7 +3790,13 @@
           "description": "Whether the range held more records than one query sums: the numbers\nthen cover only the most recent part of the range, `range.start` is\nthe earliest turn summed, and other turns at that same millisecond\nmay be left out."
         }
       },
-      "required": ["range", "totals", "byAgent", "byModel", "truncated"],
+      "required": [
+        "range",
+        "totals",
+        "byAgent",
+        "byModel",
+        "truncated"
+      ],
       "description": "Result of `usage/summary`."
     },
     "UsageSummaryParams": {
@@ -3231,15 +3807,23 @@
           "description": "The time range; `{}` = everything recorded."
         },
         "folderId": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Only this workspace folder (and the worktree folders created under\nit)."
         },
         "agent": {
-          "type": ["string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "description": "Only this agent."
         }
       },
-      "required": ["range"],
+      "required": [
+        "range"
+      ],
       "description": "Params of `usage/summary`."
     },
     "UsageTotals": {
