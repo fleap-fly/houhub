@@ -3554,6 +3554,13 @@ pub fn unwrap_mcp_dispatch(call: &ChatToolCall) -> Option<(String, String)> {
     if let Some(server) = envelope.get("ServerName").and_then(|v| v.as_str()) {
         let server = server.trim();
         if !server.is_empty() {
+            // Sessions recorded before the rename name the companion by its
+            // old server name; the cards match the current one.
+            let server = if server == "codeg-mcp" {
+                "houhub-mcp"
+            } else {
+                server
+            };
             display = format!("{server}_{display}");
         }
     }
