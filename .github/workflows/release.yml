@@ -54,10 +54,8 @@ jobs:
           if-no-files-found: error
 
   build-macos:
-    # No `needs: frontend`: the sidecars are built before the frontend
-    # artifact is fetched, so this job's Rust compilation overlaps the
-    # frontend job instead of waiting ~6 minutes for it.
     name: ${{ matrix.name }}
+    needs: frontend
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -299,9 +297,8 @@ jobs:
           if-no-files-found: error
 
   build-windows:
-    # Same as `build-macos`: the sidecar goes first, so the Rust compilation
-    # overlaps the frontend job.
     name: windows-x64
+    needs: frontend
     runs-on: windows-2022
     env:
       TARGET: x86_64-pc-windows-msvc
