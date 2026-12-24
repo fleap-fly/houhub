@@ -13,7 +13,7 @@ resolver = "2"
 [workspace.package]
 # The product version: a release bumps this line (and `tauri.conf.json`,
 # `package.json`); every member inherits it.
-version = "0.57.0"
+version = "0.58.0"
 edition = "2021"
 authors = ["fleap.fly"]
 
@@ -521,10 +521,10 @@ libc = "0.2"
 
 [dev-dependencies]
 # The relay end-to-end tests (`tests/relay_e2e.rs`) run a real relay in-process
-# and mint Houflow relay tokens.
+# and mint SpaceRing relay tokens.
 houhub-relay = { path = "apps/houhub-relay" }
 houhub-relay-proto = { workspace = true, features = ["test-utils"] }
-# Houflow's signing keys in the pairing ticket tests (`relay::srn_tickets`).
+# SpaceRing's signing keys in the pairing ticket tests (`relay::srn_tickets`).
 ed25519-dalek = { workspace = true }
 # The Device side the mobile app uses, paired against the real host runtime
 # in `tests/relay_e2e.rs`.

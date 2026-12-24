@@ -180,6 +180,30 @@ function shouldScan(file) {
   return true
 }
 
+/**
+ * Places the upstream product name is *load-bearing*: the fork has to read data
+ * written before the rename, so the old string is data, not branding.
+ *
+ * - the Antigravity parser maps a recorded MCP server name (`codeg-mcp`) to the
+ *   current one, because sessions on disk keep whatever they were written with;
+ * - the mobile legacy reader pins a protobuf fixture whose bytes cannot be
+ *   rewritten without re-encoding its varint lengths.
+ *
+ * Keyed by file and the exact line, so an unrelated new hit still fails.
+ */
+const ALLOWED_UPSTREAM_REFERENCES = [
+  {
+    file: "src-tauri/crates/houhub-history/src/parsers/antigravity.rs",
+    line: /server == "codeg-mcp"/,
+    why: "maps a pre-rename MCP server name recorded in old sessions",
+  },
+  {
+    file: "src-tauri/crates/houhub-mobile-core/src/legacy.rs",
+    line: /codeg\.example\.org/,
+    why: "the value inside a legacy datastore fixture (bytes, not text)",
+  },
+]
+
 function checkBrandHygiene() {
   const hits = []
   const needles = forbiddenNeedles()
@@ -212,7 +236,19 @@ function checkBrandHygiene() {
             })()
       if (match) {
         const line = text.slice(0, match.index).split(/\r?\n/).length
-        hits.push(`${file}:${line} contains forbidden upstream/contact marker`)
+        // The whole line, not the slice up to `match.index`: the needle's
+        // regex starts one character before the word it matches (the
+        // `(^|[^a-z0-9])` guard), so slicing at the index truncates the line
+        // before the very text an allow-list entry names.
+        const wholeLine = text.split(/\r?\n/)[line - 1] ?? ""
+        const allowed = ALLOWED_UPSTREAM_REFERENCES.some(
+          (entry) => entry.file === file && entry.line.test(wholeLine)
+        )
+        if (!allowed) {
+          hits.push(
+            `${file}:${line} contains forbidden upstream/contact marker`
+          )
+        }
       }
     }
   }

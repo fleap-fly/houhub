@@ -68,6 +68,13 @@ export interface HostStatus {
   code: string | null
 }
 
+/** How far the download of a computer's page is (`Native.open`). */
+export interface OpenProgress {
+  id: string
+  done: number
+  total: number
+}
+
 /** A computer of the previous HouHub app, not added yet. */
 export interface PendingImport {
   id: string
@@ -88,7 +95,7 @@ export interface ImportResult {
   pending: PendingImport[]
 }
 
-/** The signed-in Houflow account. */
+/** The signed-in SpaceRing account. */
 export interface SrnUser {
   /** The SRN number. */
   srn: string
@@ -155,9 +162,9 @@ export interface Native {
   allowPlaintextImport(id: string): Promise<ImportResult>
   /** Drops one the user does not want; answers the rest. */
   forgetPending(id: string): Promise<PendingImport[]>
-  /** The signed-in Houflow account; null when signed out. */
+  /** The signed-in SpaceRing account; null when signed out. */
   srnAccount(): Promise<SrnUser | null>
-  /** Signs in to Houflow in the system browser. */
+  /** Signs in to SpaceRing in the system browser. */
   srnSignIn(): Promise<SrnUser>
   srnSignOut(): Promise<void>
   /** The account's computers, region names in `locale`. */
@@ -309,4 +316,13 @@ export async function listenForLinks(onLink: () => void): Promise<void> {
  */
 export async function listenForPushOpens(onOpen: () => void): Promise<void> {
   await listen("push-open", () => onOpen())
+}
+
+/** Calls `onProgress` as the page of a computer being opened downloads. */
+export async function listenForProgress(
+  onProgress: (progress: OpenProgress) => void
+): Promise<void> {
+  await listen<OpenProgress>("open-progress", (event) =>
+    onProgress(event.payload)
+  )
 }

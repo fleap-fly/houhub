@@ -3276,7 +3276,7 @@ dependencies = [
 
 [[package]]
 name = "houhub"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "aes-gcm 0.10.3",
  "agent-client-protocol",
@@ -3403,7 +3403,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-acp"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "agent-client-protocol",
  "async-trait",
@@ -3462,7 +3462,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-base"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "chrono",
  "dirs 6.0.0",
@@ -3481,7 +3481,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-cli"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "clap",
  "dirs 6.0.0",
@@ -3501,7 +3501,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-computer-helper"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "base64 0.22.1",
  "core-foundation 0.10.1",
@@ -3526,7 +3526,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-core"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "agent-client-protocol",
  "async-trait",
@@ -3552,6 +3552,7 @@ dependencies = [
  "kill_tree",
  "libc",
  "mac-notification-sys",
+ "objc2",
  "regex",
  "reqwest 0.12.28",
  "sea-orm",
@@ -3576,7 +3577,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-db-schema"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -3590,7 +3591,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-extension"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "async-trait",
  "flate2",
@@ -3616,7 +3617,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-harness"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -3668,7 +3669,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-history"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "agent-client-protocol",
  "base64 0.22.1",
@@ -3702,7 +3703,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-macros"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3711,7 +3712,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-mcp"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "futures-util",
  "houhub-base",
@@ -3727,7 +3728,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-mobile"
-version = "2.1.0"
+version = "2.1.1"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -3764,6 +3765,7 @@ dependencies = [
  "flate2",
  "futures-util",
  "hkdf 0.12.4",
+ "houhub-relay",
  "houhub-relay-client",
  "houhub-relay-proto",
  "http",
@@ -3787,7 +3789,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-personal-agent"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -3828,7 +3830,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-protocol"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -3897,7 +3899,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-relay-client"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "bytes",
  "futures-util",
@@ -3918,7 +3920,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-relay-proto"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "base64 0.22.1",
  "data-encoding",
@@ -3938,7 +3940,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-work"
-version = "0.57.0"
+version = "0.58.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -8851,7 +8853,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-houhub-native"
-version = "2.1.0"
+version = "2.1.1"
 dependencies = [
  "plist",
  "serde",
@@ -8862,7 +8864,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-houhub-secrets"
-version = "2.1.0"
+version = "2.1.1"
 dependencies = [
  "serde",
  "serde_json",

@@ -184,6 +184,7 @@
       "sectionDescription": "Der Abstand zwischen den Bereichen des Arbeitsbereichs, etwa Unterhaltungen, Dateien und Terminal.",
       "options": {
         "compact": "Kompakt",
+        "medium": "Mittel",
         "roomy": "Großzügig"
       }
     },
@@ -3871,6 +3872,7 @@
         "mentionGroupAssistant": "Assistenten",
         "mentionManageAssistants": "Assistenten verwalten…",
         "promptSuggestionHint": "Leertaste zum Übernehmen",
+        "writeWhileOffline": "Jetzt schreiben, nach dem Verbinden senden",
         "promptSuggestion": "{suggestion} (Tab zum Übernehmen)",
         "usePromptSuggestion": "Vorgeschlagene Antwort übernehmen",
         "recommendedValue": "Empfohlen: {value}",
@@ -6308,7 +6310,20 @@
     "versionChangedDescription": "Diese Seite läuft noch mit {version}. Lade sie neu, um die Version des Servers zu verwenden.",
     "reloadPage": "Neu laden",
     "relayRefusedTitle": "Verbindung abgelehnt",
-    "relayRefusedDescription": "HouHub auf dem Computer hat dieses Gerät abgelehnt. Lade neu, um dich erneut zu verbinden; wird es weiter abgelehnt, verbinde dieses Gerät vom Computer aus erneut."
+    "relayRefusedDescription": "HouHub auf dem Computer hat dieses Gerät abgelehnt. Lade neu, um dich erneut zu verbinden; wird es weiter abgelehnt, verbinde dieses Gerät vom Computer aus erneut.",
+    "connecting": "Verbinden…",
+    "reconnecting": "Verbindung wird wiederhergestellt…",
+    "phoneOffline": "Das Telefon ist offline",
+    "deviceOffline": "Dieses Gerät ist offline",
+    "serverUnreachable": "Server nicht erreichbar",
+    "computerOffline": "{name} ist offline",
+    "computerUnreachable": "{name} ist nicht erreichbar",
+    "theComputer": "Computer",
+    "retry": "Erneut versuchen",
+    "retrying": "Wird versucht…",
+    "phoneRemovedTitle": "Dieses Telefon wurde entfernt",
+    "phoneRemovedDescription": "Der Computer akzeptiert dieses Telefon nicht mehr. Füge den Computer erneut hinzu, um ihn hier weiter zu nutzen.",
+    "addAgain": "Erneut hinzufügen"
   },
   "RelayApp": {
     "uploadTooLarge": "Beim Zugriff über Relay können keine Dateien über 512 MB hochgeladen werden."
@@ -14842,6 +14857,9 @@
         "autoAnswer": "Berechtigungen automatisch beantworten",
         "autoAnswerHint": "Lässt diese Erweiterung Berechtigungsanfragen von Agenten für dich beantworten (ihr Hook und permissions/respond zählen beide). Aus: ihre Antworten wirken nie, und Anfragen kommen wie gewohnt zu dir. Von HouHub bereitgestellt.",
         "autoAnswerFailed": "Automatische Berechtigungsantworten konnten nicht geändert werden",
+        "keepPages": "Seiten im Hintergrund geöffnet lassen",
+        "keepPagesHint": "Wenn du zu einer anderen Seite wechselst, bleiben die Seiten dieser Erweiterung so, wie du sie verlassen hast. Sie laufen weiter und belegen Speicher. Aus: Eine Seite wird beim Verlassen sofort geschlossen und bei der Rückkehr neu geladen.",
+        "keepPagesFailed": "Konnte nicht ändern, ob Seiten geöffnet bleiben",
         "noOtherSettings": "Weitere Einstellungen gibt es nicht.",
         "fromHouHub": "Von HouHub bereitgestellt"
       },

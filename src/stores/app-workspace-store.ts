@@ -91,6 +91,16 @@ export interface AppWorkspaceStoreState {
    */
   activeFolderId: number | null
 
+  /**
+   * Shows what this device kept from the last time (`mobile-snapshot`) until
+   * the server's own arrives. Nothing is marked hydrated or loaded for it:
+   * whatever prunes by these lists goes on waiting for the real ones.
+   */
+  restoreLists: (kept: {
+    conversations: DbConversationSummary[]
+    folders: FolderDetail[]
+    allFolders: FolderDetail[]
+  }) => void
   fetchFolders: () => Promise<void>
   refreshConversations: () => Promise<void>
   /**
@@ -350,6 +360,16 @@ export const useAppWorkspaceStore = create<AppWorkspaceStoreState>()(
     stats: null,
     activeFolderId: null,
 
+    restoreLists: ({ conversations, folders, allFolders }) => {
+      const state = get()
+      if (!state.conversationsHydrated && state.conversations.length === 0) {
+        set(withConversations(conversations))
+      }
+      if (!state.foldersHydrated && state.allFolders.length === 0) {
+        set({ folders, allFolders })
+      }
+    },
+
     fetchFolders: async () => {
       set({ foldersLoading: true })
       // Stamped BEFORE the requests go out: anything removed from here on is
@@ -381,9 +401,7 @@ export const useAppWorkspaceStore = create<AppWorkspaceStoreState>()(
           removedFolderSeq.size === 0
             ? list
             : list.filter((f) => !removedSince(f.id, seqAtRequest))
-        // Project-system mounts (`ps://…`) are a folder's storage, not a folder
-        // the sidebar opens: they stay in `allFolders` (lookups, tabs) but never
-        // appear in the rail.
+        // `ps://…` is a folder's storage, not a sidebar entry.
         const openList = live(openRaw).filter((f) => !isPsPath(f.path))
         const allList = live(allRaw)
         // Same subtraction for groups deleted after this snapshot was requested.
@@ -424,8 +442,8 @@ export const useAppWorkspaceStore = create<AppWorkspaceStoreState>()(
         })
         set({ ...withConversations(merged), conversationsError: null })
       } catch (err) {
-        // HouHub keeps a failed refresh quiet while the cached list is still
-        // there: a malformed row (or a database hiccup) would otherwise put the
+        // HouHub keeps a failed refresh quiet while a cached list is still on
+        // screen: a malformed row (or a database hiccup) would otherwise put the
         // workspace into its error state and hide conversations the user can
         // still read. The error is recorded only when there is nothing to show.
         if (get().conversations.length === 0) {

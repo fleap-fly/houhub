@@ -235,7 +235,7 @@ async fn bad_and_expired_links_fail_before_any_relay() {
         .await
         .unwrap_err();
     assert_eq!(error.code(), "invalid_link");
-    // A Houflow page origin names its Host: a link for another one is
+    // A SpaceRing page origin names its Host: a link for another one is
     // refused.
     let link = host.pairing_link().await;
     let fragment = link.split_once('#').unwrap().1;
@@ -712,16 +712,19 @@ async fn an_unanswered_probe_closes_the_tunnel() {
         .await;
     // Answered.
     tunnel.ping_now();
+    assert!(within("the answer", tunnel.answers()).await);
     tokio::time::sleep(Duration::from_millis(600)).await;
     assert!(!tunnel.is_closed());
     // Not answered.
     host.tunnel_cmd(TunnelCmd::Silence);
     tokio::time::sleep(Duration::from_millis(100)).await;
-    tunnel.ping_now();
+    assert!(!within("no answer", tunnel.answers()).await);
     assert_eq!(
         within("the probe", tunnel.closed()).await,
         CloseReason::Idle
     );
+    // One asked after the end hears nothing either.
+    assert!(!within("a closed tunnel", tunnel.answers()).await);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

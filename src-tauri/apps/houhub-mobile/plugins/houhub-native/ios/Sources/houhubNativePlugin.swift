@@ -1,6 +1,6 @@
 // The HouHub mobile app's own native pieces on iOS (see `src/lib.rs`):
 // the share sheet, the save dialog, the status bar's style, signing in to
-// Houflow in the system browser, the Universal Links that start a
+// SpaceRing in the system browser, the Universal Links that start a
 // scene, and push notifications (`Push.swift`), called from the app's Rust
 // only; swiping back from the screen's edge (`SwipeBack.swift`); and the code
 // scanner's picture kept upright (`ScannerRotation.swift`).
@@ -37,7 +37,7 @@ struct LinkEvent: Encodable {
 /// already there, as `RunEvent::Opened`).
 private let sceneDelegateClass = "TaoSceneDelegate"
 
-/// Where Houflow sends the sign-in's answer: an address of the app's
+/// Where SpaceRing sends the sign-in's answer: an address of the app's
 /// associated domain (`applinks:houhub.app`), which no other app can claim.
 private let callbackHost = "houhub.app"
 private let callbackPath = "/srn/callback"
@@ -55,6 +55,18 @@ private func placeStatusBarAgain(in scene: UIWindowScene) {
     window.rootViewController = nil
     window.rootViewController = controller
   }
+}
+
+/// Gives every page the whole screen from its first layout on. Every page here
+/// asks for it (`viewport-fit=cover`) and keeps clear of the bars itself, but
+/// WebKit lays a new page out within the safe area until it has read that, and
+/// on iOS 18 may never send the full height after: the page stayed short by
+/// both bars, its tab bar well above the bottom of the screen. WebKit takes
+/// the height from the scroll view's insets as it lays the web view out, so
+/// have it do so again in case it already has.
+private func fillScreen(_ webview: WKWebView) {
+  webview.scrollView.contentInsetAdjustmentBehavior = .never
+  webview.setNeedsLayout()
 }
 
 class HouHubNativePlugin: Plugin, UIDocumentPickerDelegate,
@@ -75,6 +87,7 @@ class HouHubNativePlugin: Plugin, UIDocumentPickerDelegate,
   private let swipeBack = SwipeBack()
 
   @objc public override func load(webview: WKWebView) {
+    fillScreen(webview)
     swipeBack.attach(to: webview)
   }
 
@@ -160,8 +173,8 @@ class HouHubNativePlugin: Plugin, UIDocumentPickerDelegate,
     }
   }
 
-  /// Houflow's authorization page in a browser sheet that shares Safari's
-  /// cookies (not ephemeral: someone signed in to Houflow in Safari need
+  /// SpaceRing's authorization page in a browser sheet that shares Safari's
+  /// cookies (not ephemeral: someone signed in to SpaceRing in Safari need
   /// not sign in again). It ends when the page goes to
   /// `https://houhub.app/srn/callback`, which the session catches itself
   /// (iOS 17.4's HTTPS callbacks, checked against the app's associated

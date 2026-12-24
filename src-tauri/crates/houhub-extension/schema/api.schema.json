@@ -4,7 +4,7 @@
   "description": "Every method an extension can call on HouHub (`x-houhub-methods`), with the schemas of its params and result. Params are always an object; results are always an object. Ids are strings, times are Unix epoch milliseconds, lists are paged with an opaque `cursor`.",
   "x-houhub-api": {
     "major": 1,
-    "minor": 5
+    "minor": 6
   },
   "x-houhub-methods": [
     {

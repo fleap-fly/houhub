@@ -63,16 +63,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The arm64 macOS runner pool keeps cancelling this job before a
-          # runner is assigned, so the arm64 bundle is cross-compiled on the
-          # Intel image instead (Tauri supports this; the rust-toolchain action
-          # adds the aarch64 target below).
+          # `macos-14` is arm64, so the aarch64 bundle builds natively. Its
+          # `xlarge` size is 6 cores instead of 3: the app's release link is the
+          # longest single step in the whole pipeline (~33 min of a 47-minute
+          # `cargo build` on the standard runner), and it halves at this size.
+          # Free for a public repository.
           - name: macos-aarch64
-            os: macos-15-intel
+            os: macos-14-xlarge
             target: aarch64-apple-darwin
             dmg_arch: aarch64
+          # The Intel bundle stays cross-compiled from the arm64 image: there is
+          # no Intel `xlarge`, and 3-core Intel is slower than cross-compiling
+          # here (Tauri supports it; the rust-toolchain action adds the target).
           - name: macos-x64
-            os: macos-15-intel
+            os: macos-14-xlarge
             target: x86_64-apple-darwin
             dmg_arch: x64
     env:
