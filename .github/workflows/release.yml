@@ -54,8 +54,10 @@ jobs:
           if-no-files-found: error
 
   build-macos:
+    # No `needs: frontend`: the sidecars are built before the frontend
+    # artifact is fetched, so this job's Rust compilation overlaps the
+    # frontend job instead of waiting ~6 minutes for it.
     name: ${{ matrix.name }}
-    needs: frontend
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -102,7 +104,11 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-          shared-key: ${{ matrix.os }}-${{ matrix.target }}-app
+          # Its own bucket, named so it cannot collide with the test
+          # workflow's (`test-…`): a release build is a different profile and
+          # would thrash a shared one. The dependencies are what take the time;
+          # keeping `target/` cached is what makes the second run cheap.
+          shared-key: release-${{ matrix.os }}-${{ matrix.target }}-app
           cache-on-failure: true
 
       - name: Enable pnpm
@@ -113,6 +119,18 @@ jobs:
 
       - name: Install Tauri CLI dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts --prefer-offline
+
+      # The sidecars get their own pass, as on Windows: `cargo build` for the
+      # three of them under their own target dir, then the app with
+      # `HOUHUB_SKIP_SIDECAR=1`. One `tauri build` would run both batches in a
+      # single cargo invocation, where the app's link waits on the sidecars'
+      # and the whole thing shares one cache bucket that changes with either.
+      - name: Stage macOS sidecars
+        shell: bash
+        run: |
+          set -euo pipefail
+          CARGO_TARGET_DIR=target/sidecar \
+            node src-tauri/scripts/prepare-sidecars.mjs --target "${TARGET}"
 
       - name: Download frontend artifact
         uses: actions/download-artifact@v8
@@ -154,6 +172,7 @@ jobs:
 
       - name: Build desktop bundle
         env:
+          HOUHUB_SKIP_SIDECAR: "1"
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: pnpm tauri build --target "${TARGET}" --bundles dmg --config tauri.ci.conf.json
@@ -279,8 +298,9 @@ jobs:
           if-no-files-found: error
 
   build-windows:
+    # Same as `build-macos`: the sidecar goes first, so the Rust compilation
+    # overlaps the frontend job.
     name: windows-x64
-    needs: frontend
     runs-on: windows-2022
     env:
       TARGET: x86_64-pc-windows-msvc
@@ -310,7 +330,7 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-          shared-key: windows-2022-x86_64-pc-windows-msvc-app
+          shared-key: release-windows-2022-x86_64-pc-windows-msvc-app
           cache-on-failure: true
 
       - name: Enable pnpm
@@ -321,6 +341,15 @@ jobs:
 
       - name: Install Tauri CLI dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts --prefer-offline
+
+      - name: Stage Windows sidecar
+        shell: bash
+        run: |
+          set -euo pipefail
+          CARGO_TARGET_DIR=target/sidecar node src-tauri/scripts/prepare-sidecars.mjs --target "${TARGET}"
+          for bin in houhub-mcp houhub-computer-helper; do
+            test -s "src-tauri/binaries/${bin}-${TARGET}.exe"
+          done
 
       - name: Download frontend artifact
         uses: actions/download-artifact@v8
@@ -359,15 +388,6 @@ jobs:
             })
           )
           NODE
-
-      - name: Stage Windows sidecar
-        shell: bash
-        run: |
-          set -euo pipefail
-          CARGO_TARGET_DIR=target/sidecar node src-tauri/scripts/prepare-sidecars.mjs --target "${TARGET}"
-          for bin in houhub-mcp houhub-computer-helper; do
-            test -s "src-tauri/binaries/${bin}-${TARGET}.exe"
-          done
 
       - name: Compile Windows app
         shell: bash
