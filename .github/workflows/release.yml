@@ -63,21 +63,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # `macos-14` is arm64, so the aarch64 bundle builds natively instead
-          # of cross-compiling from an Intel image. (`macos-14-xlarge` would be
-          # 6 cores rather than 3 and roughly halve the release link, but the
-          # label is not enabled for this repository: a job asking for it is
-          # cancelled within a second, before any runner is assigned.)
+          # `macos-15-intel` is the one macOS label this repository can get a
+          # runner for. `macos-14`, `macos-14-xlarge` and `macos-15` all cancel
+          # the job within a second of it starting (verified on 0.58.0), so the
+          # aarch64 bundle is cross-compiled here — Tauri supports that, and the
+          # toolchain action installs the aarch64 target below.
           - name: macos-aarch64
-            os: macos-14
+            os: macos-15-intel
             target: aarch64-apple-darwin
             dmg_arch: aarch64
-          # The Intel bundle is cross-compiled from the same arm64 image: there
-          # is no Intel runner on 14, and cross-compiling here beats a 3-core
-          # Intel image (Tauri supports it; the toolchain action adds the
-          # target).
           - name: macos-x64
-            os: macos-14
+            os: macos-15-intel
             target: x86_64-apple-darwin
             dmg_arch: x64
     env:
