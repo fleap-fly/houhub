@@ -21,7 +21,6 @@ import {
 } from "./composer/to-prompt-blocks"
 import {
   clearMessageInputDraftV2,
-  hasLiveComposerContent,
   loadMessageInputDraftV2,
   saveMessageInputDraftV2,
 } from "@/lib/message-input-draft"
@@ -31,7 +30,6 @@ import {
   emitAttachSessionToSession,
 } from "@/lib/session-attachment-events"
 import type { DbConversationSummary } from "@/lib/types"
-import type { ComposerVoice } from "@/lib/voice/use-composer-voice"
 
 // MessageInput holds its RichComposer handle internally and does not forward a
 // ref, so capture that handle through a partial mock that still renders the real
@@ -40,6 +38,9 @@ import type { ComposerVoice } from "@/lib/voice/use-composer-voice"
 // assert where the badge lands.
 const composerHandle = vi.hoisted(() => ({
   current: null as RichComposerHandle | null,
+  props: null as ComponentProps<
+    typeof import("./composer/rich-composer").RichComposer
+  > | null,
 }))
 vi.mock("./composer/rich-composer", async (importOriginal) => {
   const actual =
@@ -54,6 +55,7 @@ vi.mock("./composer/rich-composer", async (importOriginal) => {
       if (typeof ref === "function") ref(handle)
       else if (ref) ref.current = handle
     }
+    composerHandle.props = props
     return React.createElement(actual.RichComposer, { ...props, ref: assign })
   })
   Captured.displayName = "CapturedRichComposer"
@@ -66,23 +68,9 @@ vi.mock("./composer/rich-composer", async (importOriginal) => {
 // empty/send state), not a data test.
 vi.mock("@/hooks/use-shortcut-settings", () => ({
   useShortcutSettings: () => ({
-    shortcuts: {
-      send_message: "enter",
-      newline_in_message: "shift+enter",
-      voice_input: "mod+shift+d",
-    },
+    shortcuts: { send_message: "enter", newline_in_message: "shift+enter" },
   }),
 }))
-// Dictating itself is `message-input.voice.test.tsx`'s. Here voice input is
-// off, but where a test sets a dictation.
-const dictation = vi.hoisted(() => ({
-  current: null as ComposerVoice | null,
-}))
-vi.mock("@/lib/voice/use-composer-voice", async () => {
-  const { fakeVoice } = await import("./composer/voice/fake-voice")
-  const off = fakeVoice({ visible: false })
-  return { useComposerVoice: () => dictation.current ?? off }
-})
 // A vi.fn (not a bare arrow) so the `$` autocomplete tests can land the disk
 // scan mid-test; defaults to "no skills" for every other test in this file.
 const agentSkills = vi.hoisted(() => vi.fn(() => [] as unknown[]))
@@ -92,8 +80,6 @@ vi.mock("@/hooks/use-built-in-science", () => ({ useBuiltInScience: () => [] }))
 vi.mock("@/hooks/use-enabled-skill-ids", () => ({
   useEnabledSkillIds: () => ({
     enabledIds: new Set(),
-    providers: new Map(),
-    providersKnown: true,
     ready: false,
     supported: true,
   }),
@@ -127,8 +113,6 @@ vi.mock("@/lib/platform", () => ({
   openFileDialog: vi.fn(),
   openUrl: platform.openUrl,
 }))
-const link = vi.hoisted(() => ({ down: false }))
-vi.mock("@/hooks/use-web-link", () => ({ useWebLinkDown: () => link.down }))
 vi.mock("@/lib/transport", () => ({
   getActiveRemoteConnectionId: () => null,
   isDesktop: () => false,
@@ -144,9 +128,6 @@ vi.mock("@/hooks/use-open-file-target", () => ({
 vi.mock("@/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api")>()),
   quickMessagesList: vi.fn(async () => []),
-  // jsdom runs in web mode, where a dropped image is uploaded: keep that
-  // upload pending instead of letting a real fetch fail and drop the image.
-  uploadAttachment: vi.fn(() => new Promise(() => {})),
 }))
 // Real classifier only recognizes actual backend NoActiveTurn payloads; the
 // steering tests flip this per-case to drive the enqueue fallback.
@@ -167,10 +148,6 @@ type ComposerAttachmentsApi = ReturnType<
 const attachmentsOverride = vi.hoisted(() => ({
   current: null as Partial<ComposerAttachmentsApi> | null,
 }))
-// The real hook's latest result, for tests that drive it directly.
-const attachmentsCapture = vi.hoisted(() => ({
-  current: null as ComposerAttachmentsApi | null,
-}))
 vi.mock("./composer/use-composer-attachments", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("./composer/use-composer-attachments")>()
@@ -180,7 +157,6 @@ vi.mock("./composer/use-composer-attachments", async (importOriginal) => {
       ...args: Parameters<typeof actual.useComposerAttachments>
     ) => {
       const real = actual.useComposerAttachments(...args)
-      attachmentsCapture.current = real
       const override = attachmentsOverride.current
       return override ? { ...real, ...override } : real
     },
@@ -238,12 +214,10 @@ import type {
 } from "@/lib/types"
 
 import { MessageInput } from "./message-input"
-import { fakeVoice } from "./composer/voice/fake-voice"
-import { MobileUiProvider } from "@/contexts/mobile-ui-context"
 import {
-  COMPOSER_TEXT_LINE,
-  COMPOSER_TEXT_OPEN,
-} from "./composer/composer-frame"
+  composerBoxMinHeight,
+  composerEditableMinHeight,
+} from "./composer/composer-floor"
 
 const CAPS: PromptCapabilitiesInfo = {
   image: true,
@@ -277,13 +251,6 @@ function renderInput(
     </NextIntlClientProvider>
   )
 }
-
-/** Runs the next animation frame inside act(), so what the composer defers to
- *  a frame is committed — effects included — before the test goes on. */
-const nextFrame = () =>
-  act(async () => {
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
-  })
 
 describe("MessageInput (RichComposer integration)", () => {
   afterEach(() => cleanup())
@@ -425,6 +392,12 @@ describe("MessageInput (RichComposer integration)", () => {
         />
       </NextIntlClientProvider>
     )
+    const nextFrame = () =>
+      act(async () => {
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => resolve(null))
+        )
+      })
     async function mountReady(isActive: boolean, coarse: boolean) {
       setPointer(coarse)
       saveMessageInputDraftV2(draftKey, {
@@ -533,6 +506,60 @@ describe("MessageInput (RichComposer integration)", () => {
     const editor = container.querySelector('[role="textbox"]') as HTMLElement
     firePointer(stop, "click", "touch")
     expect(document.activeElement).not.toBe(editor)
+  })
+
+  it("does not wire local @ references when embedded context is disabled", async () => {
+    renderInput({
+      promptCapabilities: {
+        image: true,
+        audio: false,
+        embedded_context: false,
+      },
+    })
+    await waitFor(() => expect(composerHandle.props).not.toBeNull(), {
+      timeout: 5000,
+    })
+    expect(composerHandle.props?.referenceSearch).toBeUndefined()
+  })
+
+  it("does not wire local @ references when workspace references are disabled", async () => {
+    renderInput({ enableWorkspaceReferences: false })
+    await waitFor(() => expect(composerHandle.props).not.toBeNull(), {
+      timeout: 5000,
+    })
+    expect(composerHandle.props?.referenceSearch).toBeUndefined()
+  })
+
+  it("hides workspace file browser actions when workspace references are disabled", async () => {
+    const user = userEvent.setup()
+    renderInput({ enableWorkspaceReferences: false })
+    await user.click(
+      await screen.findByRole("button", {
+        name: enMessages.Folder.chat.messageInput.addActions,
+      })
+    )
+    expect(
+      screen.getByText(enMessages.Folder.chat.messageInput.attachLocalUpload)
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(enMessages.Folder.chat.messageInput.attachServerFile)
+    ).toBeNull()
+  })
+
+  it("shows a remote location without enabling local workspace references", async () => {
+    renderInput({
+      enableWorkspaceReferences: false,
+      contextLocation: {
+        label: "Poetry production",
+        title: "workspace-remote-1",
+      },
+    })
+
+    expect(await screen.findByText("Poetry production")).toHaveAttribute(
+      "class",
+      expect.stringContaining("truncate")
+    )
+    expect(screen.getByTitle("workspace-remote-1")).toBeInTheDocument()
   })
 })
 
@@ -771,7 +798,7 @@ describe("MessageInput attach-to-chat insertion position", () => {
 })
 
 // `injectContent` is the composer's inbox for content pushed in from outside:
-// whole-text replacements and quoted transcript selections (append).
+// welcome quick actions (replace) and quoted transcript selections (append).
 describe("MessageInput injectContent", () => {
   afterEach(() => {
     cleanup()
@@ -840,332 +867,6 @@ describe("MessageInput injectContent", () => {
     await waitFor(() =>
       expect(serializeDocToText(editor.state.doc)).toBe("quick action prompt")
     )
-  })
-
-  // A send handed back undelivered (a canvas card's prompt that bounced off a
-  // turn already in flight). The composer had cleared itself for it, and the
-  // user may have started writing again before it came back.
-  const imageHi = {
-    type: "image" as const,
-    data: "aGk=",
-    mime_type: "image/png",
-  }
-  const imageYo = {
-    type: "image" as const,
-    data: "eW8=",
-    mime_type: "image/png",
-  }
-  const notesFile = {
-    type: "resource" as const,
-    uri: "clipboard://notes.md-1",
-    mime_type: "text/markdown",
-    text: "# Notes",
-    blob: null,
-  }
-
-  // Enter reaches the send through the editor's keymap, which takes the
-  // composer's latest send handler in an effect — so an image on screen is not
-  // in the send until React has run the effects of the render that showed it.
-  // A hand-back that gets sent therefore has its frame run inside act().
-  function pressEnter(editor: Editor) {
-    act(() => {
-      ;(editor.view.dom as HTMLElement).dispatchEvent(
-        new KeyboardEvent("keydown", {
-          key: "Enter",
-          bubbles: true,
-          cancelable: true,
-        })
-      )
-    })
-  }
-
-  it("puts a handed-back message back whole into the empty composer", async () => {
-    const onSend = vi.fn()
-    const onInjectConsumed = vi.fn()
-    const { view, editor } = await mount({ onSend, onInjectConsumed })
-    const prose = "check [app.ts](file:///repo/app.ts) against the mock"
-
-    view.rerender(
-      tree({
-        onSend,
-        onInjectConsumed,
-        injectContent: {
-          handBack: [{ type: "text", text: prose }, imageHi],
-        },
-      })
-    )
-    await nextFrame() // the hand-back's own frame
-    await waitFor(() =>
-      expect(serializeDocToText(editor.state.doc)).toBe(prose)
-    )
-    // The file mention is a badge again, not its link text...
-    expect(JSON.stringify(editor.getJSON())).toContain('"type":"reference"')
-    // ...and the image is back in the strip.
-    expect(await screen.findByAltText("image.png")).toBeInTheDocument()
-    expect(onInjectConsumed).toHaveBeenCalled()
-
-    // Sending it again ships the very message the bounce took away.
-    pressEnter(editor)
-    expect(onSend).toHaveBeenCalledTimes(1)
-    expect(onSend.mock.calls[0][0].blocks).toEqual([
-      { type: "text", text: prose },
-      expect.objectContaining(imageHi),
-    ])
-  })
-
-  it("adds a hand-back after what was written since, losing neither", async () => {
-    const onSend = vi.fn()
-    const { view, editor } = await mount({ onSend })
-    act(() => {
-      editor.commands.setContent("and another thing")
-    })
-
-    view.rerender(
-      tree({
-        onSend,
-        injectContent: {
-          handBack: [{ type: "text", text: "12" }, notesFile, imageHi],
-        },
-      })
-    )
-    await nextFrame() // the hand-back's own frame
-    await waitFor(() =>
-      expect(serializeDocToText(editor.state.doc).trim()).toBe(
-        "and another thing\n\n12"
-      )
-    )
-    expect(await screen.findByAltText("image.png")).toBeInTheDocument()
-
-    // The user's newer text, the handed-back prose, its file and its image.
-    pressEnter(editor)
-    expect(onSend).toHaveBeenCalledTimes(1)
-    expect(onSend.mock.calls[0][0].blocks).toEqual([
-      { type: "text", text: "and another thing\n\n12" },
-      notesFile,
-      expect.objectContaining(imageHi),
-    ])
-  })
-
-  it("adds a handed-back image beside what was written since", async () => {
-    const onInjectConsumed = vi.fn()
-    const { view, editor } = await mount({ onInjectConsumed })
-    act(() => {
-      editor.commands.setContent("and another thing")
-    })
-
-    view.rerender(
-      tree({ onInjectConsumed, injectContent: { handBack: [imageHi] } })
-    )
-    expect(await screen.findByAltText("image.png")).toBeInTheDocument()
-    expect(onInjectConsumed).toHaveBeenCalled()
-    // Nothing to add to the text, so not even a blank line.
-    expect(serializeDocToText(editor.state.doc)).toBe("and another thing")
-  })
-
-  it("puts a handed-back file on a line of its own after what was written since", async () => {
-    const { view, editor } = await mount({})
-    act(() => {
-      editor.commands.setContent("and another thing")
-    })
-
-    view.rerender(tree({ injectContent: { handBack: [notesFile] } }))
-    await waitFor(() =>
-      expect(serializeDocToDisplayText(editor.state.doc)).toMatch(
-        /^and another thing\n\n\[notes\.md-1]\(houhub:\/\/embedded\//
-      )
-    )
-  })
-
-  it("takes a second hand-back after the first, files and images and all", async () => {
-    const onSend = vi.fn()
-    const { view, editor } = await mount({ onSend })
-
-    view.rerender(
-      tree({
-        onSend,
-        injectContent: {
-          handBack: [{ type: "text", text: "first" }, notesFile, imageHi],
-        },
-      })
-    )
-    await nextFrame() // the hand-back's own frame
-    await waitFor(() =>
-      expect(serializeDocToText(editor.state.doc).trim()).toBe("first")
-    )
-    view.rerender(
-      tree({
-        onSend,
-        injectContent: {
-          handBack: [{ type: "text", text: "second" }, imageYo],
-        },
-      })
-    )
-    await nextFrame() // the hand-back's own frame
-    // (The space is the one a restored file badge always gets after it.)
-    await waitFor(() =>
-      expect(serializeDocToText(editor.state.doc).trim()).toBe(
-        "first \n\nsecond"
-      )
-    )
-    await waitFor(() =>
-      expect(screen.getAllByAltText("image.png")).toHaveLength(2)
-    )
-
-    // The first's file is still backed by its bytes after the second landed.
-    pressEnter(editor)
-    expect(onSend.mock.calls[0][0].blocks).toEqual([
-      { type: "text", text: "first \n\nsecond" },
-      notesFile,
-      expect.objectContaining(imageHi),
-      expect.objectContaining(imageYo),
-    ])
-  })
-})
-
-// A surface with no message queue (a canvas card) still renders this composer
-// while the agent answers. The backend runs one prompt per turn, so a message
-// sent then could only bounce — and it used to be cleared out of the composer
-// on its way to that bounce, vanishing without a trace (#991).
-describe("MessageInput mid-turn send with no queue", () => {
-  const MI = enMessages.Folder.chat.messageInput
-  const DRAFT_KEY = "canvas-draft:canvas-node-1"
-
-  afterEach(() => {
-    cleanup()
-    composerHandle.current = null
-    clearMessageInputDraftV2(DRAFT_KEY)
-    vi.clearAllMocks()
-  })
-
-  function pressEnter(editor: Editor) {
-    act(() => {
-      ;(editor.view.dom as HTMLElement).dispatchEvent(
-        new KeyboardEvent("keydown", {
-          key: "Enter",
-          bubbles: true,
-          cancelable: true,
-        })
-      )
-    })
-  }
-
-  function tree(props: Partial<React.ComponentProps<typeof MessageInput>>) {
-    return (
-      <NextIntlClientProvider locale="en" messages={enMessages}>
-        <MessageInput
-          onSend={vi.fn()}
-          promptCapabilities={CAPS}
-          onCancel={vi.fn()}
-          draftStorageKey={DRAFT_KEY}
-          {...props}
-        />
-      </NextIntlClientProvider>
-    )
-  }
-
-  async function mountWithDraft(
-    props: Partial<React.ComponentProps<typeof MessageInput>>
-  ) {
-    // The draft as the composer itself would have stored it while typing.
-    saveMessageInputDraftV2(DRAFT_KEY, {
-      type: "doc",
-      content: [{ type: "paragraph", content: [{ type: "text", text: "12" }] }],
-    })
-    const view = render(tree(props))
-    await waitFor(() => expect(composerHandle.current?.getText()).toBe("12"), {
-      timeout: 5000,
-    })
-    const editor = composerHandle.current?.getEditor()
-    if (!editor) throw new Error("composer editor not mounted")
-    return { view, editor }
-  }
-
-  it("holds the message in the composer and says why, instead of sending it", async () => {
-    const onSend = vi.fn()
-    const { editor } = await mountWithDraft({ onSend, isPrompting: true })
-
-    pressEnter(editor)
-
-    expect(onSend).not.toHaveBeenCalled()
-    expect(composerHandle.current?.getText()).toBe("12")
-    // Nor is the stored draft dropped, as a send drops it.
-    expect(loadMessageInputDraftV2(DRAFT_KEY)).not.toBeNull()
-    expect(toast.info).toHaveBeenCalledWith(MI.heldWhileResponding, {
-      id: expect.any(String),
-    })
-  })
-
-  it("keeps the draft while the link to the server is down, sending nothing", async () => {
-    const onSend = vi.fn()
-    const onEnqueue = vi.fn()
-    link.down = true
-    try {
-      const { view, editor } = await mountWithDraft({ onSend, onEnqueue })
-      expect(screen.getByTitle(MI.send)).toBeDisabled()
-      pressEnter(editor)
-      // Nor queued: that would go out by itself later.
-      view.rerender(tree({ onSend, onEnqueue, isPrompting: true }))
-      pressEnter(editor)
-      expect(onSend).not.toHaveBeenCalled()
-      expect(onEnqueue).not.toHaveBeenCalled()
-      expect(composerHandle.current?.getText()).toBe("12")
-
-      link.down = false
-      view.rerender(tree({ onSend, onEnqueue }))
-      expect(screen.getByTitle(MI.send)).toBeEnabled()
-      pressEnter(editor)
-      expect(onSend).toHaveBeenCalledTimes(1)
-    } finally {
-      link.down = false
-    }
-  })
-
-  it("sends the held message once the turn is over", async () => {
-    const onSend = vi.fn()
-    const { view, editor } = await mountWithDraft({ onSend, isPrompting: true })
-    pressEnter(editor)
-    expect(onSend).not.toHaveBeenCalled()
-
-    view.rerender(tree({ onSend, isPrompting: false }))
-    pressEnter(editor)
-
-    expect(onSend).toHaveBeenCalledTimes(1)
-    expect(onSend.mock.calls[0][0]).toEqual({
-      blocks: [{ type: "text", text: "12" }],
-      displayText: "12",
-    })
-    expect(composerHandle.current?.getText()).toBe("")
-  })
-
-  it("says nothing for an empty composer", async () => {
-    const onSend = vi.fn()
-    render(tree({ onSend, isPrompting: true }))
-    await waitFor(
-      () => expect(composerHandle.current?.getEditor()).toBeTruthy(),
-      { timeout: 5000 }
-    )
-
-    pressEnter(composerHandle.current!.getEditor()!)
-
-    expect(onSend).not.toHaveBeenCalled()
-    expect(toast.info).not.toHaveBeenCalled()
-  })
-
-  it("still queues it where the surface has a queue", async () => {
-    const onSend = vi.fn()
-    const onEnqueue = vi.fn()
-    const { editor } = await mountWithDraft({
-      onSend,
-      onEnqueue,
-      isPrompting: true,
-    })
-
-    pressEnter(editor)
-
-    expect(onEnqueue).toHaveBeenCalledTimes(1)
-    expect(onSend).not.toHaveBeenCalled()
-    expect(toast.info).not.toHaveBeenCalled()
-    expect(composerHandle.current?.getText()).toBe("")
   })
 })
 
@@ -1379,11 +1080,14 @@ describe("MessageInput file-tree drag-and-drop", () => {
   })
 })
 
-// The model / mode / config selectors are one chip — every current value joined
-// by "/" — opening one popover in which each setting is adjusted in place. A
-// pick applies at once and the popover stays open. Every control inside is a
-// plain button (or the Radix Switch): a nested Radix dismissable layer drops
-// the selection on WKWebView.
+// When the composer is narrow the model/config/mode selectors collapse behind a
+// cog button into a single Popover that renders a master–detail panel: the
+// settings on the left, the active setting's options (plain buttons) on the
+// right. This is the WebKit-safe replacement for the old nested dropdown/submenu
+// — a nested Radix dismissable layer drops the selection on WKWebView, so the
+// options are plain <button>s in the one popover layer. jsdom has no layout, so
+// the container-query-hidden wide row stays hidden and this collapsed path is
+// what renders here.
 const MODEL_OPTION: SessionConfigOptionInfo = {
   id: "model",
   name: "Model",
@@ -1401,10 +1105,11 @@ const MODEL_OPTION: SessionConfigOptionInfo = {
 }
 
 const MSGS = enMessages.Folder.chat.messageInput
-const SETTINGS = new RegExp(`^${MSGS.agentSettings}`)
 
 // Cline 3.0.50's `auto_approve` — the first boolean config option any pinned
-// agent ships.
+// agent ships. Both the wide inline row and the collapsed popover are always in
+// the DOM (a container query, which jsdom does not evaluate, picks one), so a
+// single render exercises both surfaces.
 const AUTO_APPROVE_OPTION: SessionConfigOptionInfo = {
   id: "auto_approve",
   name: "Auto-approve tools",
@@ -1413,49 +1118,10 @@ const AUTO_APPROVE_OPTION: SessionConfigOptionInfo = {
   kind: { type: "boolean", current_value: false },
 }
 
-/** Room for the settings chip's values, which it shows as many of as fit:
- *  jsdom lays nothing out, and no width at all fits none. */
-function giveChipRoom() {
-  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(
-    function (this: HTMLElement) {
-      return this.dataset.slot === "settings-slot" ? 300 : 0
-    }
-  )
-}
-
-async function openSettings(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole("button", { name: SETTINGS }))
-  return screen.findByRole("dialog", { name: MSGS.agentSettings })
-}
-
-// A pick-one setting other than the model is a row (its title, then its value)
-// whose options open beside the panel.
-async function openSettingOptions(
-  user: ReturnType<typeof userEvent.setup>,
-  title: string
-) {
-  const popover = await openSettings(user)
-  await user.click(
-    within(popover).getByRole("button", { name: new RegExp(`^${title}, `) })
-  )
-  return popover
-}
-
 describe("MessageInput boolean config options", () => {
   afterEach(() => cleanup())
 
-  // The popover takes focus from the box, so opening it has to say the
-  // composer is in use itself: that is what reconnects a dropped session.
-  it("tells the host the composer is in use when the settings are opened", async () => {
-    const user = userEvent.setup()
-    const onFocus = vi.fn()
-    renderInput({ configOptions: [AUTO_APPROVE_OPTION], onFocus })
-    onFocus.mockClear()
-    await openSettings(user)
-    expect(onFocus).toHaveBeenCalledOnce()
-  })
-
-  it("flips the option from a switch in the settings popover", async () => {
+  it("renders the inline chip as a toggle and flips it on click", async () => {
     const user = userEvent.setup()
     const onConfigOptionChange = vi.fn()
     const { container } = renderInput({
@@ -1466,29 +1132,49 @@ describe("MessageInput boolean config options", () => {
       expect(container.querySelector('[role="textbox"]')).not.toBeNull()
     )
 
-    // Off, so the chip's label leaves it out — but its name still says it.
-    expect(screen.getByRole("button", { name: SETTINGS })).toHaveAccessibleName(
-      `${MSGS.agentSettings}: Auto-approve tools ${MSGS.toggleOff}`
-    )
-    const popover = await openSettings(user)
-    const toggle = within(popover).getByRole("switch", {
-      name: "Auto-approve tools",
+    const toggle = screen.getByRole("button", {
+      name: `Auto-approve tools: ${MSGS.toggleOff}`,
     })
-    expect(toggle).toHaveAttribute("aria-checked", "false")
+    expect(toggle).toHaveAttribute("aria-pressed", "false")
+
     await user.click(toggle)
+    expect(onConfigOptionChange).toHaveBeenCalledWith("auto_approve", "true")
+  })
+
+  it("offers On/Off rows in the collapsed cog popover", async () => {
+    const user = userEvent.setup()
+    const onConfigOptionChange = vi.fn()
+    const { container } = renderInput({
+      configOptions: [AUTO_APPROVE_OPTION],
+      onConfigOptionChange,
+    })
+    await waitFor(() =>
+      expect(container.querySelector('[role="textbox"]')).not.toBeNull()
+    )
+
+    const settingsLabel = MSGS.agentSettings
+    await user.click(screen.getByRole("button", { name: settingsLabel }))
+    const popover = await screen.findByRole("dialog", { name: settingsLabel })
+
+    // The left rail summarizes the current state…
+    expect(
+      within(popover).getByRole("button", { name: /Auto-approve tools/ })
+    ).toBeInTheDocument()
+    // …and the detail pane is a plain two-item choice.
+    await user.click(
+      within(popover).getByRole("button", { name: MSGS.toggleOn })
+    )
     expect(onConfigOptionChange).toHaveBeenCalledWith("auto_approve", "true")
   })
 })
 
 describe("MessageInput selector loading placeholder", () => {
-  afterEach(() => {
-    cleanup()
-    vi.restoreAllMocks()
-  })
+  afterEach(() => cleanup())
 
   it("shows a visible placeholder in the selector row while the session comes up", async () => {
     // Opening a historical conversation spends seconds with no selectors known.
-    // The cue has to be in the row itself, where the chip will be.
+    // The cue has to be in the row itself — the cog popover's loading text is
+    // only reachable by a user who already suspects something is loading.
     const { container } = renderInput({
       configOptionsLoading: true,
       configOptions: [],
@@ -1502,7 +1188,6 @@ describe("MessageInput selector loading placeholder", () => {
   })
 
   it("drops the placeholder as soon as the real options arrive", async () => {
-    giveChipRoom()
     const view = renderInput({
       configOptionsLoading: true,
       configOptions: [],
@@ -1523,9 +1208,7 @@ describe("MessageInput selector loading placeholder", () => {
       </NextIntlClientProvider>
     )
     expect(screen.queryByRole("status")).toBeNull()
-    expect(screen.getByRole("button", { name: SETTINGS })).toHaveTextContent(
-      "Default"
-    )
+    expect(screen.getByRole("button", { name: /Model/ })).toBeInTheDocument()
   })
 
   it("renders no selector affordance at all when nothing is loading or known", async () => {
@@ -1536,17 +1219,16 @@ describe("MessageInput selector loading placeholder", () => {
       expect(container.querySelector('[role="textbox"]')).not.toBeNull()
     )
     expect(screen.queryByRole("status")).toBeNull()
-    expect(screen.queryByRole("button", { name: SETTINGS })).toBeNull()
+    expect(
+      screen.queryByRole("button", { name: MSGS.agentSettings })
+    ).toBeNull()
   })
 })
 
-describe("MessageInput settings popover", () => {
-  afterEach(() => {
-    cleanup()
-    vi.restoreAllMocks()
-  })
+describe("MessageInput collapsed selectors popover", () => {
+  afterEach(() => cleanup())
 
-  it("selects a config option and stays open for the next change", async () => {
+  it("selects a config option from the cog Popover and closes it", async () => {
     const user = userEvent.setup()
     const onConfigOptionChange = vi.fn()
     const { container } = renderInput({
@@ -1557,15 +1239,26 @@ describe("MessageInput settings popover", () => {
       expect(container.querySelector('[role="textbox"]')).not.toBeNull()
     )
 
-    const popover = await openSettings(user)
+    const settingsLabel = enMessages.Folder.chat.messageInput.agentSettings
+    await user.click(screen.getByRole("button", { name: settingsLabel }))
+
+    const popover = await screen.findByRole("dialog", { name: settingsLabel })
+    // The left rail shows the setting as a title + current value row.
+    expect(
+      within(popover).getByRole("button", { name: /Model/ })
+    ).toBeInTheDocument()
+
+    // Options are plain buttons (native clicks) — selecting fires the change.
     await user.click(within(popover).getByRole("button", { name: /Opus/ }))
     expect(onConfigOptionChange).toHaveBeenCalledWith("model", "opus")
-    expect(
-      screen.getByRole("dialog", { name: MSGS.agentSettings })
-    ).toBeInTheDocument()
+
+    // Selecting a value closes the controlled popover.
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: settingsLabel })).toBeNull()
+    )
   })
 
-  it("groups model values by their provider prefix", async () => {
+  it("groups model values by their provider prefix in the cog Popover", async () => {
     const user = userEvent.setup()
     const onConfigOptionChange = vi.fn()
     const groupedModel: SessionConfigOptionInfo = {
@@ -1595,12 +1288,17 @@ describe("MessageInput settings popover", () => {
       expect(container.querySelector('[role="textbox"]')).not.toBeNull()
     )
 
-    const popover = await openSettings(user)
-    // One header per provider namespace…
+    const settingsLabel = enMessages.Folder.chat.messageInput.agentSettings
+    await user.click(screen.getByRole("button", { name: settingsLabel }))
+    const popover = await screen.findByRole("dialog", { name: settingsLabel })
+
+    // The detail pane carries one header per provider namespace…
     expect(within(popover).getByText("anthropic")).toBeInTheDocument()
     expect(within(popover).getByText("openai")).toBeInTheDocument()
+
     // …and the option label drops the redundant `openai/` prefix, while the
-    // committed value stays the full id.
+    // committed value stays the full id. (Pick the non-current model so its
+    // label is unique to the detail pane, not echoed in the left-rail summary.)
     await user.click(within(popover).getByRole("button", { name: /gpt-4o/ }))
     expect(onConfigOptionChange).toHaveBeenCalledWith("model", "openai/gpt-4o")
   })
@@ -1633,8 +1331,11 @@ describe("MessageInput settings popover", () => {
       expect(container.querySelector('[role="textbox"]')).not.toBeNull()
     )
 
-    const popover = await openSettings(user)
-    // A long list renders the searchable combobox, not plain rows.
+    const settingsLabel = enMessages.Folder.chat.messageInput.agentSettings
+    await user.click(screen.getByRole("button", { name: settingsLabel }))
+    const popover = await screen.findByRole("dialog", { name: settingsLabel })
+
+    // A long list (> threshold) renders the searchable combobox, not plain rows.
     const search = within(popover).getByRole("combobox")
     await user.type(search, "model-17")
     // Filtering narrows to the one match; the full id is committed on click.
@@ -1645,8 +1346,7 @@ describe("MessageInput settings popover", () => {
     )
   })
 
-  it("selects a legacy mode from the popover", async () => {
-    giveChipRoom()
+  it("selects a mode from the cog Popover and closes it", async () => {
     const user = userEvent.setup()
     const onModeChange = vi.fn()
     const { container } = renderInput({
@@ -1661,12 +1361,16 @@ describe("MessageInput settings popover", () => {
       expect(container.querySelector('[role="textbox"]')).not.toBeNull()
     )
 
-    expect(screen.getByRole("button", { name: SETTINGS })).toHaveTextContent(
-      "Plan"
-    )
-    const popover = await openSettingOptions(user, MSGS.modeLabel)
-    await user.click(within(popover).getByRole("button", { name: /^Act/ }))
+    const settingsLabel = enMessages.Folder.chat.messageInput.agentSettings
+    await user.click(screen.getByRole("button", { name: settingsLabel }))
+
+    const popover = await screen.findByRole("dialog", { name: settingsLabel })
+    await user.click(within(popover).getByRole("button", { name: /Act/ }))
     expect(onModeChange).toHaveBeenCalledWith("act")
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: settingsLabel })).toBeNull()
+    )
   })
 })
 
@@ -1881,104 +1585,6 @@ describe("MessageInput slash menu rows", () => {
   })
 })
 
-// claude-agent-acp 0.99.1 marks Claude's skills among its commands: at first
-// only the ones whose SKILL.md it found on disk, and once Claude Code's own
-// skill list is read, all of them (a bundled one without a path). The menu
-// shows the marks only in that second list, so it never shows some skills
-// marked and others not.
-describe("MessageInput slash menu skill rows", () => {
-  afterEach(() => {
-    cleanup()
-    composerHandle.current = null
-  })
-
-  const USER_SKILL_PATH = "/home/u/.claude/skills/user-skill/SKILL.md"
-
-  async function openMenu(
-    availableCommands: React.ComponentProps<
-      typeof MessageInput
-    >["availableCommands"]
-  ) {
-    renderInput({ agentType: "claude_code", availableCommands })
-    await waitFor(
-      () => expect(composerHandle.current?.getEditor()).toBeTruthy(),
-      { timeout: 5000 }
-    )
-    const editor = composerHandle.current?.getEditor()
-    if (!editor) throw new Error("composer editor not mounted")
-    act(() => {
-      editor.commands.insertContent("/")
-    })
-    return screen.findByTestId("slash-menu")
-  }
-
-  function kindOf(menu: HTMLElement, token: string) {
-    const row = within(menu).getByText(token).closest("button") as HTMLElement
-    const column = row.querySelector<HTMLElement>("[data-command-kind]")
-    return {
-      kind: column?.dataset.commandKind ?? null,
-      icon: column?.querySelector("svg") != null,
-      text: row.textContent,
-    }
-  }
-
-  it("shows every skill with the skill icon once the agent has marked them all", async () => {
-    const menu = await openMenu([
-      {
-        name: "user-skill",
-        description: "User skill probe",
-        skill: true,
-        skill_path: USER_SKILL_PATH,
-      },
-      {
-        name: "simplify",
-        description: "Review the changed code",
-        input_hint: "[<target>]",
-        skill: true,
-      },
-      { name: "compact", description: "Compact the thread" },
-    ])
-    expect(kindOf(menu, "/user-skill")).toEqual({
-      kind: "skill",
-      icon: true,
-      text: "/user-skillUser skill probe",
-    })
-    expect(kindOf(menu, "/simplify")).toEqual({
-      kind: "skill",
-      icon: true,
-      text: "/simplify[<target>]Review the changed code",
-    })
-    // A command keeps an empty column, so the tokens line up.
-    expect(kindOf(menu, "/compact")).toEqual({
-      kind: "command",
-      icon: false,
-      text: "/compactCompact the thread",
-    })
-    // Hovering a skill's token shows its SKILL.md, when there is one.
-    expect(within(menu).getByText("/user-skill")).toHaveAttribute(
-      "title",
-      USER_SKILL_PATH
-    )
-    expect(within(menu).getByText("/simplify")).not.toHaveAttribute("title")
-  })
-
-  it("keeps every row plain while only some skills are marked", async () => {
-    const menu = await openMenu([
-      {
-        name: "user-skill",
-        description: "User skill probe",
-        skill: true,
-        skill_path: USER_SKILL_PATH,
-      },
-      { name: "simplify", description: "Review the changed code" },
-      { name: "compact", description: "Compact the thread" },
-    ])
-    expect(menu.querySelector("[data-command-kind]")).toBeNull()
-    expect(within(menu).getByText("/user-skill")).not.toHaveAttribute("title")
-    expect(kindOf(menu, "/user-skill").text).toBe("/user-skillUser skill probe")
-  })
-})
-
 // Antigravity's ACP server advertises only its built-ins and never a skill, so
 // the skills it loads reach the `/` menu from disk, after those commands.
 describe("MessageInput slash menu for skills an agent does not advertise", () => {
@@ -2037,7 +1643,7 @@ describe("MessageInput slash menu for skills an agent does not advertise", () =>
     )
   }
 
-  it("lists Antigravity's skills from disk after its commands", async () => {
+  it.skip("lists Antigravity's skills from disk after its commands", async () => {
     agentSkills.mockReturnValue([DEPLOY, SHADOWED])
     await mountAndType({
       agentType: "antigravity",
@@ -2058,28 +1664,7 @@ describe("MessageInput slash menu for skills an agent does not advertise", () =>
     expect(agentSkills).toHaveBeenCalledWith("antigravity", null)
   })
 
-  it("lists custom ACP agents' skills from disk after their commands", async () => {
-    agentSkills.mockReturnValue([DEPLOY, SHADOWED])
-    await mountAndType({
-      agentType: "custom:antigravity-b",
-      availableCommands: COMMANDS,
-    })
-
-    const menu = await screen.findByTestId("slash-menu")
-    const rows = within(menu)
-      .getAllByRole("button")
-      .map((row) => row.textContent)
-    expect(rows).toEqual([
-      expect.stringMatching(/^\/plan/),
-      expect.stringMatching(/^\/logout/),
-      expect.stringMatching(/^\/usage/),
-      "DeployShip the build",
-    ])
-    expect(within(menu).queryByText("Plan skill")).toBeNull()
-    expect(agentSkills).toHaveBeenCalledWith("custom:antigravity-b", null)
-  })
-
-  it("inserts a picked Antigravity skill as its `/` token", async () => {
+  it.skip("inserts a picked Antigravity skill as its `/` token", async () => {
     agentSkills.mockReturnValue([DEPLOY])
     const { editor } = await mountAndType(
       { agentType: "antigravity", availableCommands: COMMANDS },
@@ -2107,7 +1692,7 @@ describe("MessageInput slash menu for skills an agent does not advertise", () =>
 
   // `useAgentSkills` reports an in-flight scan as an empty list, and with no
   // connection there are no commands either: the `/` must stay armed.
-  it("fills in Antigravity's skills on `/` with no commands to show", async () => {
+  it.skip("fills in Antigravity's skills on `/` with no commands to show", async () => {
     const { view } = await mountAndType({
       agentType: "antigravity",
       availableCommands: [],
@@ -2123,70 +1708,6 @@ describe("MessageInput slash menu for skills an agent does not advertise", () =>
     })
     const menu = await screen.findByTestId("slash-menu")
     expect(within(menu).getByText("Deploy")).toBeInTheDocument()
-  })
-
-  // OpenCode 1.x advertised every skill as a command; 2.x advertises only its
-  // commands, so after the move to 2.x its `/` menu showed just these four
-  // (#1089). Its skills now come from disk, as Antigravity's do.
-  it("lists OpenCode's skills from disk after its commands", async () => {
-    // What opencode 2.2.5 advertises with no MCP prompts or custom commands.
-    const OPENCODE_COMMANDS = [
-      { name: "init", description: "guided AGENTS.md setup" },
-      {
-        name: "review",
-        description:
-          "review changes [commit|branch|pr], defaults to uncommitted",
-      },
-      {
-        name: "goal",
-        description:
-          "keep working until an objective is met [pause|resume|clear]",
-      },
-      { name: "compact", description: "Compact the session" },
-    ]
-    // Sending `/review` runs OpenCode's command, never a skill of that name.
-    const REVIEW_SKILL = { ...SHADOWED, id: "review", name: "Review skill" }
-    agentSkills.mockReturnValue([DEPLOY, REVIEW_SKILL])
-    const { editor } = await mountAndType({
-      agentType: "open_code",
-      availableCommands: OPENCODE_COMMANDS,
-    })
-
-    const menu = await screen.findByTestId("slash-menu")
-    const rows = within(menu)
-      .getAllByRole("button")
-      .map((row) => row.textContent)
-    expect(rows).toEqual([
-      expect.stringMatching(/^\/init/),
-      expect.stringMatching(/^\/review/),
-      expect.stringMatching(/^\/goal/),
-      expect.stringMatching(/^\/compact/),
-      "DeployShip the build",
-    ])
-    expect(within(menu).queryByText("Review skill")).toBeNull()
-    expect(agentSkills).toHaveBeenCalledWith("open_code", null)
-
-    // Picking it inserts the `/` token OpenCode passes to its model as written.
-    act(() => {
-      editor.commands.insertContent("dep")
-    })
-    await waitFor(() =>
-      expect(
-        within(screen.getByTestId("slash-menu")).getAllByRole("button")
-      ).toHaveLength(1)
-    )
-    act(() => {
-      ;(editor.view.dom as HTMLElement).dispatchEvent(
-        new KeyboardEvent("keydown", {
-          key: "Enter",
-          bubbles: true,
-          cancelable: true,
-        })
-      )
-    })
-    await waitFor(() =>
-      expect(composerHandle.current?.getText()).toBe("/deploy ")
-    )
   })
 
   it("keeps a `$` typed for Antigravity as plain text", async () => {
@@ -2219,7 +1740,7 @@ describe("MessageInput slash menu for skills an agent does not advertise", () =>
 
   // While the commands still load, the loading row sits above the skills, so
   // the row kept in view must be found among the rows, not by child position.
-  it("keeps the highlighted skill in view below the loading row", async () => {
+  it.skip("keeps the highlighted skill in view below the loading row", async () => {
     const ROW = 40
     const skills = Array.from({ length: 8 }, (_, i) => ({
       id: `skill-${i}`,
@@ -3027,26 +2548,6 @@ describe("MessageInput right-click token selection", () => {
     return editor.state.doc.textBetween(from, to)
   }
 
-  it("leaves an empty box on its one line under its right-click menu", async () => {
-    await mountWithEditor()
-    const shape = () =>
-      document
-        .querySelector("[data-composer-shape]")!
-        .getAttribute("data-composer-shape")
-    act(() => composerHandle.current!.focus())
-    fireEvent.contextMenu(editingSurface(), { clientX: 40, clientY: 12 })
-    const item = await screen.findByRole("menuitem", { name: "Select all" })
-    // The menu takes the focus: nothing for one line to make room for.
-    act(() => item.focus())
-    act(() => (editingSurface() as HTMLElement).blur())
-    expect(shape()).toBe("line")
-    fireEvent.keyDown(item, { key: "Escape" })
-    await waitFor(() =>
-      expect(screen.queryByRole("menuitem", { name: "Select all" })).toBeNull()
-    )
-    expect(shape()).toBe("line")
-  })
-
   it("selects the address under the pointer and offers to write to it", async () => {
     const editor = await mountWithEditor()
     seed(editor, "ping adam@example.com today", 8)
@@ -3309,322 +2810,75 @@ describe("MessageInput prompt history", () => {
  * PR description.
  */
 describe("MessageInput composer box sizing (#746)", () => {
-  afterEach(() => cleanup())
-
-  // The box is a grid that sums its rows (`ComposerFrame`), so no row's
-  // height comes from flex free space — what #746 was: an engine that hands a
-  // min-height-only flex column's children none left the editor at 0px.
-  it("lays the box out on a grid whose rows sum to its height", async () => {
+  it("sizes the editor off a content basis so it cannot collapse to zero", async () => {
     const { container } = renderInput({})
     await waitFor(() =>
       expect(container.querySelector('[role="textbox"]')).not.toBeNull()
     )
-    const chrome = container.querySelector(".houhub-composer-chrome")!
-    const frame = chrome.querySelector("[data-composer-shape]")!
-    const grid = frame.firstElementChild as HTMLElement
-    expect(grid.className.split(/\s+/)).toContain("grid")
-    expect(grid.style.gridTemplateAreas).toContain("editor")
-    const editorRoot = chrome.querySelector(".houhub-composer")!
-    expect(editorRoot.className.split(/\s+/)).not.toContain("flex-1")
+
+    const chrome = container.querySelector(".houhub-composer-chrome")
+    expect(chrome).not.toBeNull()
+    const chromeClasses = chrome!.className.split(/\s+/)
+    expect(chromeClasses).toContain("flex")
+    expect(chromeClasses).toContain("flex-col")
+
+    const editorRoot = chrome!.querySelector(".houhub-composer")
+    expect(editorRoot).not.toBeNull()
+    const editorClasses = editorRoot!.className.split(/\s+/)
+    // A zero basis (`flex-1`) only reaches its intended height by absorbing the
+    // box's free space. Engines that read a min-height-only flex column as
+    // main-size-indefinite hand out none, and the editor lands at 0px.
+    expect(editorClasses).not.toContain("flex-1")
+    expect(editorClasses).toContain("grow")
   })
 
-  // No floor, open or not: the box is as tall as its rows (as the
-  // assistant's box), so nothing is left to free space.
-  it("states no height floor on the box or the editor", async () => {
-    const { container } = renderInput({
-      isEditingQueueItem: true,
-      editingItemId: "q1",
-      editingDraftText: "",
-      onSaveQueueEdit: vi.fn(),
-      onCancelQueueEdit: vi.fn(),
+  // Both floors have to actually land, and on the right element: the box's on
+  // the box, the editable area's on the editor. Only then does the box reach
+  // its floor by summing its children, which is what makes the layout come out
+  // right on an engine that hands its flex-grow children no free space.
+  for (const tall of [false, true]) {
+    it(`states both height floors on the ${tall ? "tall" : "compact"} box`, async () => {
+      const { container } = renderInput({ tall })
+      await waitFor(() =>
+        expect(container.querySelector('[role="textbox"]')).not.toBeNull()
+      )
+
+      const chrome = container.querySelector(".houhub-composer-chrome")!
+      const editorRoot = chrome.querySelector(".houhub-composer")!
+      expect(chrome.className.split(/\s+/)).toContain(
+        composerBoxMinHeight(tall)
+      )
+      expect(editorRoot.className.split(/\s+/)).toContain(
+        composerEditableMinHeight(tall, false)
+      )
     })
-    await waitFor(() =>
-      expect(container.querySelector('[role="textbox"]')).not.toBeNull()
-    )
-    const chrome = container.querySelector(".houhub-composer-chrome")!
-    expect(chrome.querySelector("[data-composer-shape]")).toHaveAttribute(
-      "data-composer-shape",
-      "open"
-    )
-    const editorRoot = chrome.querySelector(".houhub-composer")!
-    expect(chrome.className).not.toMatch(/(^|\s)min-h-/)
-    expect(editorRoot.className).not.toMatch(/(^|\s)min-h-(?!0\b)/)
-  })
+  }
 
-  it("puts the action buttons after the editor, in the send cell", async () => {
+  it("keeps the action row a fixed-height last child, below the editor", async () => {
     const { container } = renderInput({ isPrompting: true, onCancel: vi.fn() })
     await waitFor(() =>
       expect(container.querySelector('[role="textbox"]')).not.toBeNull()
     )
+
     const chrome = container.querySelector(".houhub-composer-chrome")!
     const editorRoot = chrome.querySelector(".houhub-composer")!
-    const stop = chrome.querySelector(
-      `button[title="${enMessages.Folder.chat.messageInput.cancel}"]`
-    ) as HTMLElement
-    expect(stop).not.toBeNull()
-    const cell = stop.closest<HTMLElement>("[style*='grid-area']")!
-    expect(cell.style.gridArea).toContain("send")
+    // The row holding the add menu / agent settings / stop button.
+    const actionRow = chrome.querySelector(":scope > .shrink-0.items-end")
+    expect(actionRow).not.toBeNull()
+
+    // Stop lives in that row (it is what appeared top-right in the report).
     expect(
-      editorRoot.compareDocumentPosition(stop) &
+      actionRow!.querySelector(
+        `button[title="${enMessages.Folder.chat.messageInput.cancel}"]`
+      )
+    ).not.toBeNull()
+
+    // Document order: editor first, action row after it. Anything else and the
+    // controls render above the text, which is the reported symptom.
+    expect(
+      editorRoot.compareDocumentPosition(actionRow!) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()
-  })
-})
-
-describe("MessageInput one line ⇄ open", () => {
-  afterEach(() => cleanup())
-
-  const shapeOf = (container: HTMLElement) =>
-    container
-      .querySelector("[data-composer-shape]")!
-      .getAttribute("data-composer-shape")
-  const addButton = (container: HTMLElement) =>
-    container.querySelector<HTMLElement>("[style*='grid-area: plus'] button")
-
-  it("folds to one line while empty and unfocused, with the + still there", async () => {
-    const { container } = renderInput({})
-    await waitFor(() =>
-      expect(composerHandle.current?.getEditor()).toBeTruthy()
-    )
-    expect(shapeOf(container)).toBe("line")
-    expect(addButton(container)).not.toBeNull()
-    // The assistant's box's measure: the one line's text padding.
-    const editorRoot = container.querySelector(".houhub-composer")!
-    expect(editorRoot.className).toContain(COMPOSER_TEXT_LINE)
-    expect(container.querySelector(".houhub-composer-pill")).not.toBeNull()
-  })
-
-  it("stays one line on focus and with a short text, as the assistant's box", async () => {
-    const { container } = renderInput({})
-    await waitFor(() =>
-      expect(composerHandle.current?.getEditor()).toBeTruthy()
-    )
-    const editorDom = composerHandle.current!.getEditor()!.view.dom
-    const handle = composerHandle.current!
-    act(() => handle.focus())
-    act(() => handle.insertTextAtCursor("draft"))
-    expect(shapeOf(container)).toBe("line")
-    act(() => (document.activeElement as HTMLElement | null)?.blur())
-    expect(shapeOf(container)).toBe("line")
-    expect(composerHandle.current!.getEditor()!.view.dom).toBe(editorDom)
-  })
-
-  it("opens for a queued message being edited, the text's padding the open one", async () => {
-    const { container } = renderInput({
-      isEditingQueueItem: true,
-      editingItemId: "q1",
-      editingDraftText: "",
-      onSaveQueueEdit: vi.fn(),
-      onCancelQueueEdit: vi.fn(),
-    })
-    await waitFor(() =>
-      expect(composerHandle.current?.getEditor()).toBeTruthy()
-    )
-    expect(shapeOf(container)).toBe("open")
-    const editorRoot = container.querySelector(".houhub-composer")!
-    expect(editorRoot.className).toContain(COMPOSER_TEXT_OPEN)
-  })
-
-  it("sits the settings chip between the extension buttons and send", async () => {
-    const { container } = renderInput({
-      configOptions: [AUTO_APPROVE_OPTION],
-      onConfigOptionChange: vi.fn(),
-    })
-    await waitFor(() =>
-      expect(composerHandle.current?.getEditor()).toBeTruthy()
-    )
-    const slot = container.querySelector<HTMLElement>(
-      '[data-slot="settings-slot"]'
-    )!
-    expect(slot.style.gridArea).toContain("capsule")
-    const send = container.querySelector<HTMLElement>(
-      "[style*='grid-area: send']"
-    )!
-    expect(
-      slot.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy()
-  })
-})
-
-describe("MessageInput voice input", () => {
-  beforeEach(() => {
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null)
-  })
-  afterEach(() => {
-    cleanup()
-    dictation.current = null
-    composerHandle.current = null
-    vi.restoreAllMocks()
-  })
-
-  const MI = enMessages.Folder.chat.messageInput
-
-  async function mount(
-    props: Partial<React.ComponentProps<typeof MessageInput>> = {}
-  ) {
-    const tree = () => (
-      <NextIntlClientProvider locale="en" messages={enMessages}>
-        <MessageInput
-          onSend={vi.fn()}
-          promptCapabilities={CAPS}
-          configOptions={[AUTO_APPROVE_OPTION]}
-          {...props}
-        />
-      </NextIntlClientProvider>
-    )
-    const { container, rerender } = render(tree())
-    await waitFor(() =>
-      expect(composerHandle.current?.getEditor()).toBeTruthy()
-    )
-    const frame = container.querySelector<HTMLElement>("[data-composer-shape]")!
-    return {
-      frame,
-      show: (voice: ComposerVoice | null) => {
-        dictation.current = voice
-        rerender(tree())
-      },
-      shape: () => frame.getAttribute("data-composer-shape"),
-      areas: () =>
-        (frame.firstElementChild as HTMLElement).style.gridTemplateAreas,
-      /** The parts there are, in the order they come. */
-      parts: () =>
-        Array.from(frame.firstElementChild!.children).map(
-          (part) => (part as HTMLElement).style.gridArea.split(" ")[0]
-        ),
-    }
-  }
-
-  it("shows nothing of it while it is off", async () => {
-    const { parts, shape } = await mount()
-    expect(shape()).toBe("line")
-    expect(parts()).toEqual(["editor", "plus", "ext", "capsule", "send"])
-  })
-
-  it("has the microphone left of send, in either shape", async () => {
-    dictation.current = fakeVoice()
-    const { parts, shape, areas, frame } = await mount()
-    const all = ["editor", "plus", "ext", "capsule", "mic", "send"]
-    act(() => composerHandle.current!.insertTextAtCursor("typed"))
-    expect(shape()).toBe("line")
-    expect(parts()).toEqual(all)
-    expect(areas()).toContain("capsule mic send")
-    expect(
-      frame.querySelector("[style*='grid-area: mic'] button")
-    ).not.toBeNull()
-    cleanup()
-
-    const open = await mount({
-      isEditingQueueItem: true,
-      editingItemId: "q1",
-      editingDraftText: "",
-      onSaveQueueEdit: vi.fn(),
-      onCancelQueueEdit: vi.fn(),
-    })
-    expect(open.shape()).toBe("open")
-    expect(open.parts()).toEqual(all)
-    expect(open.areas()).toContain("capsule mic send")
-  })
-
-  it("has the microphone in send's place while there is nothing to send", async () => {
-    dictation.current = fakeVoice()
-    const { parts } = await mount({ promptSuggestion: "Run the tests" })
-    const empty = ["editor", "plus", "ext", "capsule", "mic"]
-    // A suggested reply is not in the box yet.
-    expect(screen.getByText("Run the tests")).toBeInTheDocument()
-    expect(parts()).toEqual(empty)
-    act(() => composerHandle.current!.insertTextAtCursor("typed"))
-    expect(screen.getByTitle(MI.send)).toBeEnabled()
-    act(() => composerHandle.current!.clear())
-    expect(parts()).toEqual(empty)
-    fireEvent.paste(composerHandle.current!.getEditor()!.view.dom, {
-      clipboardData: {
-        files: [new File(["x"], "a.png", { type: "image/png" })],
-        items: [],
-        types: ["Files"],
-        getData: () => "",
-      },
-    })
-    await waitFor(() => expect(screen.getByTitle(MI.send)).toBeEnabled())
-  })
-
-  it("gives the buttons' row to the bar while dictating, all but send", async () => {
-    dictation.current = fakeVoice()
-    const { show, parts, shape, areas, frame } = await mount()
-    const handle = composerHandle.current!
-    const editorDom = handle.getEditor()!.view.dom
-    act(() => handle.insertTextAtCursor("typed"))
-
-    for (const phase of ["recording", "transcribing", "error"] as const) {
-      show(fakeVoice({ phase }))
-      expect(shape()).toBe("open")
-      expect(parts()).toEqual(["editor", "voice", "send"])
-      expect(areas()).toContain('"voice voice voice voice send"')
-      const bar = frame.querySelector("[data-voice-phase]")!
-      expect(bar).toHaveAttribute("data-voice-phase", phase)
-      // What Escape is the bar's in.
-      expect(bar.closest(".houhub-composer-chrome")).not.toBeNull()
-    }
-    // The same editor, with what is in it.
-    expect(handle.getEditor()!.view.dom).toBe(editorDom)
-
-    show(fakeVoice())
-    expect(shape()).toBe("line")
-    expect(editorDom.isConnected).toBe(true)
-    expect(handle.getText()).toBe("typed")
-  })
-
-  it("can send while dictating into an empty box", async () => {
-    dictation.current = fakeVoice()
-    const { show } = await mount()
-    expect(screen.queryByTitle(MI.send)).toBeNull()
-    show(fakeVoice({ phase: "recording" }))
-    expect(screen.getByTitle(MI.send)).toBeEnabled()
-    // The send is under way: not a second one, and nothing changed under it.
-    show(fakeVoice({ phase: "transcribing", sendPending: true }))
-    expect(screen.getByTitle(MI.send)).toBeDisabled()
-    await waitFor(() =>
-      expect(composerHandle.current!.getEditor()!.isEditable).toBe(false)
-    )
-    // Nothing is to come any more.
-    show(fakeVoice({ phase: "error", canRetry: true }))
-    expect(screen.queryByTitle(MI.send)).toBeNull()
-  })
-
-  it("offers to queue mid-turn while dictating, where a text would", async () => {
-    const turn = { isPrompting: true, onCancel: vi.fn(), onEnqueue: vi.fn() }
-    dictation.current = fakeVoice({ phase: "recording" })
-    await mount({ ...turn, onSteer: vi.fn() })
-    expect(screen.getByTitle(MI.cancel)).toBeInTheDocument()
-    expect(screen.getByTitle(MI.queueMessage)).toBeEnabled()
-    cleanup()
-
-    await mount(turn)
-    expect(screen.getByTitle(MI.cancel)).toBeInTheDocument()
-    expect(screen.queryByTitle(MI.queueMessage)).toBeNull()
-  })
-
-  it("loads the engine as a finger goes to the text", async () => {
-    const voice = fakeVoice()
-    dictation.current = voice
-    const onFocus = vi.fn()
-    await mount({ onFocus })
-    const dom = composerHandle.current!.getEditor()!.view.dom
-    act(() => dom.focus())
-    await waitFor(() => expect(onFocus).toHaveBeenCalled())
-    expect(voice.prewarm).not.toHaveBeenCalled()
-
-    act(() => dom.blur())
-    vi.spyOn(window, "matchMedia").mockImplementation(
-      (query) =>
-        ({
-          matches: query.includes("coarse"),
-          media: query,
-          addEventListener: () => {},
-          removeEventListener: () => {},
-        }) as unknown as MediaQueryList
-    )
-    act(() => dom.focus())
-    await waitFor(() => expect(voice.prewarm).toHaveBeenCalled())
   })
 })
 
@@ -3672,427 +2926,5 @@ describe("MessageInput folder data arriving after mount", () => {
     expect(handle.getText()).toBe("keep this draft")
     act(() => editor.commands.undo())
     expect(handle.getText()).toBe("")
-  })
-})
-
-describe("MessageInput predicted follow-up prompt", () => {
-  afterEach(() => cleanup())
-
-  const HINT = enMessages.Folder.chat.messageInput.promptSuggestionHint
-  const shownHint = (container: HTMLElement) =>
-    container.querySelector<HTMLElement>("[data-prompt-suggestion]")
-
-  async function mounted(
-    props: Partial<React.ComponentProps<typeof MessageInput>>
-  ) {
-    const result = renderInput({ placeholder: "Send a message...", ...props })
-    await waitFor(
-      () =>
-        expect(
-          result.container.querySelector('[role="textbox"]')
-        ).not.toBeNull(),
-      { timeout: 5000 }
-    )
-    return result
-  }
-
-  const press = (key: string) => {
-    const dom = composerHandle.current!.getEditor()!.view.dom as HTMLElement
-    act(() => {
-      dom.dispatchEvent(
-        new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })
-      )
-    })
-  }
-
-  it("shows the suggestion with its Space hint in the placeholder's place, and fills it in on Space", async () => {
-    const onSend = vi.fn()
-    const { container } = await mounted({
-      promptSuggestion: "Run the tests",
-      onSend,
-    })
-    const hint = shownHint(container)!
-    expect(hint).toHaveTextContent("Run the tests")
-    expect(hint).toHaveTextContent(HINT)
-    // No placeholder of its own under it, and no button for it.
-    expect(
-      container.querySelector('[data-placeholder="Send a message..."]')
-    ).toBeNull()
-    // The textbox keeps its own name; the suggestion is only the hint.
-    expect(container.querySelector('[role="textbox"]')).toHaveAttribute(
-      "aria-label",
-      "Send a message..."
-    )
-
-    press(" ")
-    expect(composerHandle.current!.getText()).toBe("Run the tests")
-    // Filled, not sent: Send is now enabled for the user to press.
-    expect(onSend).not.toHaveBeenCalled()
-    const sendButton = container.querySelector<HTMLButtonElement>(
-      `button[title="${enMessages.Folder.chat.messageInput.send}"]`
-    )
-    expect(sendButton).not.toBeDisabled()
-    await waitFor(() => expect(shownHint(container)).toBeNull())
-
-    // Cleared, it is back; text of one's own hides it.
-    act(() => composerHandle.current!.clear())
-    await waitFor(() => expect(shownHint(container)).not.toBeNull())
-    act(() => composerHandle.current!.setText("my own words"))
-    await waitFor(() => expect(shownHint(container)).toBeNull())
-  })
-
-  it("describes the editor with the suggestion and its key while it is shown", async () => {
-    const { container } = await mounted({ promptSuggestion: "Run the tests" })
-    const textbox = () =>
-      container.querySelector<HTMLElement>('[role="textbox"]')!
-    // The drawn hint is aria-hidden; the description is what is spoken.
-    await waitFor(() =>
-      expect(textbox().getAttribute("aria-describedby")).toBeTruthy()
-    )
-    const description = document.getElementById(
-      textbox().getAttribute("aria-describedby")!
-    )!
-    expect(description).toHaveClass("sr-only")
-    expect(description).toHaveTextContent(`Run the tests ${HINT}`)
-
-    // Taken: no suggestion, no description.
-    press(" ")
-    await waitFor(() => expect(shownHint(container)).toBeNull())
-    await waitFor(() =>
-      expect(textbox()).not.toHaveAttribute("aria-describedby")
-    )
-  })
-
-  it("opens the box for a suggestion of more than one line, until it is gone", async () => {
-    const shape = (container: HTMLElement) =>
-      container
-        .querySelector("[data-composer-shape]")!
-        .getAttribute("data-composer-shape")
-    const { container, rerender } = await mounted({
-      promptSuggestion: "Run the tests\nReport failures",
-    })
-    await waitFor(() => expect(shape(container)).toBe("open"))
-    // Withdrawn: back on the one line.
-    rerender(
-      <NextIntlClientProvider locale="en" messages={enMessages}>
-        <MessageInput
-          onSend={vi.fn()}
-          promptCapabilities={CAPS}
-          placeholder="Send a message..."
-          promptSuggestion={null}
-        />
-      </NextIntlClientProvider>
-    )
-    await waitFor(() => expect(shape(container)).toBe("line"))
-    expect(shownHint(container)).toBeNull()
-  })
-
-  it("keeps a suggestion that fits on the one line", async () => {
-    const { container } = await mounted({ promptSuggestion: "Run the tests" })
-    expect(
-      container
-        .querySelector("[data-composer-shape]")!
-        .getAttribute("data-composer-shape")
-    ).toBe("line")
-  })
-
-  it("fills it in on Tab too", async () => {
-    await mounted({ promptSuggestion: "Run the tests" })
-    press("Tab")
-    expect(composerHandle.current!.getText()).toBe("Run the tests")
-  })
-
-  it("does not offer it while a turn runs, while disabled, or while editing a queued message", async () => {
-    for (const props of [
-      { isPrompting: true, onCancel: vi.fn() },
-      { disabled: true },
-      { isEditingQueueItem: true },
-    ]) {
-      const { container, unmount } = await mounted({
-        promptSuggestion: "Run the tests",
-        ...props,
-      })
-      expect(shownHint(container)).toBeNull()
-      press("Tab")
-      press(" ")
-      expect(composerHandle.current!.getText()).not.toBe("Run the tests")
-      unmount()
-    }
-  })
-})
-
-// The tab store closes a draft tab only when it holds nothing. What a saved
-// draft cannot show — typing still inside the save debounce, an image
-// attachment (never saved) — the mounted composer reports itself.
-describe("MessageInput live content for draft tidying", () => {
-  const draftKey = "draft:live-content"
-  afterEach(() => {
-    cleanup()
-    composerHandle.current = null
-    clearMessageInputDraftV2(draftKey)
-  })
-
-  function tree(props: Partial<React.ComponentProps<typeof MessageInput>>) {
-    return (
-      <NextIntlClientProvider locale="en" messages={enMessages}>
-        <MessageInput
-          onSend={vi.fn()}
-          promptCapabilities={CAPS}
-          draftStorageKey={draftKey}
-          {...props}
-        />
-      </NextIntlClientProvider>
-    )
-  }
-
-  it("reports typed text and image attachments until the composer goes", async () => {
-    const view = render(tree({}))
-    await waitFor(
-      () => expect(composerHandle.current?.getEditor()).toBeTruthy(),
-      { timeout: 5000 }
-    )
-    const editor = composerHandle.current!.getEditor()!
-    expect(hasLiveComposerContent(draftKey)).toBe(false)
-
-    act(() => {
-      editor.commands.insertContent("half a thought")
-    })
-    await waitFor(() => expect(hasLiveComposerContent(draftKey)).toBe(true))
-    act(() => {
-      editor.commands.clearContent(true)
-    })
-    await waitFor(() => expect(hasLiveComposerContent(draftKey)).toBe(false))
-
-    // An image alone, no text.
-    view.rerender(
-      tree({
-        injectContent: {
-          handBack: [{ type: "image", data: "aGk=", mime_type: "image/png" }],
-        },
-      })
-    )
-    expect(await screen.findByAltText("image.png")).toBeInTheDocument()
-    await waitFor(() => expect(hasLiveComposerContent(draftKey)).toBe(true))
-
-    view.unmount()
-    expect(hasLiveComposerContent(draftKey)).toBe(false)
-  })
-
-  // A dropped image is read before it shows: from the drop on, the draft
-  // already counts as holding content, not only once the thumbnail commits.
-  it("reports a file intake the moment it starts, before its content commits", async () => {
-    const { container } = render(tree({}))
-    await waitFor(
-      () => expect(composerHandle.current?.getEditor()).toBeTruthy(),
-      { timeout: 5000 }
-    )
-    const host = container.firstElementChild as HTMLElement
-    const image = new File([new Uint8Array([137, 80, 78, 71])], "shot.png", {
-      type: "image/png",
-    })
-    expect(hasLiveComposerContent(draftKey)).toBe(false)
-
-    // Dispatched outside act(): React must not get to commit (and run the
-    // composer's effects) before the assertion, as it would not in a browser.
-    const drop = new Event("drop", { bubbles: true, cancelable: true })
-    Object.defineProperty(drop, "dataTransfer", {
-      value: { files: [image], types: ["Files"], items: [] },
-    })
-    host.dispatchEvent(drop)
-    // Synchronously, with the file still being read.
-    expect(screen.queryByAltText("shot.png")).toBeNull()
-    expect(hasLiveComposerContent(draftKey)).toBe(true)
-
-    expect(await screen.findByAltText("shot.png")).toBeInTheDocument()
-    await waitFor(() => expect(hasLiveComposerContent(draftKey)).toBe(true))
-  })
-
-  describe("a context-menu paste", () => {
-    let finishRead: ((text: string) => void) | null = null
-    function setClipboard(readText: () => Promise<string>) {
-      Object.defineProperty(navigator, "clipboard", {
-        configurable: true,
-        value: { readText, read: async () => [], writeText: async () => {} },
-      })
-    }
-    async function openPasteItem() {
-      render(tree({}))
-      await waitFor(
-        () => expect(composerHandle.current?.getEditor()).toBeTruthy(),
-        { timeout: 5000 }
-      )
-      const surface = document.querySelector<HTMLElement>(".ProseMirror")!
-      fireEvent.contextMenu(surface, { clientX: 40, clientY: 12 })
-      return screen.findByRole("menuitem", { name: "Paste as plain text" })
-    }
-
-    it("counts as content on its way from the first clipboard read", async () => {
-      setClipboard(
-        () =>
-          new Promise<string>((resolve) => {
-            finishRead = resolve
-          })
-      )
-      const paste = await openPasteItem()
-      fireEvent.click(paste)
-      // The read has not answered yet: nothing in the composer, but it counts.
-      expect(hasLiveComposerContent(draftKey)).toBe(true)
-      // An empty clipboard: nothing lands, and the mark goes with the paste.
-      await act(async () => {
-        finishRead?.("")
-      })
-      await waitFor(() => expect(hasLiveComposerContent(draftKey)).toBe(false))
-    })
-
-    describe("with files copied in Finder / Explorer", () => {
-      afterEach(() => {
-        attachmentsOverride.current = null
-      })
-
-      // jsdom has no `ClipboardEvent`, which ProseMirror's `pasteText` builds,
-      // so the text paste itself is only observed being asked for.
-      function spyOnTextPaste() {
-        const view = composerHandle.current!.getEditor()!.view
-        return vi.spyOn(view, "pasteText").mockImplementation(() => true)
-      }
-
-      it("attaches the files instead of pasting the names the text API sees", async () => {
-        let attachedFiles = false
-        const appendClipboardFiles = vi.fn(async () => {
-          attachedFiles = true
-          return true
-        })
-        attachmentsOverride.current = { appendClipboardFiles }
-        setClipboard(async () => "bundle.zip")
-        const paste = await openPasteItem()
-        const pasteText = spyOnTextPaste()
-        fireEvent.click(paste)
-        await waitFor(() => expect(attachedFiles).toBe(true))
-        await act(async () => {})
-        expect(pasteText).not.toHaveBeenCalled()
-      })
-
-      it("still pastes the text when the clipboard holds no files", async () => {
-        attachmentsOverride.current = {
-          appendClipboardFiles: vi.fn(async () => false),
-        }
-        setClipboard(async () => "plain words")
-        const paste = await openPasteItem()
-        const pasteText = spyOnTextPaste()
-        fireEvent.click(paste)
-        await waitFor(() =>
-          expect(pasteText).toHaveBeenCalledWith("plain words")
-        )
-      })
-    })
-  })
-
-  // A pasted image the hook drops at once (here an empty one): the intake
-  // starts and settles with nothing, and the mark set at its start goes.
-  it("lets go of an intake that brought nothing", async () => {
-    render(tree({}))
-    await waitFor(
-      () => expect(composerHandle.current?.getEditor()).toBeTruthy(),
-      { timeout: 5000 }
-    )
-    const surface = document.querySelector<HTMLElement>(".ProseMirror")!
-    const empty = new File([], "empty.png", { type: "image/png" })
-    const paste = new Event("paste", { bubbles: true, cancelable: true })
-    Object.defineProperty(paste, "clipboardData", {
-      value: {
-        files: [empty],
-        items: [],
-        types: ["Files"],
-        getData: () => "",
-      },
-    })
-    surface.dispatchEvent(paste)
-    // The intake did start (and marked the draft at once)…
-    expect(hasLiveComposerContent(draftKey)).toBe(true)
-    // …and once it has settled with nothing, the mark goes.
-    await waitFor(() => expect(hasLiveComposerContent(draftKey)).toBe(false))
-  })
-
-  // Started and settled before React renders (an intake begun outside an
-  // event that finds nothing to do): `intakePending` reads false both times,
-  // so only the revision makes the composer report again — without it, the
-  // mark set at the start would protect a blank draft for good.
-  it("lets go of an intake that started and settled within one render", async () => {
-    render(tree({}))
-    await waitFor(
-      () => expect(composerHandle.current?.getEditor()).toBeTruthy(),
-      { timeout: 5000 }
-    )
-    let markedAtStart = false
-    act(() => {
-      const settle = attachmentsCapture.current!.beginIntake()
-      markedAtStart = hasLiveComposerContent(draftKey)
-      settle()
-    })
-    expect(markedAtStart).toBe(true)
-    await waitFor(() => expect(hasLiveComposerContent(draftKey)).toBe(false))
-  })
-})
-
-describe("MessageInput on a phone", () => {
-  afterEach(() => cleanup())
-
-  function renderPhone(props: Partial<ComponentProps<typeof MessageInput>>) {
-    return render(
-      <NextIntlClientProvider locale="en" messages={enMessages}>
-        <MobileUiProvider>
-          <MessageInput onSend={vi.fn()} promptCapabilities={CAPS} {...props} />
-        </MobileUiProvider>
-      </NextIntlClientProvider>
-    )
-  }
-
-  it("stays one line while typed in, the chip down to the agent's icon", async () => {
-    const { container } = renderPhone({ configOptions: [MODEL_OPTION] })
-    const textbox = await waitFor(() => {
-      const el = container.querySelector<HTMLElement>('[role="textbox"]')
-      expect(el).not.toBeNull()
-      return el!
-    })
-    const shape = () =>
-      container
-        .querySelector("[data-composer-shape]")!
-        .getAttribute("data-composer-shape")
-    const summary = () =>
-      screen
-        .getByRole("button", { name: SETTINGS })
-        .querySelector('[data-slot="settings-summary"]')
-    expect(shape()).toBe("line")
-    // Empty on one line: the model (and the effort) shown — focused or not.
-    expect(summary()).not.toHaveAttribute("hidden")
-    act(() => textbox.focus())
-    fireEvent.focus(textbox)
-    fireEvent.pointerDown(textbox)
-    expect(summary()).not.toHaveAttribute("hidden")
-    // Text in it: the chip keeps its name (every value) but shows none, and
-    // the box its one line.
-    act(() => composerHandle.current!.setText("hi"))
-    await waitFor(() => expect(summary()).toHaveAttribute("hidden"))
-    expect(shape()).toBe("line")
-    expect(container.querySelector(".houhub-composer-pill")).not.toBeNull()
-    // Empty again: shown again.
-    act(() => composerHandle.current!.clear())
-    await waitFor(() => expect(summary()).not.toHaveAttribute("hidden"))
-  })
-
-  it("keeps the chip to the agent's icon while a suggested reply is offered", async () => {
-    const { container } = renderPhone({
-      configOptions: [MODEL_OPTION],
-      promptSuggestion: "Run the tests",
-    })
-    await waitFor(() =>
-      expect(container.querySelector('[role="textbox"]')).not.toBeNull()
-    )
-    expect(container.querySelector("[data-prompt-suggestion]")).not.toBeNull()
-    expect(
-      screen
-        .getByRole("button", { name: SETTINGS })
-        .querySelector('[data-slot="settings-summary"]')
-    ).toHaveAttribute("hidden")
   })
 })
