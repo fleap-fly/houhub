@@ -71,7 +71,7 @@ INSTA_UPDATE=auto cargo test --features test-utils                     # 根包�
 - **底层库**（`crates/`）：`houhub-base`（paths、process、logging）、`houhub-protocol`（跨进程消息类型）、`houhub-db-schema`（entities、migration）、`houhub-history`（parsers、消息与会话模型）、`houhub-macros`、`houhub-extension`（扩展的契约：清单与校验、宿主 API 方法表、进程协议、钩子与运行时的 trait、撤销闸门；`test-utils` 下的替身 `houhub_extension::testing`）。不依赖其它层和 tauri/wry/axum；sea-orm 仅限 `houhub-db-schema`、`houhub-history`。
 - **中间层**（`crates/`）：`houhub-core` → `houhub-acp` → `houhub-work` / `houhub-harness`（互不依赖）→ `houhub-personal-agent`。
 - **根包 `houhub`**（lib 名 `houhub_lib`）：桌面二进制 `houhub`（默认 feature）；服务器二进制 `houhub-server`（`--no-default-features --features server-bin`，不含 tauri）。
-- **`apps/`**：`houhub-mcp`（注入 agent 的 MCP 服务，提供子智能体委托）、`houhub-cli`、`houhub-computer-helper`。不依赖根包，由 `pnpm tauri:prepare-sidecars` 构建为 sidecar。
+- **`apps/`**：`houhub-mcp`（注入 agent 的 MCP 服务，提供子智能体委托）、`houhub-cli`、`houhub-computer-helper`。不依赖根包，由 `pnpm tauri:prepare-sidecars` 构建为 sidecar。`houhub-speech`（本机语音识别引擎，只依赖 `houhub-protocol`）默认构建是测试用的假引擎；真引擎用 `pnpm tauri:prepare-sidecars --speech` 编译（需要 cmake），发布由 `.github/workflows/speech.yml` 产出。
 - **移动端 App**：`apps/houhub-mobile`（Tauri 2，iOS / Android，单独版本号）只是一层壳，界面是各台电脑自己的 `/mobile` 页，经本机回环代理打开；代理、电脑列表、直连与中继配对在 `crates/houhub-mobile-core`，中继协议的设备端（隧道）在 `crates/houhub-relay-client`（都不依赖 tauri，进 CI 的 crates 格）。启动器页从 `relay-shell/src/native/` 构建到 `apps/houhub-mobile/launcher/`（入库，`pnpm relay:shell` 生成）。在 iOS / Android 上跑：`pnpm mobile:ios:dev`、`pnpm mobile:android:dev`。
 
 约定：

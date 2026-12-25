@@ -6,12 +6,12 @@ version = "2.0.0"
 edition.workspace = true
 authors.workspace = true
 publish = false
-description = "HouHub mobile app core: the loopback proxy that serves each computer's own /mobile page to the app's WebView, the computer list, direct-access pairing, relay connections and the SpaceRing account (no Tauri)"
+description = "HouHub mobile app core: the loopback proxy that serves each computer's own /mobile page to the app's WebView, the computer list, direct-access pairing, relay connections and the Houflow account (no Tauri)"
 
 [dependencies]
 base64 = { workspace = true }
 bytes = { version = "1" }
-# SpaceRing's dates (`last_seen_at`).
+# Houflow's dates (`last_seen_at`).
 chrono = { workspace = true }
 houhub-relay-client = { workspace = true }
 # The region configuration and the computers' signatures (`srn`).

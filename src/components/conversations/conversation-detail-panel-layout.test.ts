@@ -136,12 +136,8 @@ describe("ConversationDetailPanel new conversation layout", () => {
     expect(workspaceLayoutSource).toContain(
       'conversationFillsArea && "conversation-tab-hidden invisible"'
     )
-    // HouHub keeps the overlay on the FILE column (its own fork layout), named
-    // by `filesMaximized` and painted with `bg-background`; upstream puts the
-    // mirrored copy on the conversation column under `conversationFillsArea`
-    // and paints it `bg-canvas`. Same job, different column and token.
     expect(workspaceLayoutSource).toMatch(
-      /filesMaximized &&\s*"absolute inset-0 z-30 bg-background ws-transparent-bg"/
+      /conversationFillsArea &&\s*"absolute inset-0 z-30 bg-canvas ws-transparent-bg"/
     )
     expect(workspaceLayoutSource).toContain(
       "inert={conversationFillsArea || undefined}"
@@ -218,11 +214,7 @@ describe("ConversationDetailPanel new conversation layout", () => {
     expect(welcomeHeroSource).not.toContain("bg-gradient-to-r")
   })
 
-  // Known divergence: 0.57.0 rewrote the composer onto `ComposerFrame` (the
-  // `houhub-composer-pill` wrapper, `COMPOSER_PILL_ROUND`, the one-measure
-  // rounded border). The fork keeps its own composer render layer, so these
-  // class-string assertions describe upstream markup that is not here yet.
-  it.skip("uses the shared attached folder branch picker treatment for all chat inputs", () => {
+  it("uses the shared attached folder branch picker treatment for all chat inputs", () => {
     expect(source).not.toContain("attachFolderBranchPickerToInput")
     expect(conversationShellSource).not.toContain(
       "attachFolderBranchPickerToInput"
@@ -545,13 +537,16 @@ describe("ConversationDetailPanel send-path hardening", () => {
     expect(effectWithDeps).toContain("if (queueSteerInFlight) return")
     // …and as a dependency, so releasing the hold re-runs the flush.
     expect(effectWithDeps).toMatch(
-      /queueSteerInFlight,\s+editInFlight,\s+\]\)$/
+      /queueSteerInFlight,\s+editInFlight,\s+queueHeadInEdit,\s+\]\)$/
     )
     // An edited message between its rewind and its send holds it the same
     // way (`handleEditUserTurn`): nothing else may take the cut session's
     // first turn, so the timer re-checks the ref too.
     expect(effectWithDeps).toContain("if (editInFlight) return")
     expect(effectWithDeps).toContain("if (editInFlightRef.current) return")
+    // So does the next message while it is open for editing: sent as it was, it
+    // would go out again with the correction.
+    expect(effectWithDeps).toContain("if (queueHeadInEdit) return")
 
     const steerStart = source.indexOf("const handleQueueSteer = useCallback")
     expect(steerStart).toBeGreaterThan(-1)

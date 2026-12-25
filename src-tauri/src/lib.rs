@@ -57,6 +57,8 @@ pub use houhub_core::keyring_store;
 pub use houhub_core::logging;
 pub use houhub_core::models;
 pub use houhub_core::network;
+pub use houhub_core::voice;
+pub use houhub_work::voice_polish;
 pub use houhub_core::office_watch;
 pub use houhub_acp::parsers;
 pub use houhub_base::paths;
@@ -88,6 +90,8 @@ pub use houhub_history::turn_timings;
 pub mod update;
 pub use houhub_acp::usage_limits;
 pub mod web;
+#[cfg(feature = "tauri-runtime")]
+mod webview_focus;
 #[cfg(feature = "tauri-runtime")]
 mod webview_visibility;
 pub use houhub_work::work_task;
@@ -190,6 +194,9 @@ mod tauri_app {
             tm.kill_all();
         }
         crate::office_watch::stop_all_office_watches();
+        if let Some(voice) = app.try_state::<std::sync::Arc<crate::voice::VoiceService>>() {
+            voice.shut_down();
+        }
         if let Some(cm) = app.try_state::<ConnectionManager>() {
             tauri::async_runtime::block_on(cm.disconnect_all());
         }
@@ -1488,6 +1495,19 @@ mod tauri_app {
                         bus,
                         Some(broker_for_lifecycle),
                     ));
+                }
+
+                // Voice input, for the windows' commands and the web service
+                // started below alike.
+                {
+                    let voice = crate::voice::VoiceService::new(
+                        app.state::<db::AppDatabase>().conn.clone(),
+                        crate::web::event_bridge::EventEmitter::from_app(app.handle()),
+                    );
+                    if let Ok(dir) = app.path().resource_dir() {
+                        voice.set_resource_dir(dir);
+                    }
+                    app.manage(voice);
                 }
 
                 // Headless `houhub-cli` runs: the service and its loopback

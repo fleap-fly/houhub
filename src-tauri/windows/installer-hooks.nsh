@@ -15,8 +15,12 @@
 ; runs goes with it (the driver lives in the user's cache, not here, but is
 ; the helper's child and has no business outliving it).
 ;
-; Stop the companion and helper processes running from $INSTDIR before the
-; installer writes new binaries (or removes the existing ones on uninstall)
+; houhub-speech.exe, voice input's engine, is houhub's own child too and ends
+; with it, as loosely. On x64 it lies in houhub-speech\ with the libraries it
+; loads, on ARM it is one file beside houhub.exe.
+;
+; Stop the companion, helper and engine processes running from $INSTDIR
+; before the installer writes new binaries (or removes the existing ones on uninstall)
 ; — only those: a houhub-server installed in a folder of its own runs copies
 ; under the same names, and they are not this installer's to stop.
 ; The installer finds them itself, through the Windows API: it lists the
@@ -65,6 +69,11 @@
 ; its companion. Silent and passive installs, the updater's included, close it
 ; without asking. An install stopped later on, at some other file, leaves a
 ; moved file where it is; the next install deletes it and writes the new one.
+;
+; The engine loads every backend library it finds beside it, so those of the
+; version before are deleted ahead of the install: one the new version no
+; longer has would be loaded along with its own. One still in use is moved
+; aside like a sidecar, under a name the engine does not load.
 ;
 ; houhub-cli.exe, the command-line client, is never stopped: a houhub-cli that
 ; runs is the user's own command, a review a CI job is waiting for, say. One
@@ -135,10 +144,10 @@
   ${EndIf}
 !macroend
 
-; Ends the houhub-mcp and houhub-computer-helper processes running from
-; $INSTDIR, and the processes they started.
+; Ends the houhub-mcp, houhub-computer-helper and houhub-speech processes
+; running from $INSTDIR, and the processes they started.
 !macro HOUHUB_STOP_SIDECARS
-  DetailPrint "Stopping houhub-mcp and houhub-computer-helper processes running from $INSTDIR..."
+  DetailPrint "Stopping houhub-mcp, houhub-computer-helper and houhub-speech processes running from $INSTDIR..."
   System::Call 'kernel32::GetCurrentProcessId() i .r4'
   System::Call 'kernel32::CreateToolhelp32Snapshot(i ${HOUHUB_TH32CS_SNAPPROCESS}, i 0) p .r0'
   ${If} $0 P<> -1
@@ -149,17 +158,20 @@
         System::Call '*$1(i, i, i .r3, p, i, i, i, i, i, &w260 .r5)'
         ${If} $5 == "houhub-mcp.exe"
         ${OrIf} $5 == "houhub-computer-helper.exe"
+        ${OrIf} $5 == "houhub-speech.exe"
           System::Call 'kernel32::OpenProcess(i ${HOUHUB_PROCESS_STOP_ACCESS}, i 0, i r3) p .r6'
           ${If} $6 P<> 0
             System::Call 'kernel32::QueryFullProcessImageNameW(p r6, i 0, w .r7, *i ${NSIS_MAX_STRLEN}) i .r9'
             ${If} $9 <> 0
-            ${AndIf} $7 == "$INSTDIR\$5"
-              DetailPrint "Stopping $7 (process $3)"
-              System::Call 'kernel32::GetProcessTimes(p r6, *l .r8, *l, *l, *l) i .r9'
-              System::Call 'kernel32::TerminateProcess(p r6, i 1)'
-              System::Call 'kernel32::WaitForSingleObject(p r6, i 5000)'
-              ${If} $9 <> 0
-                !insertmacro HOUHUB_STOP_CHILDREN
+              ${If} $7 == "$INSTDIR\$5"
+              ${OrIf} $7 == "$INSTDIR\houhub-speech\$5"
+                DetailPrint "Stopping $7 (process $3)"
+                System::Call 'kernel32::GetProcessTimes(p r6, *l .r8, *l, *l, *l) i .r9'
+                System::Call 'kernel32::TerminateProcess(p r6, i 1)'
+                System::Call 'kernel32::WaitForSingleObject(p r6, i 5000)'
+                ${If} $9 <> 0
+                  !insertmacro HOUHUB_STOP_CHILDREN
+                ${EndIf}
               ${EndIf}
             ${EndIf}
             System::Call 'kernel32::CloseHandle(p r6)'
@@ -171,25 +183,6 @@
     ${EndIf}
     System::Call 'kernel32::CloseHandle(p r0)'
   ${EndIf}
-!macroend
-
-;
-; Houflow desktop OAuth redirects to hou-agent-hub://oauth after browser
-; authorization. Windows does not know that scheme unless the installer writes
-; a protocol handler. Register it per-user so the installer does not require
-; elevation and so browser callbacks can bring the running app back to front.
-
-!macro REGISTER_HOUHUB_PROTOCOL
-  DetailPrint "Registering hou-agent-hub URL protocol..."
-  WriteRegStr HKCU "Software\Classes\hou-agent-hub" "" "URL:houhub OAuth"
-  WriteRegStr HKCU "Software\Classes\hou-agent-hub" "URL Protocol" ""
-  WriteRegStr HKCU "Software\Classes\hou-agent-hub\DefaultIcon" "" "$INSTDIR\houhub.exe,0"
-  WriteRegStr HKCU "Software\Classes\hou-agent-hub\shell\open\command" "" "$\"$INSTDIR\houhub.exe$\" $\"%1$\""
-!macroend
-
-!macro UNREGISTER_HOUHUB_PROTOCOL
-  DetailPrint "Unregistering hou-agent-hub URL protocol..."
-  DeleteRegKey HKCU "Software\Classes\hou-agent-hub"
 !macroend
 
 ; $R9 = 1 when `path` can be opened for writing, as `File` will have to open
@@ -217,6 +210,22 @@
   ${EndIf}
 !macroend
 
+; The engine's libraries of the version before: deleted, or moved aside where
+; one is still in use (see above).
+!macro HOUHUB_CLEAR_SPEECH_LIBRARIES
+  System::Call 'kernel32::GetTickCount() i .R8'
+  FindFirst $R6 $R7 "$INSTDIR\houhub-speech\*.dll"
+  ${DoWhile} $R7 != ""
+    ClearErrors
+    Delete "$INSTDIR\houhub-speech\$R7"
+    ${If} ${Errors}
+      Rename "$INSTDIR\houhub-speech\$R7" "$INSTDIR\houhub-speech\$R7.$R8.old"
+    ${EndIf}
+    FindNext $R6 $R7
+  ${Loop}
+  FindClose $R6
+!macroend
+
 !macro HOUHUB_DELETE_ASIDE
   ; Not while houhub.exe is missing: then the one moved aside can be the only
   ; copy left (see HOUHUB_RESTORE_APP).
@@ -226,6 +235,8 @@
   Delete "$INSTDIR\houhub-mcp.exe.*.old"
   Delete "$INSTDIR\houhub-computer-helper.exe.*.old"
   Delete "$INSTDIR\houhub-cli.exe.*.old"
+  Delete "$INSTDIR\houhub-speech.exe.*.old"
+  Delete "$INSTDIR\houhub-speech\*.old"
   Delete "$INSTDIR\bin\houhub-cli.exe.*.old"
 !macroend
 
@@ -376,6 +387,9 @@ FunctionEnd
     !insertmacro HOUHUB_MOVE_ASIDE_IF_IN_USE "houhub-mcp.exe"
     !insertmacro HOUHUB_MOVE_ASIDE_IF_IN_USE "houhub-computer-helper.exe"
     !insertmacro HOUHUB_MOVE_ASIDE_IF_IN_USE "houhub-cli.exe"
+    !insertmacro HOUHUB_MOVE_ASIDE_IF_IN_USE "houhub-speech.exe"
+    !insertmacro HOUHUB_MOVE_ASIDE_IF_IN_USE "houhub-speech\houhub-speech.exe"
+    !insertmacro HOUHUB_CLEAR_SPEECH_LIBRARIES
   ${EndIf}
   ${If} $UpdateMode = 1
     !insertmacro HOUHUB_CLEAR_APP_FOR_CHECK
@@ -398,7 +412,6 @@ FunctionEnd
     ${EndIf}
   ${EndIf}
   !insertmacro HOUHUB_DELETE_ASIDE
-  !insertmacro REGISTER_HOUHUB_PROTOCOL
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
@@ -407,7 +420,6 @@ FunctionEnd
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
-  !insertmacro UNREGISTER_HOUHUB_PROTOCOL
   ${If} ${FileExists} "$INSTDIR\bin\houhub-cli.exe"
     ClearErrors
     Delete "$INSTDIR\bin\houhub-cli.exe"

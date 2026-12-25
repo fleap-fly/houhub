@@ -95,7 +95,7 @@ export interface ImportResult {
   pending: PendingImport[]
 }
 
-/** The signed-in SpaceRing account. */
+/** The signed-in Houflow account. */
 export interface SrnUser {
   /** The SRN number. */
   srn: string
@@ -162,9 +162,9 @@ export interface Native {
   allowPlaintextImport(id: string): Promise<ImportResult>
   /** Drops one the user does not want; answers the rest. */
   forgetPending(id: string): Promise<PendingImport[]>
-  /** The signed-in SpaceRing account; null when signed out. */
+  /** The signed-in Houflow account; null when signed out. */
   srnAccount(): Promise<SrnUser | null>
-  /** Signs in to SpaceRing in the system browser. */
+  /** Signs in to Houflow in the system browser. */
   srnSignIn(): Promise<SrnUser>
   srnSignOut(): Promise<void>
   /** The account's computers, region names in `locale`. */

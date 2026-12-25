@@ -1185,7 +1185,7 @@ describe("Launcher with both routes", () => {
   })
 })
 
-describe("Launcher and SpaceRing", () => {
+describe("Launcher and Houflow", () => {
   const user: SrnUser = { srn: "100042", name: "Ada" }
 
   function srnHost(hostId: string, extra: Partial<SrnHost> = {}): SrnHost {
@@ -1357,7 +1357,7 @@ describe("Launcher and SpaceRing", () => {
     expect(root.textContent).not.toContain(t("error.scanAgain"))
   })
 
-  it("signs in again when SpaceRing no longer takes the phone's token", async () => {
+  it("signs in again when Houflow no longer takes the phone's token", async () => {
     const native = fakeNative(state([]))
     vi.mocked(native.srnAccount).mockResolvedValueOnce(user)
     vi.mocked(native.srnHosts).mockRejectedValueOnce(

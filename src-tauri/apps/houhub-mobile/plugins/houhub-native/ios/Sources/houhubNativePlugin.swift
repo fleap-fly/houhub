@@ -1,9 +1,10 @@
 // The HouHub mobile app's own native pieces on iOS (see `src/lib.rs`):
-// the share sheet, the save dialog, the status bar's style, signing in to
-// SpaceRing in the system browser, the Universal Links that start a
-// scene, and push notifications (`Push.swift`), called from the app's Rust
-// only; swiping back from the screen's edge (`SwipeBack.swift`); and the code
-// scanner's picture kept upright (`ScannerRotation.swift`).
+// the share sheet, the save dialog, the status bar's style, the screen kept
+// on while a page records, signing in to Houflow in the system browser, the
+// Universal Links that start a scene, and push notifications (`Push.swift`),
+// called from the app's Rust only; swiping back from the screen's edge
+// (`SwipeBack.swift`); and the code scanner's picture kept upright
+// (`ScannerRotation.swift`).
 
 import AuthenticationServices
 import ObjectiveC
@@ -17,6 +18,10 @@ struct FileArgs: Decodable {
 
 struct ThemeArgs: Decodable {
   let dark: Bool
+}
+
+struct KeepAwakeArgs: Decodable {
+  let on: Bool
 }
 
 struct UrlArgs: Decodable {
@@ -37,7 +42,7 @@ struct LinkEvent: Encodable {
 /// already there, as `RunEvent::Opened`).
 private let sceneDelegateClass = "TaoSceneDelegate"
 
-/// Where SpaceRing sends the sign-in's answer: an address of the app's
+/// Where Houflow sends the sign-in's answer: an address of the app's
 /// associated domain (`applinks:houhub.app`), which no other app can claim.
 private let callbackHost = "houhub.app"
 private let callbackPath = "/srn/callback"
@@ -89,6 +94,14 @@ class HouHubNativePlugin: Plugin, UIDocumentPickerDelegate,
   @objc public override func load(webview: WKWebView) {
     fillScreen(webview)
     swipeBack.attach(to: webview)
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(enteredBackground),
+      name: UIApplication.didEnterBackgroundNotification, object: nil)
+  }
+
+  /// A page suspended with the app may never say that it is done.
+  @objc private func enteredBackground() {
+    UIApplication.shared.isIdleTimerDisabled = false
   }
 
   /// The share sheet: with the file as a file, iOS offers sending it, the
@@ -173,8 +186,17 @@ class HouHubNativePlugin: Plugin, UIDocumentPickerDelegate,
     }
   }
 
-  /// SpaceRing's authorization page in a browser sheet that shares Safari's
-  /// cookies (not ephemeral: someone signed in to SpaceRing in Safari need
+  /// Keeps the screen on, or lets it go off by itself again.
+  @objc public func setKeepAwake(_ invoke: Invoke) throws {
+    let args = try invoke.parseArgs(KeepAwakeArgs.self)
+    DispatchQueue.main.async {
+      UIApplication.shared.isIdleTimerDisabled = args.on
+      invoke.resolve()
+    }
+  }
+
+  /// Houflow's authorization page in a browser sheet that shares Safari's
+  /// cookies (not ephemeral: someone signed in to Houflow in Safari need
   /// not sign in again). It ends when the page goes to
   /// `https://houhub.app/srn/callback`, which the session catches itself
   /// (iOS 17.4's HTTPS callbacks, checked against the app's associated

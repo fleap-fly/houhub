@@ -30,7 +30,7 @@
  * relay); its menu then picks which one opens it (automatic: the LAN when
  * the computer answers there at once).
  *
- * Adding from SpaceRing: after signing in to the SpaceRing account the
+ * Adding from Houflow: after signing in to the Houflow account the
  * computers use for the relay (in the system browser), its computers are
  * listed; one tap asks the chosen one to let this phone in, and the user
  * allows it there (no code to compare: the computer knows the request came
@@ -868,9 +868,9 @@ export class Launcher {
     }
   }
 
-  // ---- Adding from SpaceRing ---------------------------------------------
+  // ---- Adding from Houflow ---------------------------------------------
 
-  /** The SpaceRing account's computers, or signing in when signed out. */
+  /** The Houflow account's computers, or signing in when signed out. */
   private async openSrn(): Promise<void> {
     const flow = ++this.flow
     this.show({ kind: "busy", text: this.t("srn.loading"), cancel: true })
@@ -901,7 +901,7 @@ export class Launcher {
   }
 
   /**
-   * A SpaceRing step failed: signed out (the token expired or was revoked)
+   * A Houflow step failed: signed out (the token expired or was revoked)
    * means signing in again; `name` is the computer, when one was picked.
    */
   private srnFailed(error: CommandError, name: string | null): void {
@@ -1944,7 +1944,7 @@ export class Launcher {
     )
   }
 
-  /** A SpaceRing step failed: try again from the account's list. */
+  /** A Houflow step failed: try again from the account's list. */
   private renderSrnError(
     error: CommandError,
     name: string | null

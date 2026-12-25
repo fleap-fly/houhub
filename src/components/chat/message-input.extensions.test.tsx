@@ -59,9 +59,20 @@ vi.mock("@/lib/transport", async () =>
 )
 vi.mock("@/hooks/use-shortcut-settings", () => ({
   useShortcutSettings: () => ({
-    shortcuts: { send_message: "enter", newline_in_message: "shift+enter" },
+    shortcuts: {
+      send_message: "enter",
+      newline_in_message: "shift+enter",
+      voice_input: "mod+shift+d",
+    },
   }),
 }))
+// Dictating itself is `message-input.voice.test.tsx`'s. Here voice input is
+// off.
+vi.mock("@/lib/voice/use-composer-voice", async () => {
+  const { fakeVoice } = await import("./composer/voice/fake-voice")
+  const off = fakeVoice({ visible: false })
+  return { useComposerVoice: () => off }
+})
 vi.mock("@/hooks/use-agent-skills", () => ({ useAgentSkills: () => [] }))
 vi.mock("@/hooks/use-built-in-experts", () => ({ useBuiltInExperts: () => [] }))
 vi.mock("@/hooks/use-built-in-science", () => ({ useBuiltInScience: () => [] }))
@@ -394,12 +405,7 @@ describe("MessageInput", () => {
     })
   })
 
-  // 0.54.0's held-prompt flow (`plan deltas D51`): a sent prompt the backend
-  // holds until its extension hooks admit it, with a handle that can be
-  // rerouted or restored on refusal. The fork composer has the admission
-  // branch (it shows stop while `isAdmitting`) but not the handle plumbing
-  // yet, so these three cases are documented gaps rather than passing.
-  it.skip("keeps the draft and shows the reason of a denied prompt", async () => {
+  it("keeps the draft and shows the reason of a denied prompt", async () => {
     const reason = "pushes to main need a passing pnpm test"
     backend.answer("submit_session_feedback", {
       kind: "denied",
@@ -447,12 +453,7 @@ describe("MessageInput", () => {
     expect(onSend).toHaveBeenCalledTimes(1)
   })
 
-  // 0.54.0's held-prompt flow (`plan deltas D51`): a sent prompt the backend
-  // holds until its extension hooks admit it, with a handle that can be
-  // rerouted or restored on refusal. The fork composer has the admission
-  // branch (it shows stop while `isAdmitting`) but not the handle plumbing
-  // yet, so these three cases are documented gaps rather than passing.
-  it.skip("queues a rerouted steer by handle", async () => {
+  it("queues a rerouted steer by handle", async () => {
     backend.answerOnce("submit_session_feedback", {
       kind: "rerouted",
       handle: "ph-7",
@@ -543,12 +544,7 @@ describe("MessageInput", () => {
     expect(onSend).not.toHaveBeenCalled()
   })
 
-  // 0.54.0's held-prompt flow (`plan deltas D51`): a sent prompt the backend
-  // holds until its extension hooks admit it, with a handle that can be
-  // rerouted or restored on refusal. The fork composer has the admission
-  // branch (it shows stop while `isAdmitting`) but not the handle plumbing
-  // yet, so these three cases are documented gaps rather than passing.
-  it.skip("puts the removed slash command text back when the extension fails", async () => {
+  it("puts the removed slash command text back when the extension fails", async () => {
     // One active extension with a `/issue` command (plan §8.5).
     const jira = {
       instance: "acme.jira",

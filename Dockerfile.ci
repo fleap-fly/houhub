@@ -30,6 +30,9 @@ COPY dist/${TARGETARCH}/houhub-mcp /usr/local/bin/houhub-mcp
 # houhub-cli: `docker exec <container> houhub-cli run …` finds this server through
 # its discovery file under HOUHUB_DATA_DIR (/data/cli).
 COPY dist/${TARGETARCH}/houhub-cli /usr/local/bin/houhub-cli
+# Voice input's speech engine: the program and the libraries it loads from
+# its own directory. The server looks for `houhub-speech/` beside itself.
+COPY dist/${TARGETARCH}/houhub-speech /usr/local/bin/houhub-speech
 COPY dist/web /app/web
 
 ENV HOUHUB_STATIC_DIR=/app/web

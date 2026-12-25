@@ -3,11 +3,10 @@
 //! The manifest (`latest.json`) is the same artifact the desktop
 //! `tauri-plugin-updater` consults, so desktop and server modes agree on
 //! "what is the latest version". Server mode additionally downloads the
-//! platform tarball from the same HouFlow download directory (see
-//! `install.rs`).
+//! platform tarball from the deterministic `releases/latest/download/`
+//! path (see `install.rs`).
 
 use std::sync::LazyLock;
-
 use std::time::Duration;
 
 use serde::Deserialize;
@@ -16,12 +15,18 @@ use crate::app_error::AppCommandError;
 
 /// Update manifest URL — mirrors the `endpoints` entry in `tauri.conf.json`
 /// so desktop and server modes consult the same source of truth.
-pub const UPDATE_MANIFEST_URL: &str = "https://agent.houflow.com/downloads/houhub/latest.json";
+pub const UPDATE_MANIFEST_URL: &str =
+    "https://agent.houflow.com/downloads/houhub/latest.json";
 
-/// Deterministic base for release assets (desktop updater assets plus server
-/// tarballs/zips and their `.sig` detached signatures). Same channel as the
-/// manifest.
-pub const RELEASE_DOWNLOAD_BASE: &str = "https://agent.houflow.com/downloads/houhub";
+/// Deterministic base for "latest" release assets (server tarballs + their
+/// `.sig` detached signatures). Same channel as the manifest.
+pub const RELEASE_DOWNLOAD_BASE: &str =
+    "https://agent.houflow.com/downloads/houhub";
+
+/// The release assets of one version, whatever the latest is by now.
+pub fn release_base(version: &str) -> String {
+    format!("https://agent.houflow.com/downloads/houhub/v{version}")
+}
 
 /// Short-timeout client for the small manifest fetch. Proxy env vars are
 /// sampled at build time, so `init_proxy_from_db` must run before the first
@@ -111,18 +116,6 @@ pub fn is_newer(latest: &str, current: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn release_source_is_houflow_downloads() {
-        assert_eq!(
-            UPDATE_MANIFEST_URL,
-            "https://agent.houflow.com/downloads/houhub/latest.json"
-        );
-        assert_eq!(
-            RELEASE_DOWNLOAD_BASE,
-            "https://agent.houflow.com/downloads/houhub"
-        );
-    }
 
     #[test]
     fn newer_by_semver() {

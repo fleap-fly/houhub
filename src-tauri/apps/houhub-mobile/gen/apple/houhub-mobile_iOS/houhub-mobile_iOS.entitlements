@@ -11,6 +11,8 @@
 		<string>applinks:jp.relay.houhub.app</string>
 		<string>applinks:*.us.relay.houhub.app</string>
 		<string>applinks:us.relay.houhub.app</string>
+		<string>applinks:*.de.relay.houhub.app</string>
+		<string>applinks:de.relay.houhub.app</string>
 		<string>webcredentials:houhub.app</string>
 	</array>
 	<key>aps-environment</key>

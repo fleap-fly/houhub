@@ -6,7 +6,7 @@
 # for ./reset.sh. Run on the node.
 set -eu
 cd "$(dirname "$0")"
-IMAGE=ghcr.io/fleap-fly/houhub:0.58.2
+IMAGE=ghcr.io/fleap-fly/houhub:0.59.0
 docker compose rm -sf houhub
 docker volume rm houhub-demo_data 2>/dev/null || true
 docker volume create houhub-demo_data >/dev/null

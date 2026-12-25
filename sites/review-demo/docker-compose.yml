@@ -9,7 +9,7 @@
 name: houhub-demo
 services:
   houhub:
-    image: ghcr.io/fleap-fly/houhub:0.58.2
+    image: ghcr.io/fleap-fly/houhub:0.59.0
     container_name: houhub-demo
     restart: unless-stopped
     # Fails closed: the server starts only once ./firewall.sh has set and

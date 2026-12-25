@@ -31,6 +31,8 @@ pub use houhub_core::process_tree;
 pub use houhub_core::runtime_lock;
 pub use houhub_acp::text_generation;
 pub use houhub_acp::terminal;
+pub use houhub_core::voice;
+pub mod voice_polish;
 pub use houhub_core::web;
 pub mod work_task;
 pub use houhub_core::workspace_transfer;

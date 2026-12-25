@@ -1074,6 +1074,26 @@ pub fn build_app_router(config: AppRouterConfig) -> Router {
             "/delete_commit_message_settings",
             post(handlers::commit_message::delete_commit_message_settings),
         )
+        // ─── Voice input ───
+        .route("/voice_get_status", post(handlers::voice::voice_get_status))
+        .route("/voice_get_settings", post(handlers::voice::voice_get_settings))
+        .route("/voice_set_settings", post(handlers::voice::voice_set_settings))
+        .route("/voice_model_download", post(handlers::voice::voice_model_download))
+        .route("/voice_model_cancel", post(handlers::voice::voice_model_cancel))
+        .route("/voice_model_delete", post(handlers::voice::voice_model_delete))
+        .route("/voice_prepare", post(handlers::voice::voice_prepare))
+        .route("/voice_cloud_test", post(handlers::voice::voice_cloud_test))
+        .route("/voice_start", post(handlers::voice::voice_start))
+        .route(
+            "/voice_append",
+            // See `VOICE_APPEND_BODY_LIMIT`.
+            post(handlers::voice::voice_append)
+                .layer(DefaultBodyLimit::max(handlers::voice::VOICE_APPEND_BODY_LIMIT)),
+        )
+        .route("/voice_finish", post(handlers::voice::voice_finish))
+        .route("/voice_polish_prepare", post(handlers::voice::voice_polish_prepare))
+        .route("/voice_polish", post(handlers::voice::voice_polish))
+        .route("/voice_cancel", post(handlers::voice::voice_cancel))
         .route(
             "/work_task_generate_pr_text",
             post(handlers::pr_text::work_task_generate_pr_text),
@@ -1335,7 +1355,7 @@ pub fn build_app_router(config: AppRouterConfig) -> Router {
             "/mcp_parse_snippet",
             post(handlers::mcp::mcp_parse_snippet),
         )
-        // ─── Harness catalog (Discover) and the SpaceRing image proxy ───
+        // ─── Harness catalog (Discover) and the Houflow image proxy ───
         .route("/harness_status", post(handlers::harness::harness_status))
         .route("/harness_config", post(handlers::harness::harness_config))
         .route("/harness_list", post(handlers::harness::harness_list))
@@ -1352,7 +1372,7 @@ pub fn build_app_router(config: AppRouterConfig) -> Router {
         .route("/harness_prompt", post(handlers::harness::harness_prompt))
         .route("/harness_blob", post(handlers::harness::harness_blob))
         .route("/srn_asset", post(handlers::harness::srn_asset))
-        // ─── SpaceRing account (this HouHub's, both runtimes; refused through a relay but the summary) ───
+        // ─── Houflow account (this HouHub's, both runtimes; refused through a relay but the summary) ───
         .route("/srn_account", post(handlers::srn_account::srn_account))
         .route(
             "/srn_account_summary",
@@ -3264,7 +3284,7 @@ mod tests {
         }
     }
 
-    /// Managing direct access, or the SpaceRing region, is never done from a
+    /// Managing direct access, or the Houflow region, is never done from a
     /// device that came in through a relay.
     #[test]
     fn direct_device_and_region_routes_are_refused_through_a_relay() {

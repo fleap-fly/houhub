@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "externalBin": [
+      "binaries/houhub-mcp",
+      "binaries/houhub-computer-helper",
+      "binaries/houhub-cli",
+      "binaries/houhub-speech"
+    ],
+    "resources": {
+      "apps/houhub-speech/NOTICE.md": "houhub-speech-NOTICE.md"
+    }
+  }
+}

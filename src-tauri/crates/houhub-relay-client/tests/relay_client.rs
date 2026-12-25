@@ -235,7 +235,7 @@ async fn bad_and_expired_links_fail_before_any_relay() {
         .await
         .unwrap_err();
     assert_eq!(error.code(), "invalid_link");
-    // A SpaceRing page origin names its Host: a link for another one is
+    // A Houflow page origin names its Host: a link for another one is
     // refused.
     let link = host.pairing_link().await;
     let fragment = link.split_once('#').unwrap().1;

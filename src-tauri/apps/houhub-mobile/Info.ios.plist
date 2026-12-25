@@ -15,6 +15,10 @@
 	<string>HouHub connects to HouHub on your computer over your local network.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>HouHub scans the pairing code your computer shows to add it.</string>
+	<!-- Voice input. Without it WebKit gives the pages no
+	     `navigator.mediaDevices` at all. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>HouHub records what you say for voice input. The recording goes to the HouHub computer you are connected to.</string>
 	<!-- The share sheet offers "Save Image" for an image a page shares. -->
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>HouHub saves the images you choose to save to your photo library.</string>
