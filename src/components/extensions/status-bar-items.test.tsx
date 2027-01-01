@@ -4,6 +4,18 @@ import { NextIntlClientProvider } from "next-intl"
 import type { ReactNode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+// The extension items read the badge counts the three view contexts keep; this
+// suite renders the bar alone, without their providers.
+vi.mock("@/contexts/automations-view-context", () => ({
+  useAutomationsView: () => ({ unseenCount: 0, updatesCount: 0 }),
+}))
+vi.mock("@/contexts/tasks-view-context", () => ({
+  useTasksView: () => ({ unseenCount: 0, updatesCount: 0 }),
+}))
+vi.mock("@/contexts/harness-view-context", () => ({
+  useHarnessView: () => ({ unseenCount: 0, updatesCount: 0 }),
+}))
+
 vi.mock("@/lib/transport", async () =>
   (await import("@/lib/extensions/mock-transport")).mockTransportModule()
 )
@@ -36,20 +48,20 @@ vi.mock("@/components/layout/status-bar-computer", () => ({
 vi.mock("@/components/layout/status-bar-update", () => ({
   StatusBarUpdate: () => <span data-testid="update" />,
 }))
+vi.mock("@/components/layout/status-bar-agent-updates", () => ({
+  StatusBarAgentUpdates: () => null,
+}))
 vi.mock("@/components/layout/command-dropdown", () => ({
   CommandDropdown: () => null,
+}))
+vi.mock("@/components/layout/houhub-account-menu", () => ({
+  HouhubAccountMenu: () => <span data-testid="houhub-account" />,
 }))
 vi.mock("@/components/layout/status-bar-srn", () => ({
   StatusBarSrn: () => <span data-testid="srn" />,
 }))
 vi.mock("@/components/layout/status-bar-remote-access", () => ({
   StatusBarRemoteAccess: () => null,
-}))
-
-// HouHub leads the bar with its own account menu instead of upstream's SRN
-// entry; the real one reads stores this suite does not mount.
-vi.mock("@/components/layout/houhub-account-menu", () => ({
-  HouhubAccountMenu: () => <span data-testid="houhub-account" />,
 }))
 
 import { StatusBar } from "@/components/layout/status-bar"

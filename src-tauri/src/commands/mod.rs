@@ -1,7 +1,20 @@
 pub use houhub_acp::commands::acp;
+pub use houhub_acp::commands::agent_auth;
+pub use houhub_acp::commands::agent_readiness;
+pub use houhub_acp::commands::agent_trust;
+pub use houhub_acp::commands::conversation_source;
+pub use houhub_acp::commands::conversation_search;
+#[cfg(feature = "tauri-runtime")]
+pub use houhub_acp::commands::conversation_stop;
+pub use houhub_acp::commands::history_transcript;
+pub use houhub_acp::commands::onboarding;
+/// A live connection's transcript and answering its requests (both runtimes).
+pub use houhub_acp::commands::transcript;
 /// An agent's own skills on the Skills page and in the composer menus,
 /// through the skills engine (both runtimes).
 pub use houhub_harness::commands::agent_skills;
+/// "Continue conversations after a restart" (both runtimes).
+pub use houhub_core::commands::after_restart;
 #[cfg(feature = "tauri-runtime")]
 pub mod app_update;
 pub mod assistants;
@@ -119,6 +132,7 @@ pub mod remote_proxy;
 pub mod remote_workspace;
 pub use houhub_harness::commands::science;
 pub mod session_info;
+pub use houhub_acp::commands::sources;
 /// The desktop's SRN account (`srn_*`). Desktop-only by design: the account
 /// belongs to this app, and no Web route exposes it.
 #[cfg(feature = "tauri-runtime")]

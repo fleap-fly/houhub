@@ -1,1 +1,2 @@
+"NSAppleEventsUsageDescription" = "Un agent ou un outil exécuté dans HouHub souhaite contrôler cette app. Si vous l’autorisez, tous les agents de HouHub pourront le faire.";
 "NSMicrophoneUsageDescription" = "HouHub utilise le micro pour la saisie vocale, afin de convertir vos paroles en texte.";

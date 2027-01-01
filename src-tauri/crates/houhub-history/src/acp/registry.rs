@@ -38,6 +38,10 @@ pub fn registry_id_for(agent_type: AgentType) -> &'static str {
         AgentType::CommandCode => "houhub-command-code",
         // Preserve pre-existing hand-registered mcode / minimax-code agents.
         AgentType::MiniMaxCode => "houhub-minimax-code",
+        // The ACP registry lists it as `github-copilot-cli`, which is how it
+        // could be added as a custom agent before it was built in; that agent
+        // keeps its id and its history.
+        AgentType::Copilot => "houhub-copilot",
         // A custom agent's registry id IS its identity.
         AgentType::Custom(id) => id,
     }

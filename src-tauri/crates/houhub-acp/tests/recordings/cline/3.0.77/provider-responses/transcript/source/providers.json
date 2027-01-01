@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "modes": {},
+ "lastUsedProvider": "houhub-7",
+ "providers": {
+  "houhub-7": {
+   "settings": {
+    "provider": "houhub-7",
+    "model": "fake-1",
+    "baseUrl": "https://gateway.invalid/v1",
+    "apiKey": "sk-fake-in-file",
+    "protocol": "openai-responses",
+    "client": "openai"
+   },
+   "updatedAt": "2026-12-28T00:00:00.000Z",
+   "tokenSource": "manual"
+  }
+ }
+}

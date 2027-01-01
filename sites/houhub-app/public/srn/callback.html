@@ -11,30 +11,36 @@
   main { max-width: 26rem; padding: 2rem 1.5rem; text-align: center; }
   h1 { font-size: 1.25rem; margin: 0 0 .75rem; }
   p { margin: 0 0 .75rem; opacity: .8; }
+  .button { display: block; margin: 1.25rem 0; padding: .7rem 1rem; border-radius: .6rem; background: CanvasText; color: Canvas; text-decoration: none; }
+  [hidden] { display: none; }
 </style>
 </head>
 <body>
 <main>
   <h1 id="title">Return to HouHub</h1>
+  <p id="back" hidden></p>
+  <a id="open" class="button" hidden></a>
   <p id="body">The HouHub app did not open. Go back to it and sign in to SpaceRing again.</p>
   <p id="android">On Android, let HouHub open houhub.app links: Settings → Apps → HouHub → Open by default.</p>
 </main>
 <script>
-// The fragment holds a sign-in code meant for the app: take it out of the
-// address bar and history at once, before anything else.
+// Shown only where the system or the browser did not hand this address to the
+// HouHub app by itself. The fragment holds a sign-in answer meant for the app:
+// take it out of the address bar and history at once, before anything else.
+var hash = location.hash;
 history.replaceState(null, "", location.pathname);
 (function () {
   var t = {
-    en: ["Return to HouHub", "The HouHub app did not open. Go back to it and sign in to SpaceRing again.", "On Android, let HouHub open houhub.app links: Settings → Apps → HouHub → Open by default."],
-    "zh-CN": ["返回 HouHub", "HouHub App 没有打开。请回到 App，重新登录 SpaceRing。", "Android 上请允许 HouHub 打开 houhub.app 链接：设置 → 应用 → HouHub → 默认打开。"],
-    "zh-TW": ["返回 HouHub", "HouHub App 沒有開啟。請回到 App，重新登入 SpaceRing。", "Android 上請允許 HouHub 開啟 houhub.app 連結：設定 → 應用程式 → HouHub → 預設開啟。"],
-    ja: ["HouHub に戻る", "HouHub アプリが開きませんでした。アプリに戻り、もう一度 SpaceRing にログインしてください。", "Android では HouHub が houhub.app のリンクを開けるようにしてください：設定 → アプリ → HouHub → デフォルトで開く。"],
-    ko: ["HouHub로 돌아가기", "HouHub 앱이 열리지 않았습니다. 앱으로 돌아가 SpaceRing에 다시 로그인하세요.", "Android에서는 HouHub가 houhub.app 링크를 열 수 있도록 허용하세요: 설정 → 앱 → HouHub → 기본으로 열기."],
-    es: ["Volver a HouHub", "La app de HouHub no se abrió. Vuelve a ella e inicia sesión en SpaceRing de nuevo.", "En Android, permite que HouHub abra los enlaces de houhub.app: Ajustes → Aplicaciones → HouHub → Abrir de forma predeterminada."],
-    de: ["Zurück zu HouHub", "Die HouHub-App hat sich nicht geöffnet. Kehre zu ihr zurück und melde dich erneut bei SpaceRing an.", "Erlaube HouHub unter Android, houhub.app-Links zu öffnen: Einstellungen → Apps → HouHub → Standardmäßig öffnen."],
-    fr: ["Revenir à HouHub", "L’app HouHub ne s’est pas ouverte. Revenez-y et reconnectez-vous à SpaceRing.", "Sur Android, autorisez HouHub à ouvrir les liens houhub.app : Paramètres → Applications → HouHub → Ouvrir par défaut."],
-    pt: ["Voltar ao HouHub", "O app HouHub não abriu. Volte a ele e entre no SpaceRing novamente.", "No Android, permita que o HouHub abra links de houhub.app: Configurações → Apps → HouHub → Abrir por padrão."],
-    ar: ["العودة إلى HouHub", "لم يُفتح تطبيق HouHub. ارجع إليه وسجّل الدخول إلى SpaceRing مرة أخرى.", "على Android، اسمح لـ HouHub بفتح روابط houhub.app: الإعدادات ← التطبيقات ← HouHub ← الفتح تلقائيًا."]
+    en: ["Return to HouHub", "The HouHub app did not open. Go back to it and sign in to SpaceRing again.", "On Android, let HouHub open houhub.app links: Settings → Apps → HouHub → Open by default.", "Tap the button to go back to the HouHub app.", "Open HouHub"],
+    "zh-CN": ["返回 HouHub", "HouHub App 没有打开。请回到 App，重新登录 SpaceRing。", "Android 上请允许 HouHub 打开 houhub.app 链接：设置 → 应用 → HouHub → 默认打开。", "点下面的按钮回到 HouHub App。", "打开 HouHub"],
+    "zh-TW": ["返回 HouHub", "HouHub App 沒有開啟。請回到 App，重新登入 SpaceRing。", "Android 上請允許 HouHub 開啟 houhub.app 連結：設定 → 應用程式 → HouHub → 預設開啟。", "點下面的按鈕回到 HouHub App。", "開啟 HouHub"],
+    ja: ["HouHub に戻る", "HouHub アプリが開きませんでした。アプリに戻り、もう一度 SpaceRing にログインしてください。", "Android では HouHub が houhub.app のリンクを開けるようにしてください：設定 → アプリ → HouHub → デフォルトで開く。", "下のボタンをタップして HouHub アプリに戻ってください。", "HouHub を開く"],
+    ko: ["HouHub로 돌아가기", "HouHub 앱이 열리지 않았습니다. 앱으로 돌아가 SpaceRing에 다시 로그인하세요.", "Android에서는 HouHub가 houhub.app 링크를 열 수 있도록 허용하세요: 설정 → 앱 → HouHub → 기본으로 열기.", "아래 버튼을 눌러 HouHub 앱으로 돌아가세요.", "HouHub 열기"],
+    es: ["Volver a HouHub", "La app de HouHub no se abrió. Vuelve a ella e inicia sesión en SpaceRing de nuevo.", "En Android, permite que HouHub abra los enlaces de houhub.app: Ajustes → Aplicaciones → HouHub → Abrir de forma predeterminada.", "Toca el botón para volver a la app de HouHub.", "Abrir HouHub"],
+    de: ["Zurück zu HouHub", "Die HouHub-App hat sich nicht geöffnet. Kehre zu ihr zurück und melde dich erneut bei SpaceRing an.", "Erlaube HouHub unter Android, houhub.app-Links zu öffnen: Einstellungen → Apps → HouHub → Standardmäßig öffnen.", "Tippe auf die Schaltfläche, um zur HouHub-App zurückzukehren.", "HouHub öffnen"],
+    fr: ["Revenir à HouHub", "L’app HouHub ne s’est pas ouverte. Revenez-y et reconnectez-vous à SpaceRing.", "Sur Android, autorisez HouHub à ouvrir les liens houhub.app : Paramètres → Applications → HouHub → Ouvrir par défaut.", "Touchez le bouton pour revenir à l’app HouHub.", "Ouvrir HouHub"],
+    pt: ["Voltar ao HouHub", "O app HouHub não abriu. Volte a ele e entre no SpaceRing novamente.", "No Android, permita que o HouHub abra links de houhub.app: Configurações → Apps → HouHub → Abrir por padrão.", "Toque no botão para voltar ao app HouHub.", "Abrir o HouHub"],
+    ar: ["العودة إلى HouHub", "لم يُفتح تطبيق HouHub. ارجع إليه وسجّل الدخول إلى SpaceRing مرة أخرى.", "على Android، اسمح لـ HouHub بفتح روابط houhub.app: الإعدادات ← التطبيقات ← HouHub ← الفتح تلقائيًا.", "اضغط على الزر للعودة إلى تطبيق HouHub.", "فتح HouHub"]
   };
   var langs = navigator.languages || [navigator.language || "en"];
   var pick = null;
@@ -50,7 +56,45 @@ history.replaceState(null, "", location.pathname);
   document.getElementById("title").textContent = s[0];
   document.getElementById("body").textContent = s[1];
   document.getElementById("android").textContent = s[2];
-  if (!/android/i.test(navigator.userAgent)) document.getElementById("android").hidden = true;
+  var android = /android/i.test(navigator.userAgent);
+  function help(shown) {
+    document.getElementById("body").hidden = !shown;
+    document.getElementById("android").hidden = !shown || !android;
+  }
+  help(true);
+
+  // The answer as SpaceRing writes it, rebuilt from its checked parts: what
+  // is in the address must not add anything to the intent below.
+  function answer(fragment) {
+    var given = new URLSearchParams(fragment.slice(1));
+    var state = given.get("state") || "";
+    var code = given.get("code") || "";
+    if (!/^[A-Za-z0-9_-]{1,256}$/.test(state)) return null;
+    if (/^[A-Za-z0-9_-]{16,256}$/.test(code)) return "code=" + code + "&state=" + state;
+    return given.get("error") === "access_denied" ? "error=access_denied&state=" + state : null;
+  }
+
+  // Many Android phones (without Google services, or with the maker's own
+  // browser) never open App Links in the app. An intent for this very
+  // address, naming the app's package, needs no link verification, and no
+  // other app can receive it. Browsers may want a tap for it: the button.
+  var back = android && answer(hash);
+  if (!back) return;
+  var intent = "intent://houhub.app/srn/callback#" + back +
+    "#Intent;scheme=https;action=android.intent.action.VIEW;" +
+    "category=android.intent.category.BROWSABLE;package=com.houflow.houhub.android;end";
+  var open = document.getElementById("open");
+  document.getElementById("back").textContent = s[3];
+  document.getElementById("back").hidden = false;
+  open.textContent = s[4];
+  open.href = intent;
+  open.hidden = false;
+  help(false);
+  open.addEventListener("click", function () {
+    // Still here after a tap: the app did not open.
+    setTimeout(function () { if (!document.hidden) help(true); }, 2500);
+  });
+  location.href = intent;
 })();
 </script>
 </body>

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import type { ToolApprovalInfo } from "@/lib/types"
 import {
   approvalFromInfo,
-  approvalFromMeta,
+  approvalFromItem,
   EMPTY_TOOL_APPROVALS,
   mergeToolApprovals,
 } from "./approval"
@@ -22,17 +22,16 @@ function info(
   }
 }
 
-describe("approvalFromMeta", () => {
-  it("reads the stamp a detail load puts on a tool call", () => {
+describe("approvalFromItem", () => {
+  it("reads the transcript item's answered approval", () => {
     expect(
-      approvalFromMeta({
-        "houhub.delegation": { status: "completed" },
-        "houhub.approval": {
-          option_kind: "allow_always",
-          option_name: "Always Allow",
-          origin: "chat_channel",
-          decided_at: "2026-10-22T09:41:12Z",
-        },
+      approvalFromItem({
+        request_id: "r1",
+        option_id: "allow-always",
+        label: "Always Allow",
+        intent: { action: "allow", scope: "always" },
+        origin: { type: "chat_channel" },
+        at: "2026-10-22T09:41:12Z",
       })
     ).toEqual({
       decision: "allowAlways",
@@ -42,21 +41,51 @@ describe("approvalFromMeta", () => {
     })
   })
 
-  it("folds both rejection kinds into one decision", () => {
-    for (const kind of ["reject_once", "reject_always"]) {
-      expect(
-        approvalFromMeta({ "houhub.approval": { option_kind: kind } })?.decision
-      ).toBe("rejected")
-    }
+  it("reads an allow for this call only as once, anything wider as always", () => {
+    const allow = (scope: "once" | "turn" | "session" | "always") =>
+      approvalFromItem({ request_id: "r", intent: { action: "allow", scope } })
+        ?.decision
+    expect(allow("once")).toBe("allowOnce")
+    expect(allow("turn")).toBe("allowAlways")
+    expect(allow("session")).toBe("allowAlways")
   })
 
-  it("ignores a missing, malformed or unknown stamp", () => {
-    expect(approvalFromMeta(null)).toBeNull()
-    expect(approvalFromMeta({})).toBeNull()
-    expect(approvalFromMeta({ "houhub.approval": "allow_once" })).toBeNull()
+  it("tells a decision of the agent's own reviewer from the user's", () => {
     expect(
-      approvalFromMeta({ "houhub.approval": { option_kind: "maybe_later" } })
-    ).toBeNull()
+      approvalFromItem({
+        request_id: "review:call-1",
+        label: "Risk: low",
+        intent: { action: "allow", scope: "once" },
+        origin: { type: "auto_review" },
+      })
+    ).toMatchObject({
+      decision: "allowOnce",
+      optionName: "Risk: low",
+      origin: "auto_review",
+    })
+  })
+
+  it("folds every rejection into one decision", () => {
+    expect(
+      approvalFromItem({
+        request_id: "r",
+        intent: { action: "reject", scope: "always" },
+      })?.decision
+    ).toBe("rejected")
+  })
+
+  it("draws nothing for a missing or unanswered approval", () => {
+    expect(approvalFromItem(null)).toBeNull()
+    expect(approvalFromItem(undefined)).toBeNull()
+    expect(approvalFromItem({ request_id: "r" })).toBeNull()
+  })
+
+  it("keeps one object per record", () => {
+    const record = {
+      request_id: "r",
+      intent: { action: "allow" as const, scope: "once" as const },
+    }
+    expect(approvalFromItem(record)).toBe(approvalFromItem(record))
   })
 })
 

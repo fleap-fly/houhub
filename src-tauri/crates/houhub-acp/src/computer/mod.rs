@@ -19,7 +19,10 @@
 //!   them.** Nothing in this crate that links into the main binary touches
 //!   Accessibility, event posting or screen capture. The two read-only
 //!   preflight queries in [`tcc`] are the only exception, and they exist so
-//!   houhub can notice that it *has* been granted one by mistake.
+//!   houhub can notice that it *has* been granted one by mistake. (houhub does
+//!   carry the Apple Events entitlement, for what agents run: with it macOS
+//!   asks the person about each app to be controlled instead of refusing.
+//!   Computer use does not rely on it, and it brings neither grant.)
 //! * **The executor is `houhub-computer-helper`**, a separately signed binary
 //!   that houhub launches as its own responsible process and that refuses to
 //!   serve anything but a code-signature-verified houhub (`helper`). On

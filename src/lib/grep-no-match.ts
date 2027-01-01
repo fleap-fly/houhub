@@ -22,8 +22,8 @@
 /**
  * The line the backend appends when a process exits 1 and no signal killed it:
  * `[terminal exited: <format_terminal_exit_status>]`, written by
- * `hosted_terminal_exit_line` (codex / pi) and `poll_terminal_tool_call_output`
- * (terminals houhub hosts) in `src-tauri/src/acp/connection.rs`.
+ * `poll_terminal_tool_call_output` (terminals houhub hosts) in `houhub-acp`'s
+ * `acp/connection/tools.rs`.
  */
 export const EXIT_ONE_LINE = "[terminal exited: exit code: 1]"
 

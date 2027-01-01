@@ -1,20 +1,32 @@
 //! `commands` in this crate: the parts of it that live here, and re-exports of the parts below (the module's own file is in houhub).
 
 pub mod acp;
+pub use houhub_core::commands::after_restart;
+pub mod agent_auth;
+pub mod agent_readiness;
+pub mod agent_trust;
 pub mod codex_catalog;
 pub use houhub_core::commands::config_sync;
 pub use houhub_core::commands::conversation_ops;
+pub mod conversation_source;
+pub mod conversation_search;
+#[cfg(feature = "tauri-runtime")]
+pub mod conversation_stop;
 pub use houhub_core::commands::folders;
+pub mod history_transcript;
 pub mod inbox;
 pub use houhub_core::commands::logging;
 pub mod mcp;
 pub mod mcp_engine;
 pub mod model_provider;
+pub mod onboarding;
 pub use houhub_core::commands::officecli;
 pub mod opencode_credentials;
+pub mod sources;
 #[cfg(feature = "tauri-runtime")]
 pub use houhub_core::commands::notification;
 pub use houhub_core::commands::system_settings_store;
 pub mod terminal;
 pub use houhub_core::commands::token_usage;
+pub mod transcript;
 pub use houhub_core::commands::worktree_convergence;

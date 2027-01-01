@@ -14,7 +14,7 @@ use tokio::net::TcpListener;
 use crate::acp::manager::ConnectionManager;
 use crate::acp::registry;
 use crate::app_error::AppCommandError;
-use crate::commands::{acp, model_provider as model_provider_commands};
+use crate::commands::{model_provider as model_provider_commands, sources as sources_commands};
 use crate::db::service::agent_setting_service;
 use crate::db::AppDatabase;
 use crate::models::agent::AgentType;
@@ -446,7 +446,7 @@ struct ConnectorCli {
 
 pub async fn houflow_sync_managed_gateway_core(
     db: &AppDatabase,
-    manager: &ConnectionManager,
+    _manager: &ConnectionManager,
     data_dir: &Path,
     emitter: &EventEmitter,
     input: HouflowManagedGatewaySyncInput,
@@ -502,9 +502,8 @@ pub async fn houflow_sync_managed_gateway_core(
     let default_model = synced_gateway_default_model(existing.as_ref(), default_model, &models);
     let provider = match existing {
         Some(existing) => {
-            model_provider_commands::update_model_provider_and_refresh(
+            model_provider_commands::update_model_provider_core(
                 db,
-                manager,
                 data_dir,
                 model_provider_commands::ModelProviderUpdateInput {
                     id: existing.id,
@@ -528,6 +527,8 @@ pub async fn houflow_sync_managed_gateway_core(
                     endpoints,
                     models: model_entries,
                     preset_id: None,
+                    billing: None,
+                    no_key: false,
                 },
             )
             .await?
@@ -536,7 +537,7 @@ pub async fn houflow_sync_managed_gateway_core(
 
     let bind_agents = input.bind_agents.unwrap_or(true);
     let mut bound_agent_types = Vec::new();
-    let skipped_agent_types = Vec::new();
+    let mut skipped_agent_types = Vec::new();
 
     if bind_agents {
         for agent_type in agent_types {
@@ -549,20 +550,38 @@ pub async fn houflow_sync_managed_gateway_core(
                 .and_then(|raw| serde_json::from_str::<BTreeMap<String, String>>(raw).ok())
                 .unwrap_or_default();
             let enabled = setting.as_ref().map(|row| row.enabled).unwrap_or(false);
-            acp::acp_update_agent_env_core(
-                agent_type,
-                enabled,
-                env,
-                Some(acp::ProviderBindingRequest {
-                    provider_id: provider.id,
-                    protocol: None,
-                    model: default_model.clone(),
-                }),
+            let _ = (enabled, env);
+            // 0.61: a provider is bound as an `agent_instance` ("source"), not by
+            // rewriting the agent's env. `source_add_provider` is that one entry
+            // point; it refuses a format the provider does not serve.
+            let protocol = *crate::models::model_provider::ProviderProtocol::ALL
+                .iter()
+                .find(|p| provider.endpoints.iter().any(|e| e.protocol == **p))
+                .ok_or_else(|| {
+                    AppCommandError::task_execution_failed(
+                        "the gateway provider serves no protocol",
+                    )
+                })?;
+            let mut targets = vec![sources_commands::ProviderTarget {
+                kind: agent_type,
+                protocol,
+                model: default_model.clone(),
+            }];
+            if let Err(e) = sources_commands::source_add_provider_core(
                 db,
                 emitter,
+                data_dir,
+                sources_commands::AddProviderInput {
+                    provider_id: provider.id,
+                    targets: std::mem::take(&mut targets),
+                },
             )
             .await
-            .map_err(|e| AppCommandError::task_execution_failed(e.to_string()))?;
+            {
+                skipped_agent_types.push(agent_type);
+                let _ = e;
+                continue;
+            }
             bound_agent_types.push(agent_type);
         }
     }

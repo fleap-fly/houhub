@@ -122,6 +122,10 @@ export const STORAGE_KEY_CUSTOM_STYLE_SUSPENDED =
 //   the interface theme. Terminals mount after hydration, so no first-frame
 //   work.
 export const STORAGE_KEY_EXTENSION_THEME = "houhub-extension-theme"
+// Whether a chosen extension theme may move, and show its scene (default on).
+// Like the choice itself they stay on this machine.
+export const STORAGE_KEY_THEME_MOTION = "houhub-theme-motion"
+export const STORAGE_KEY_THEME_SCENE = "houhub-theme-scene"
 export const STORAGE_KEY_EXTENSION_THEME_CACHE = "houhub-extension-theme-cache"
 export const STORAGE_KEY_TERMINAL_COLORS = "houhub-terminal-colors"
 

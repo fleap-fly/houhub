@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest"
-import { beforeEach } from "vitest"
+import { afterAll, beforeEach } from "vitest"
 
 import { resetDisclosureStore } from "@/components/message/activity/disclosure-store"
 
@@ -11,23 +11,12 @@ beforeEach(() => {
   resetDisclosureStore()
 })
 
-if (typeof window !== "undefined" && !("ResizeObserver" in window)) {
-  class ResizeObserverMock {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  }
-  Object.defineProperty(window, "ResizeObserver", {
-    configurable: true,
-    writable: true,
-    value: ResizeObserverMock,
-  })
-  Object.defineProperty(globalThis, "ResizeObserver", {
-    configurable: true,
-    writable: true,
-    value: ResizeObserverMock,
-  })
-}
+// Tiptap destroys an unmounted editor on a timer of 1 ms. After a file's last
+// test that one would run when jsdom is gone ("document is not defined") and
+// fail the whole run, so each file waits for it. The real timer, taken before a
+// test can put a fake one in its place.
+const realSetTimeout = globalThis.setTimeout
+afterAll(() => new Promise<void>((done) => realSetTimeout(done, 5)))
 
 // jsdom doesn't implement a few layout APIs that ProseMirror's EditorView
 // touches on mount (used by Tiptap-based editors such as the message composer).
@@ -46,10 +35,21 @@ if (typeof Element !== "undefined") {
   Element.prototype.setPointerCapture ??= () => {}
   Element.prototype.releasePointerCapture ??= () => {}
 }
+if (typeof globalThis !== "undefined" && !("ResizeObserver" in globalThis)) {
+  // jsdom doesn't implement ResizeObserver; cmdk (the command palette used by
+  // the branch/folder pickers) constructs one on mount. A no-op stub is enough
+  // for headless rendering — layout callbacks never need to fire.
+  ;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}
 if (typeof window !== "undefined" && !window.matchMedia) {
-  // jsdom does not implement matchMedia, which useMediaQuery and responsive
-  // panels call during mount. Nothing matches by default; tests that need the
-  // other branch can replace the stub locally.
+  // jsdom doesn't implement matchMedia, which `useMediaQuery` (and so
+  // `useIsMobile`) subscribes to on mount. Nothing matches by default, so a
+  // component tree renders at its desktop breakpoint; a test that needs the
+  // other side stubs this itself.
   window.matchMedia = ((query: string) => ({
     matches: false,
     media: query,

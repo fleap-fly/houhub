@@ -10,13 +10,18 @@
 //! the crates below are completed by re-exports.
 
 pub mod acp;
+pub mod agent_auth;
 pub mod agent_turn_files;
+pub use houhub_core::agents;
 pub use houhub_core::app_error;
 pub mod browser;
 pub use houhub_core::chat_channel;
 pub mod cli_run;
 pub mod commands;
 pub mod computer;
+pub mod conversation_search;
+pub mod driver;
+pub mod drivers;
 pub use houhub_core::db;
 pub use houhub_core::folder_links;
 pub use houhub_core::forge;
@@ -25,14 +30,21 @@ pub use houhub_core::git_repo;
 pub use houhub_core::keyring_store;
 pub use houhub_core::logging;
 pub use houhub_core::models;
+pub mod moves;
+pub mod native_cutover;
 pub use houhub_core::network;
 pub use houhub_core::office_watch;
 pub mod parsers;
 pub use houhub_core::personal_agent;
 pub use houhub_core::process_tree;
+pub mod readiness;
 pub use houhub_core::runtime_lock;
+pub mod runtime_store;
+pub mod source_conversion;
+pub mod sources;
 pub mod text_generation;
 pub mod terminal;
+pub mod trust;
 /// Subscription and provider limits on the Token usage page; sessions feed
 /// it what their agent reports (`acp::connection`).
 pub mod usage_limits;

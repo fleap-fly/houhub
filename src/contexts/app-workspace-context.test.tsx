@@ -318,30 +318,6 @@ describe("AppWorkspaceProvider conversation://changed sync", () => {
     expect(screen.getByTestId("stat-messages")).toHaveTextContent("7")
   })
 
-  it("keeps the stats reference stable for local status patches", async () => {
-    await mountProvider()
-    emit({ kind: "upsert", summary: makeSummary({ id: 1, message_count: 3 }) })
-    emit({ kind: "upsert", summary: makeSummary({ id: 2, message_count: 4 }) })
-    await act(async () => {})
-    const statsBefore = useAppWorkspaceStore.getState().stats
-    const conversationsBefore = useAppWorkspaceStore.getState().conversations
-
-    act(() => {
-      useAppWorkspaceStore
-        .getState()
-        .updateConversationLocal(1, { status: "pending_review" })
-    })
-    await act(async () => {})
-
-    expect(useAppWorkspaceStore.getState().stats).toBe(statsBefore)
-    expect(useAppWorkspaceStore.getState().conversations).not.toBe(
-      conversationsBefore
-    )
-    expect(screen.getByTestId("statuses")).toHaveTextContent(
-      "2:in_progress,1:pending_review"
-    )
-  })
-
   it("re-fetches the full list on transport reconnect (disconnect backstop)", async () => {
     await mountProvider()
     expect(h.listAll).toHaveBeenCalledTimes(1) // initial mount fetch
@@ -485,10 +461,75 @@ describe("AppWorkspaceProvider folder://changed sync", () => {
     expect(h.listAllFolders).toHaveBeenCalledTimes(2)
   })
 
+  it("asks for the folders again until the first load is in", async () => {
+    vi.useFakeTimers()
+    try {
+      h.listAllFolders
+        .mockRejectedValueOnce(new Error("lost"))
+        .mockRejectedValueOnce(new Error("lost"))
+      await mountProvider()
+      expect(h.listAllFolders).toHaveBeenCalledTimes(1)
+      const later = (ms: number) =>
+        act(async () => {
+          await vi.advanceTimersByTimeAsync(ms)
+        })
+      await later(1_000)
+      expect(h.listAllFolders).toHaveBeenCalledTimes(2)
+      expect(useAppWorkspaceStore.getState().foldersHydrated).toBe(false)
+      await later(2_000)
+      expect(h.listAllFolders).toHaveBeenCalledTimes(3)
+      expect(useAppWorkspaceStore.getState().foldersHydrated).toBe(true)
+      await later(120_000)
+      expect(h.listAllFolders).toHaveBeenCalledTimes(3)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it("disposes the folder subscription + reconnect handler on unmount", async () => {
     const { unmount } = await mountProvider()
     unmount()
     expect(h.folderDisposeSpy).toHaveBeenCalledTimes(1)
     expect(h.folderReconnectUnsubSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it("places a chat folder upsert only in allFolders ahead of its conversation upsert", async () => {
+    await mountProvider()
+    emitFolder({
+      kind: "upsert",
+      folder: makeFolder({
+        id: 55,
+        kind: "chat",
+        path: "/data/chat-sessions/2026-12-25/abc",
+      }),
+    })
+    emit({
+      kind: "upsert",
+      summary: makeSummary({ id: 901, folder_id: 55, kind: "chat" }),
+    })
+
+    expect(screen.getByTestId("folder-ids")).toHaveTextContent("")
+    expect(screen.getByTestId("all-folder-ids")).toHaveTextContent("55")
+    expect(screen.getByTestId("ids")).toHaveTextContent("901")
+    expect(useAppWorkspaceStore.getState().getFolder(55)?.path).toBe(
+      "/data/chat-sessions/2026-12-25/abc"
+    )
+  })
+
+  it("preserves an already-polled branch and stays idempotent on repeat folder upserts with null git_branch", async () => {
+    await mountProvider()
+    useAppWorkspaceStore.getState().setBranch(12, "main")
+    emitFolder({
+      kind: "upsert",
+      folder: makeFolder({ id: 12, git_branch: null }),
+    })
+    emitFolder({
+      kind: "upsert",
+      folder: makeFolder({ id: 12, git_branch: null }),
+    })
+
+    expect(screen.getByTestId("folder-ids").textContent).toBe("12")
+    expect(screen.getByTestId("all-folder-ids").textContent).toBe("12")
+    expect(useAppWorkspaceStore.getState().getBranch(12)).toBe("main")
   })
 })

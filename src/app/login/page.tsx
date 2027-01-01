@@ -10,6 +10,8 @@ import { isDesktop } from "@/lib/platform"
 import { isReachedThroughRelay } from "@/lib/relay/embedded"
 import {
   houhubAuthHeaders,
+  getWebAuthToken,
+  isStoredTokenAccepted,
   probeProxyAuthentication,
   signInWithAccessToken,
   unauthorizedSource,
@@ -41,15 +43,18 @@ export default function LoginPage() {
     document.title = t("documentTitle")
   }, [t])
 
-  // Signed in through a proxy in front of HouHub (HOUHUB_AUTH=proxy-jwt), there
-  // is no token to ask for.
+  // Already signed in (this page was opened from a bookmark, or by an app
+  // installed from it), or signed in through a proxy in front of HouHub
+  // (HOUHUB_AUTH=proxy-jwt), there is no token to ask for.
   useEffect(() => {
     if (isDesktop()) return
     let cancelled = false
-    void probeProxyAuthentication().then((result) => {
-      if (!cancelled && result === "proxy")
-        replaceInto(afterLogin(), router.replace)
-    })
+    void (async () => {
+      const signedIn =
+        (getWebAuthToken() !== "" && (await isStoredTokenAccepted())) ||
+        (await probeProxyAuthentication()) === "proxy"
+      if (!cancelled && signedIn) replaceInto(afterLogin(), router.replace)
+    })()
     return () => {
       cancelled = true
     }

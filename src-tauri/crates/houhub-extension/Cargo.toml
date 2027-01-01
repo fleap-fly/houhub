@@ -13,7 +13,6 @@ description = "HouHub's extension contract: manifest and install types, the host
 test-utils = []
 
 [dependencies]
-houhub-base = { workspace = true }
 houhub-protocol = { workspace = true }
 async-trait = { workspace = true }
 flate2 = { workspace = true }

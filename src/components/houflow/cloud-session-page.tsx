@@ -5,6 +5,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { viewOfLegacyTurns } from "@/lib/adapters/__fixtures__/legacy-turn"
 import {
   AgentHubConversationSendError,
   type AgentHubConversationSessionSnapshot,
@@ -102,8 +103,8 @@ import {
 } from "@/houflow/conversation-session-turns"
 import { cloudActivityTone } from "@/houflow/cloud-session-display"
 import {
-  createMessageTurnAdapter,
-  type MessageTurnAdapter,
+  createTimelineAdapter,
+  type TimelineAdapter,
 } from "@/lib/adapters/ai-elements-adapter"
 import { isHouflowCloudWorkspaceTarget } from "@/houflow/agent-hub-conversation-target"
 import { toErrorMessage } from "@/lib/app-error"
@@ -229,9 +230,12 @@ export function CloudSessionPage() {
   const eventsRequestRef = useRef(0)
   const approvalsRequestRef = useRef(0)
   const activeStreamRef = useRef<string | null>(null)
-  const [turnAdapter] = useState<MessageTurnAdapter>(() =>
-    createMessageTurnAdapter()
-  )
+  // 0.61 replaced `createMessageTurnAdapter` with the timeline adapter, which
+  // reads `TimelineTurnView` (items) rather than `MessageTurn` (blocks). The
+  // cloud page still builds turns, so each adapt call bridges through
+  // `viewOfLegacyTurns` — the same conversion upstream's own legacy fixtures
+  // use — and the adapter caches on the resulting view.
+  const [turnAdapter] = useState<TimelineAdapter>(() => createTimelineAdapter())
 
   const hostedLatestTurn =
     hostedSession?.turns[hostedSession.turns.length - 1] ?? null
@@ -369,7 +373,7 @@ export function CloudSessionPage() {
     [visibleEvents]
   )
   const messages = useMemo(
-    () => turnAdapter.adapt(turns, adapterText),
+    () => turnAdapter.adapt(viewOfLegacyTurns(turns), { text: adapterText }),
     [adapterText, turnAdapter, turns]
   )
   const consoleUrl = useMemo(() => {
@@ -1172,9 +1176,12 @@ function HostedSessionPage({
   const t = useTranslations("HouflowCloud")
   const sharedT = useTranslations("Folder.chat.shared")
   const pageHandoffName = usePageHandoffName()
-  const [turnAdapter] = useState<MessageTurnAdapter>(() =>
-    createMessageTurnAdapter()
-  )
+  // 0.61 replaced `createMessageTurnAdapter` with the timeline adapter, which
+  // reads `TimelineTurnView` (items) rather than `MessageTurn` (blocks). The
+  // cloud page still builds turns, so each adapt call bridges through
+  // `viewOfLegacyTurns` — the same conversion upstream's own legacy fixtures
+  // use — and the adapter caches on the resulting view.
+  const [turnAdapter] = useState<TimelineAdapter>(() => createTimelineAdapter())
   const latestTurn = snapshot.turns[snapshot.turns.length - 1] ?? null
   const outputSessionId = houflowConversationOutputSessionId(snapshot)
   const sessionLinkSafety = useCloudSessionLinkSafety(outputSessionId)
@@ -1199,7 +1206,8 @@ function HostedSessionPage({
     [hostedEvents]
   )
   const messages = useMemo(
-    () => turnAdapter.adapt(hostedTurns, adapterText),
+    () =>
+      turnAdapter.adapt(viewOfLegacyTurns(hostedTurns), { text: adapterText }),
     [adapterText, hostedTurns, turnAdapter]
   )
   const title = formatConversationTitle(snapshot.session.title) || t("untitled")
@@ -1407,9 +1415,12 @@ function CloudSessionStarter({
   const sharedT = useTranslations("Folder.chat.shared")
   const pageHandoffName = usePageHandoffName()
   const [open, setOpen] = useState(false)
-  const [turnAdapter] = useState<MessageTurnAdapter>(() =>
-    createMessageTurnAdapter()
-  )
+  // 0.61 replaced `createMessageTurnAdapter` with the timeline adapter, which
+  // reads `TimelineTurnView` (items) rather than `MessageTurn` (blocks). The
+  // cloud page still builds turns, so each adapt call bridges through
+  // `viewOfLegacyTurns` — the same conversion upstream's own legacy fixtures
+  // use — and the adapter caches on the resulting view.
+  const [turnAdapter] = useState<TimelineAdapter>(() => createTimelineAdapter())
   const managedTargets = targets.filter((target) => target.kind === "managed")
   const hostedTargets = targets.filter(
     (target) => target.kind === "hosted_connected"
@@ -1426,8 +1437,8 @@ function CloudSessionStarter({
     () =>
       pendingEvent
         ? turnAdapter.adapt(
-            houflowCloudEventsToTurns([pendingEvent]),
-            adapterText
+            viewOfLegacyTurns(houflowCloudEventsToTurns([pendingEvent])),
+            { text: adapterText }
           )
         : [],
     [adapterText, pendingEvent, turnAdapter]

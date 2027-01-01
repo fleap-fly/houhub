@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import { agentPickKind } from "./agent-pick"
 import type { AgentType, FolderDetail, WorkTask } from "./types"
 
 export type FollowUpIntent = "revise" | "continue" | "question" | "verify"
@@ -85,7 +86,13 @@ export function followUpScenario(intent: FollowUpIntent): FollowUpScenario {
   )
 }
 
-/** Whether this scenario can be sent with the text currently in the box. */
+/**
+ * Whether this scenario can be sent with what is currently in the box.
+ *
+ * An attachment counts as content on its own: a screenshot of the bug with no
+ * sentence is a complete instruction, and it reaches the agent as its own
+ * prompt block — refusing it because the prose is empty would drop it silently.
+ */
 export function canSubmitFollowUp(
   intent: FollowUpIntent,
   text: string,
@@ -135,10 +142,11 @@ export function followUpComposerTarget(args: {
     id == null ? undefined : folders.find((f) => f.id === id)
   const projectFolder = byId(task.folder_id)
   const worktreeFolder = byId(task.worktree_folder_id)
+  const override = task.config?.agent_type
   return {
     agentType:
       conversationAgentType ??
-      task.config?.agent_type ??
+      (override ? agentPickKind(override) : null) ??
       projectFolder?.default_agent_type ??
       "claude_code",
     folderPath: worktreeFolder?.path ?? projectFolder?.path ?? null,

@@ -6,8 +6,9 @@ const COMMANDS: &[&str] = &["register_listener", "remove_listener"];
 /// link is `https://<hostId>.<region>.relay.houhub.app/#pair=…`, and Apple
 /// reads the association of `*.<region>.relay.houhub.app` from
 /// `<region>.relay.houhub.app` (a wildcard covers one level). A new region
-/// needs an app release for its links to open the app (until then they are
-/// scanned in the app).
+/// needs an app release for its links to open the app. Relays under any
+/// other domain, and all of them on Android, open the app with the button on
+/// their page (`houhub.app/add`), or are scanned in the app.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 const RELAY_REGIONS: &[&str] = &["kr", "jp", "us", "de"];
 
@@ -33,7 +34,8 @@ const APS_ENVIRONMENT: &str = "$(HOUHUB_APS_ENVIRONMENT)";
 /// the app, so no other app can take them. Relay pairing links are not
 /// among them: an App Link cannot tell by the fragment (`#pair=`), and
 /// claiming the relay's pages would take every visit of them away from the
-/// browser. They are scanned in the app.
+/// browser. The page they open hands them to the app through
+/// `houhub.app/add`.
 const ANDROID_LINKS: &str = r#"<!-- The answer of a Houflow sign-in (`authenticate`). -->
 <intent-filter android:autoVerify="true">
     <action android:name="android.intent.action.VIEW" />

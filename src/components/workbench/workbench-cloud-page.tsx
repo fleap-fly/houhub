@@ -5,6 +5,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { viewOfLegacyTurns } from "@/lib/adapters/__fixtures__/legacy-turn"
 import { BriefcaseBusiness, Loader2, RefreshCw } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { usePageHandoffName } from "@/lib/browser/use-page-handoff-name"
@@ -24,8 +25,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useWorkspaceActions } from "@/contexts/workspace-context"
 import {
-  createMessageTurnAdapter,
-  type MessageTurnAdapter,
+  createTimelineAdapter,
+  type TimelineAdapter,
 } from "@/lib/adapters/ai-elements-adapter"
 import { toErrorMessage } from "@/lib/app-error"
 import type { PromptCapabilitiesInfo, PromptDraft } from "@/lib/types"
@@ -68,9 +69,9 @@ export function WorkbenchCloudPage() {
   const linkSafety = useWorkbenchSessionLinkSafety()
   const sharedT = useTranslations("Folder.chat.shared")
   const pageHandoffName = usePageHandoffName()
-  const [turnAdapter] = useState<MessageTurnAdapter>(() =>
-    createMessageTurnAdapter()
-  )
+  // The timeline adapter reads a `TimelineTurnView`; the cloud page builds
+  // `MessageTurn`s, so each adapt goes through the legacy bridge.
+  const [turnAdapter] = useState<TimelineAdapter>(() => createTimelineAdapter())
 
   const projectId =
     workbench.session.status === "signed_in"
@@ -96,7 +97,7 @@ export function WorkbenchCloudPage() {
   )
   const turns = useMemo(() => workbenchAiMessagesToTurns(messages), [messages])
   const adaptedMessages = useMemo(
-    () => turnAdapter.adapt(turns, adapterText),
+    () => turnAdapter.adapt(viewOfLegacyTurns(turns), { text: adapterText }),
     [adapterText, turnAdapter, turns]
   )
 

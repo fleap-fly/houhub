@@ -31,7 +31,7 @@
 
 <table>
   <tr>
-    <td width="50%" valign="top">🧩 <strong>Una interfaz para todos los agentes</strong><br/>Veinte agentes integrados, y cualquier agente compatible con ACP puede sumarse: todos se presentan como la misma conversación estructurada, no como una terminal.</td>
+    <td width="50%" valign="top">🧩 <strong>Una interfaz para todos los agentes</strong><br/>Veintiún agentes integrados, y cualquier agente compatible con ACP puede sumarse: todos se presentan como la misma conversación estructurada, no como una terminal.</td>
     <td width="50%" valign="top">🔎 <strong>Sesiones que viajan</strong><br/>Importa, busca y retoma el historial que cada agente guarda en disco, y luego pásaselo a otro agente.</td>
   </tr>
   <tr>
@@ -67,7 +67,7 @@ Asistentes con su propia personalidad y memoria. Chatea con ellos o menciónalos
 
 ### Una interfaz para todos los agentes
 
-20 agentes y cualquier agente ACP, con tarjetas de herramientas, diffs y respuestas interactivas.
+21 agentes y cualquier agente ACP, con tarjetas de herramientas, diffs y respuestas interactivas.
 
 [Documentación →](https://docs.houhub.app/guide/supported-agents) · [Agentes personalizados →](https://docs.houhub.app/guide/custom-agents) · [Renderizado de UI →](https://docs.houhub.app/guide/skills#cards-tables-and-charts-in-replies)
 
@@ -249,6 +249,8 @@ houhub-cli extension dev dist
 - **[El ciclo de ingeniería completo](https://docs.houhub.app/guide/workspace)** — editor de código, diffs en vivo, [Git y worktrees](https://docs.houhub.app/guide/git), editor de fusión de tres paneles, terminales y vistas divididas
 - **[Panel del repositorio](https://docs.houhub.app/guide/repository)** — incidencias, pull requests, comprobaciones y fusiones de GitHub, GitLab, Gitea y Forgejo; cualquier incidencia o PR puede convertirse en una tarea pendiente
 - **[Automatizaciones](https://docs.houhub.app/guide/automations)** — guarda un compositor ya configurado y ejecútalo sin interfaz, con una programación cron o bajo demanda
+- **[Conexiones](https://docs.houhub.app/guide/connections)** — reúne en una sola lista ordenada los inicios de sesión de un agente y las claves de proveedores de modelos, elige cuál usar dentro de una conversación y decide qué pasa cuando una se agota
+- **[Cambiar de agente](https://docs.houhub.app/guide/conversations#switch-agent)** — pasa una conversación a otro agente: responde a tu próximo mensaje y sabe lo que se dijo antes
 - **[Uso de tokens](https://docs.houhub.app/guide/token-usage)** — tendencias, tasa de aciertos de caché, un mapa de calor de actividad, el uso por carpeta, agente, modelo y sesión, y lo que costaría a precios de lista de la API
 - **[Bifurcar y reconducir](https://docs.houhub.app/guide/workspace#follow-along-%E2%80%94-the-conversation)** — en los agentes que lo admiten, bifurca una conversación desde una respuesta terminada o inserta un mensaje en un turno que sigue en curso
 - **[Habilidades](https://docs.houhub.app/guide/skills) y [MCP](https://docs.houhub.app/guide/mcp)** — paquetes de habilidades por agente, un escaneo de servidores MCP locales y búsqueda e instalación desde el registro
@@ -261,7 +263,7 @@ houhub-cli extension dev dist
 
 ## 🤖 Agentes compatibles
 
-HouHub se comunica con cada agente mediante el [Agent Client Protocol](https://agentclientprotocol.com), así que todos reciben la misma interfaz estructurada. Veinte vienen integrados, y HouHub instala, fija la versión y actualiza la mayoría de ellos por ti:
+HouHub ejecuta Claude Code, Codex, Pi, OpenCode y ZCode mediante sus propios programas y se comunica con los demás agentes mediante el [Agent Client Protocol](https://agentclientprotocol.com), así que todos reciben la misma interfaz estructurada. Veintiuno vienen integrados, y HouHub instala, fija la versión y actualiza la mayoría de ellos por ti:
 
 <p>
   <a href="https://www.anthropic.com/claude-code"><kbd><img src="../images/agents/claude-code.svg" alt="" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -284,6 +286,7 @@ HouHub se comunica con cada agente mediante el [Agent Client Protocol](https://a
   <a href="../agents/zcode.md"><kbd><img src="../images/agents/zcode.svg" alt="" width="16" valign="middle" /> ZCode</kbd></a> &nbsp;
   <a href="https://docs.trae.cn/cli_about-trae-code-cli-2"><kbd><img src="../images/agents/trae.svg" alt="" width="16" valign="middle" /> TRAE CLI</kbd></a> &nbsp;
   <a href="https://commandcode.ai"><kbd><img src="../images/agents/command-code.svg" alt="" width="16" valign="middle" /> Command Code</kbd></a> &nbsp;
+  <a href="https://github.com/github/copilot-cli"><kbd><picture><source media="(prefers-color-scheme: dark)" srcset="../images/agents/github-copilot-dark.svg" /><img src="../images/agents/github-copilot.svg" alt="" width="16" valign="middle" /></picture> GitHub Copilot</kbd></a> &nbsp;
   <a href="https://docs.houhub.app/guide/custom-agents"><kbd>+ cualquier agente ACP</kbd></a>
 </p>
 
@@ -310,7 +313,7 @@ $env:HOUHUB_STATIC_DIR="$env:LOCALAPPDATA\houhub-server\web"; houhub-server
 **Docker** — el mismo servidor, en un solo contenedor:
 
 ```bash
-docker run -d -p 3080:3080 -v houhub-data:/data ghcr.io/fleap-fly/houhub:latest
+docker run -d -p 3080:3080 -v houhub-data:/data -v houhub-home:/root ghcr.io/fleap-fly/houhub:latest
 ```
 
 En ambos casos, abre `http://<host>:3080` en un navegador e introduce el token de acceso que el servidor muestra al arrancar (en el contenedor, lo ves con `docker logs`), o define `HOUHUB_TOKEN` para elegir el tuyo.
@@ -353,7 +356,7 @@ Las incidencias y los pull requests son bienvenidos. Para compilar HouHub tú mi
 
 ## 🙏 Agradecimientos
 
-- [Agent Client Protocol](https://agentclientprotocol.com) — la base que permite a HouHub conectarse con todos los agentes que soporta
+- [Agent Client Protocol](https://agentclientprotocol.com) — el estándar abierto con el que HouHub se conecta a la mayoría de sus agentes
 - [Superpowers](https://github.com/obra/superpowers) — impulsa el módulo de habilidades de expertos de HouHub
 - [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) — impulsa el flujo de trabajo de documentos Office de HouHub
 - [scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) — impulsa las habilidades de Investigación científica de HouHub (subconjunto con licencia MIT)

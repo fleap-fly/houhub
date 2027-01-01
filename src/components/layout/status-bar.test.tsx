@@ -19,15 +19,23 @@ vi.mock("@/components/layout/status-bar-computer", () => ({
   StatusBarComputer: () => null,
 }))
 vi.mock("@/components/layout/status-bar-update", () => ({
-  StatusBarUpdate: () => null,
+  StatusBarUpdate: () => <span data-testid="app-update" />,
+}))
+vi.mock("@/components/layout/status-bar-agent-updates", () => ({
+  StatusBarAgentUpdates: () => <span data-testid="agent-updates" />,
 }))
 vi.mock("@/components/layout/command-dropdown", () => ({
   CommandDropdown: () => null,
 }))
-// HouHub's status bar leads with its own account menu, not upstream's SRN
-// entry. The stub keeps the `srn` test id the ordering assertions below use.
+// HouHub leads the bar with its own account menu, not upstream's SRN entry;
+// the stub keeps the `srn` test id the ordering assertions use.
 vi.mock("@/components/layout/houhub-account-menu", () => ({
   HouhubAccountMenu: ({ compact }: { compact?: boolean }) => (
+    <span data-testid="srn" data-compact={compact ? "true" : "false"} />
+  ),
+}))
+vi.mock("@/components/layout/status-bar-srn", () => ({
+  StatusBarSrn: ({ compact }: { compact?: boolean }) => (
     <span data-testid="srn" data-compact={compact ? "true" : "false"} />
   ),
 }))
@@ -75,5 +83,16 @@ describe("StatusBar", () => {
     expect(leading?.firstElementChild).toBe(srn)
     expect(srn.nextElementSibling).toBe(screen.getByTestId("stats"))
     expect(srn).toHaveAttribute("data-compact", mobile ? "true" : "false")
+  })
+
+  it.each([
+    ["wide", false],
+    ["narrow", true],
+  ])("has the agents' updates beside the app's, %s", (_label, mobile) => {
+    viewport.mobile = mobile
+    render(<StatusBar />)
+    expect(screen.getByTestId("app-update").nextElementSibling).toBe(
+      screen.getByTestId("agent-updates")
+    )
   })
 })

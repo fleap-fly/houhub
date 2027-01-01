@@ -2512,16 +2512,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f35b0b9b788e7109a8eb0607f5c8a13495edee3ef8e246f60f0664a7cd25b277"
 
 [[package]]
-name = "fix-path-env"
-version = "0.0.0"
-source = "git+https://github.com/tauri-apps/fix-path-env-rs#c4c45d503ea115a839aae718d02f79e7c7f0f673"
-dependencies = [
- "home",
- "strip-ansi-escapes",
- "thiserror 1.0.69",
-]
-
-[[package]]
 name = "fixedbitset"
 version = "0.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3285,7 +3275,7 @@ dependencies = [
 
 [[package]]
 name = "houhub"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "aes-gcm 0.10.3",
  "agent-client-protocol",
@@ -3305,7 +3295,6 @@ dependencies = [
  "cron",
  "dirs 6.0.0",
  "ed25519-dalek",
- "fix-path-env",
  "flate2",
  "futures",
  "futures-lite",
@@ -3346,6 +3335,7 @@ dependencies = [
  "kill_tree",
  "libc",
  "mac-notification-sys",
+ "mime_guess",
  "minisign-verify",
  "notify",
  "objc2",
@@ -3412,7 +3402,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-acp"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "agent-client-protocol",
  "async-trait",
@@ -3441,6 +3431,7 @@ dependencies = [
  "prost",
  "regex",
  "reqwest 0.12.28",
+ "ring",
  "rusqlite",
  "sea-orm",
  "semver",
@@ -3467,11 +3458,12 @@ dependencies = [
  "which 7.0.3",
  "windows-sys 0.59.0",
  "zip",
+ "zstd 0.13.6",
 ]
 
 [[package]]
 name = "houhub-base"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "chrono",
  "dirs 6.0.0",
@@ -3490,7 +3482,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-cli"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "clap",
  "dirs 6.0.0",
@@ -3510,7 +3502,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-computer-helper"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "base64 0.22.1",
  "core-foundation 0.10.1",
@@ -3535,7 +3527,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-core"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "agent-client-protocol",
  "async-trait",
@@ -3545,6 +3537,7 @@ dependencies = [
  "chrono-tz",
  "cron",
  "dirs 6.0.0",
+ "ed25519-dalek",
  "futures",
  "houhub-base",
  "houhub-db-schema",
@@ -3557,17 +3550,21 @@ dependencies = [
  "iana-time-zone",
  "ignore",
  "image",
+ "junction",
  "keyring",
  "kill_tree",
  "libc",
  "mac-notification-sys",
  "objc2",
+ "plist",
  "regex",
  "reqwest 0.12.28",
  "sea-orm",
  "sea-orm-migration",
+ "semver",
  "serde",
  "serde_json",
+ "serde_yaml",
  "sha2 0.10.9",
  "tauri",
  "tauri-plugin-notification",
@@ -3576,6 +3573,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",
+ "toml_edit 0.19.15",
  "tracing",
  "url",
  "urlencoding",
@@ -3587,7 +3585,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-db-schema"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -3601,11 +3599,10 @@ dependencies = [
 
 [[package]]
 name = "houhub-extension"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "async-trait",
  "flate2",
- "houhub-base",
  "houhub-protocol",
  "libc",
  "schemars 1.2.3",
@@ -3627,7 +3624,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-harness"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -3679,7 +3676,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-history"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "agent-client-protocol",
  "base64 0.22.1",
@@ -3687,6 +3684,7 @@ dependencies = [
  "dirs 6.0.0",
  "flate2",
  "houhub-base",
+ "houhub-db-schema",
  "houhub-protocol",
  "insta",
  "jsonc-parser",
@@ -3697,6 +3695,7 @@ dependencies = [
  "sea-orm",
  "serde",
  "serde_json",
+ "serde_yaml",
  "sha1 0.10.7",
  "sha2 0.10.9",
  "tempfile",
@@ -3713,7 +3712,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-macros"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3722,7 +3721,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-mcp"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "futures-util",
  "houhub-base",
@@ -3738,7 +3737,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-mobile"
-version = "2.2.0"
+version = "2.4.0"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -3799,7 +3798,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-personal-agent"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -3822,7 +3821,6 @@ dependencies = [
  "rand 0.8.8",
  "regex",
  "sea-orm",
- "semver",
  "serde",
  "serde_json",
  "sha1 0.10.7",
@@ -3840,7 +3838,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-protocol"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -3881,7 +3879,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-relay"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -3909,7 +3907,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-relay-client"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "bytes",
  "futures-util",
@@ -3930,7 +3928,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-relay-proto"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "base64 0.22.1",
  "data-encoding",
@@ -3950,7 +3948,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-speech"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "houhub-protocol",
  "log",
@@ -3962,7 +3960,7 @@ dependencies = [
 
 [[package]]
 name = "houhub-work"
-version = "0.59.0"
+version = "0.60.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -8410,15 +8408,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "strip-ansi-escapes"
-version = "0.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2a8f8038e7e7969abb3f1b7c2a811225e9296da208539e0f79c5251d6cac0025"
-dependencies = [
- "vte",
-]
-
-[[package]]
 name = "strsim"
 version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8875,7 +8864,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-houhub-native"
-version = "2.2.0"
+version = "2.4.0"
 dependencies = [
  "plist",
  "serde",
@@ -8886,7 +8875,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-houhub-secrets"
-version = "2.2.0"
+version = "2.4.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -9951,15 +9940,6 @@ checksum = "fb067e4cbd1ff067d1df46c9194b5de0e98efd2810bbc95c5d5e5f25a3231150"
 dependencies = [
  "cc",
  "libc",
-]
-
-[[package]]
-name = "vte"
-version = "0.14.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "231fdcd7ef3037e8330d8e17e61011a2c244126acc0a982f4040ac3f9f0bc077"
-dependencies = [
- "memchr",
 ]
 
 [[package]]

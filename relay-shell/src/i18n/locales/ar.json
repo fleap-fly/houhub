@@ -38,6 +38,7 @@
   "pair.body": "سيعرض الكمبيوتر هذا الجهاز بهذا الاسم، ويمكنك إزالته من هناك في أي وقت.",
   "pair.deviceName": "اسم الجهاز",
   "pair.submit": "اتصال",
+  "pair.openInApp": "الفتح في تطبيق HouHub",
   "connecting.title": "جارٍ الاتصال",
   "opening.title": "جارٍ فتح HouHub",
   "opening.loaded": "تم تحميل {size} من حاسوبك",

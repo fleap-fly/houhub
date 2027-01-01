@@ -353,7 +353,7 @@ standard error; set the level with `RUST_LOG` (default `info`).
 | `--max-sockets` | WebSocket connections the relay holds open at once, all kinds together (default 4096). Past it new connections get HTTP 503 before the upgrade. Size it to memory and the open-file limit (see [Limits](#limits)). |
 | `--max-preauth` | Of those, connections that have not authenticated yet, from all addresses together (default 1024). Past it: HTTP 503. |
 | `--metrics-listen` | Serve `/metrics` on this separate address (e.g. `127.0.0.1:9090`). Without it there is no `/metrics` at all; the public address answers 404. |
-| `--page-domain` | Houflow nodes only: the parent domain of the Hosts' page addresses (`relay.houhub.app`). The Shell's documents (`/`, other HTML pages, `/__relay/sw.js`, `/__relay/manifest.webmanifest`) are then served only for `<hostId>.<region>.<domain>` and answer 404 under any other name (the node's own, the region entry, a bare IP). Leave it unset when self-hosting. |
+| `--page-domain` | Houflow nodes only: the parent domain of the Hosts' page addresses (`relay.houhub.app`). The Shell's documents (`/`, other HTML pages, `/__relay/sw.js`, `/__relay/manifest.webmanifest`) are then served only for `<hostId>.<region>.<domain>`, and for `<hostId>.<shellDomain>` of every region in the list at `RELAY_REGIONS_URL` whatever its domain (after 0.1.6), and answer 404 under any other name (the node's own, the region entry, a bare IP). Leave it unset when self-hosting. |
 | `healthcheck --url` | Fetches the URL (default `http://127.0.0.1:8080/healthz`, `HOUHUB_RELAY_HEALTHCHECK_URL`) and exits 0 on a 2xx answer, 1 otherwise. For container health checks: the image has no curl. |
 | `HOUHUB_RELAY_ACCESS_KEY` | Environment variable: use this access key instead of the generated one. |
 | `RELAY_REGIONS_URL` (`--regions-url`) | Environment variable or flag, Houflow nodes only: where to fetch the region list the relay serves at `/__relay/regions` (see [Deploying a node](#deploying-a-node)). Leave it unset when self-hosting; that path then answers 404. |
@@ -426,10 +426,11 @@ The examples below use region `kr` (node `kr-1`). A region can also have
 its own API entry (`api` other than `https://houflow.com`); those parts
 use a region `cn` with `cn.houflow.com`.
 
-Everything a browser loads lives under `houhub.app`, a domain that carries no
-login and no cookies; Houflow's own site and API stay on `houflow.com`.
-**Never put a site with cookies or a login on `houhub.app` or any name under
-it**: every Host's page would share a site with it.
+By default, everything a browser loads lives under `houhub.app`, a domain
+that carries no login and no cookies; Houflow's own site and API stay on
+`houflow.com`. **Never put a site with cookies or a login on `houhub.app`,
+on any other domain used for page addresses (`shellDomain`), or on a name
+under them**: every Host's page would share a site with it.
 
 - [Region configuration](#region-configuration)
 - [DNS](#dns)
@@ -470,6 +471,20 @@ check them, and each rejects an invalid list whole and keeps the one it had.
   `<hostId>.<region>.relay.houhub.app`; ids are lowercase, at most 16
   characters, and region and node ids never repeat each other. A region's
   API entry, when it has one, is `<region>.houflow.com`.
+- **Other domains:** these names are a convention. A node may be any
+  `https` domain, with a port if it is not 443, except `houflow.com` and
+  names under it. HouHub up to 0.60.0, HouHub Mobile up to 2.3.0 and nodes up
+  to `houhub-relay` 0.1.6 accept only `.relay.houhub.app` and ignore the whole
+  list once it names another domain, so update the nodes first and expect
+  older apps to stay on the last list they accepted. A pairing code
+  scanned with the iPhone's camera opens the HouHub app at once only for page
+  addresses (`shellDomain`) under `relay.houhub.app`; under another domain it
+  opens the page, whose "Open in the HouHub app" button does. Node names do
+  not matter for this. A region may move to page addresses under another
+  domain only while its nodes keep serving the old ones: leave
+  `--page-domain` at the old domain, since devices paired before keep their
+  address. For the same reason, keep a region with page addresses under
+  another domain in the list, `retired`, instead of removing it.
 
 ### DNS
 

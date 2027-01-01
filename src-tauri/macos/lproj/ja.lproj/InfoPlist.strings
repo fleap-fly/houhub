@@ -1,1 +1,2 @@
+"NSAppleEventsUsageDescription" = "HouHub で動作中のエージェントまたはツールが、このアプリを操作しようとしています。許可すると、HouHub のすべてのエージェントが操作できるようになります。";
 "NSMicrophoneUsageDescription" = "HouHub は音声入力でマイクを使用し、話した内容を文字に変換します。";
