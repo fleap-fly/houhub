@@ -154,6 +154,11 @@ pub enum NotGrantable {
     /// houhub's windows could read the grant dialog and the stop button, and
     /// the only thing keeping a person in charge of what an agent may see is
     /// that those are out of its reach.
+    ///
+    /// Named explicitly: `rename_all = "kebab-case"` would write `hou-hub`,
+    /// but the product name is one word — `src/lib/computer/types.ts` says
+    /// `houhub`.
+    #[serde(rename = "houhub")]
     HouHub,
     /// The application is on the person's never-share list — one of the
     /// defaults they kept (credential managers, the system settings), or one

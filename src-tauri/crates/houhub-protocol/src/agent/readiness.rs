@@ -195,6 +195,9 @@ pub enum BinaryOrigin {
     /// The user's own install.
     Mine,
     /// HouHub's managed copy.
+    ///
+    /// Named explicitly: `rename_all = "snake_case"` would write `hou_hub`.
+    #[serde(rename = "houhub")]
     HouHub,
 }
 

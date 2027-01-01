@@ -127,6 +127,11 @@ pub enum ApprovalEnforcement {
     #[default]
     Agent,
     /// HouHub answers the requests itself under the run's policy.
+    ///
+    /// Named explicitly: `rename_all = "snake_case"` would write `hou_hub`, but
+    /// the product name is one word — the TS mirror and the fixtures say
+    /// `houhub`.
+    #[serde(rename = "houhub")]
     HouHub,
 }
 

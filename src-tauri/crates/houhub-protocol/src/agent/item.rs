@@ -343,6 +343,11 @@ pub enum ToolCanonical {
     Goal,
     Lsp,
     /// A houhub-mcp tool (delegation, feedback, workbench); `name` says which.
+    ///
+    /// Named explicitly: `rename_all = "snake_case"` would write `hou_hub`, but
+    /// the product name is one word — `src/lib/agent-contract/item.ts` says
+    /// `houhub`.
+    #[serde(rename = "houhub")]
     HouHub,
     /// Any other MCP tool.
     Mcp,
