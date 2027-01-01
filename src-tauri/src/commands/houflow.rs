@@ -1146,9 +1146,12 @@ mod tests {
     fn provider_with_models(models: &[&str]) -> ModelProviderInfo {
         ModelProviderInfo {
             id: 1,
+            uid: "houflow-gateway".to_string(),
             name: "Houflow Gateway".to_string(),
-            api_key: "sk-test".to_string(),
-            api_key_masked: "sk-test".to_string(),
+            has_key: true,
+            key_hint: Some("test".to_string()),
+            no_key: false,
+            billing: None,
             endpoints: vec![ProviderEndpoint {
                 protocol: ProviderProtocol::OpenaiChat,
                 base_url: "https://api.houshanai.com/v1".to_string(),
@@ -1162,7 +1165,7 @@ mod tests {
                 })
                 .collect(),
             preset_id: None,
-            bound_agents: vec![],
+            sources: vec![],
             created_at: "2026-06-30T00:00:00Z".to_string(),
             updated_at: "2026-06-30T00:00:00Z".to_string(),
         }

@@ -1026,9 +1026,10 @@ mod tests {
             .await
             .expect("list must not fail on a multibyte api_key");
         assert_eq!(rows.len(), 1);
-        // The raw key round-trips; only the masked view is derived.
-        assert_eq!(rows[0].api_key, "sk-密钥abcd1234");
-        assert!(!rows[0].api_key_masked.is_empty());
+        // The key round-trips; the row carries only whether it has one and its
+        // last characters (0.61 stopped returning the raw key or a masked copy).
+        assert!(rows[0].has_key);
+        assert!(!rows[0].key_hint.clone().unwrap_or_default().is_empty());
     }
 
     #[test]
