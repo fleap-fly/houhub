@@ -755,14 +755,17 @@ mod tests {
             (AnthropicMessages, "https://gw.example", "anthropic", ""),
         ] {
             let env = launch_env(&binding(protocol, &format!("{url}/")), None, &[]);
+            // Sorted: the environment is a BTreeMap. The launch marker sorts
+            // after the COPILOT_* names because the product's own prefix
+            // (`HOUHUB_`) is past `COPILOT_`.
             let expected = [
-                ("HOUHUB_LAUNCH_PROVIDER", r#"{"name":"My gateway","model":"m1"}"#),
                 ("COPILOT_MODEL", "m1"),
                 ("COPILOT_PROVIDER_API_KEY", "sk-secret"),
                 ("COPILOT_PROVIDER_BASE_URL", url),
                 ("COPILOT_PROVIDER_MAX_PROMPT_TOKENS", "400000"),
                 ("COPILOT_PROVIDER_TYPE", client),
                 ("COPILOT_PROVIDER_WIRE_API", wire_api),
+                ("HOUHUB_LAUNCH_PROVIDER", r#"{"name":"My gateway","model":"m1"}"#),
             ];
             let env: Vec<(&str, &str)> = env
                 .iter()

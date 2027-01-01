@@ -1404,9 +1404,11 @@ mod tests {
             .collect();
         assert_eq!(
             names,
+            // Sorted: removals come from a BTreeSet, and `CODEX_API_KEY`
+            // sorts before `HOUHUB_CLI_CALLER`.
             [
-                (CLI_CALLER_ENV, true),
                 ("CODEX_API_KEY", true),
+                (CLI_CALLER_ENV, true),
                 (CODEX_HOME_ENV, false),
                 ("OPENAI_API_KEY", false),
             ]
